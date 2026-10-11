@@ -628,7 +628,10 @@ export function abrirExpediente(db) {
     }
   }
   const b = briefing(db);
-  registrar(db, 'alva', 'briefing', `Equipe em espera: dê um comando de prospecção para começar · ${b.para_aprovar} mensagem(ns) esperando sua aprovação · ${b.enviados_hoje}/${b.limite} envios hoje`, { dados: b });
+  const msg = `Equipe em espera: dê um comando de prospecção para começar · ${b.para_aprovar} mensagem(ns) esperando sua aprovação · ${b.enviados_hoje}/${b.limite} envios hoje`;
+  // cada vez que o servidor liga repetia o mesmo aviso na Sala (3 iguais seguidos em 11/10): só registra se mudou
+  const ultimo = db.prepare("SELECT msg FROM eventos WHERE agente = 'alva' AND tipo = 'briefing' ORDER BY id DESC LIMIT 1").get();
+  if (ultimo?.msg !== msg) registrar(db, 'alva', 'briefing', msg, { dados: b });
 }
 
 export function briefing(db) {
