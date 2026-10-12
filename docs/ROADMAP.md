@@ -53,14 +53,14 @@ Conjunto fixo de leads de teste, métricas de calibração das decisões (`[R:62
 
 ### A. Agentes e TOCOMAS (30)
 1. Validador de contratos JSON Schema sem dependência `[P:2609.37953]`
-2. Tabela `crencas` com fatos versionados `[P:2610.01415]`
-3. Fato com `valido_ate`: telefone 180 dias, site 30 dias, avaliação 14 dias `[P:2610.01415]`
-4. Pendências explícitas por lead (`falta_dado`, `conflito`, `aguardando_humano`) `[P:2610.01415]`
+2. ✅ Tabela `crencas` com fatos versionados `[P:2610.01415]` · prova: `test/crenca-validade.test.mjs`
+3. ✅ Fato com `valido_ate`: telefone 180 dias, site 30 dias, avaliação 14 dias `[P:2610.01415]` · prova: `test/crenca-validade.test.mjs`
+4. ✅ Pendências explícitas por lead (`falta_dado`, `conflito`, `aguardando_humano`) `[P:2610.01415]` · prova: `test/preso.test.mjs`
 5. Detector de trapping: N ciclos sem fato novo → sai da fila com motivo `[P:2610.01415]`
 6. Recuperação por tipo de pendência (refazer auditoria vs pedir ao operador) `[P:2610.01415]`
-7. Checagem de consistência: dois fatos conflitantes viram pendência `conflito` `[P:2610.01415]`
+7. ✅ Checagem de consistência: dois fatos conflitantes viram pendência `conflito` `[P:2610.01415]` · prova: `test/tocomas.test.mjs`
 8. Grafo de tarefas T1–T8 como dado, não como `if` espalhado `[P:2609.37953]`
-9. `podeHandoff`: handoff só por aresta do grafo `[P:2609.37953]`
+9. ✅ `podeHandoff`: handoff só por aresta do grafo `[P:2609.37953]` · prova: `test/tocomas.test.mjs`
 10. Visibilidade de memória por domínio (Maia nunca lê HTML bruto) `[P:2609.37953]`
 11. Escalada para verificador quando confiança < limiar `[P:2609.37953]`
 12. Agente novo do Configurador ganha domínio e nós, não "acesso a tudo" `[P:2609.37953]`
@@ -79,7 +79,7 @@ Conjunto fixo de leads de teste, métricas de calibração das decisões (`[R:62
 25. Banco congelado por semana; revisão manual `[P:2609.38143]`
 26. Alva: briefing gerado do belief state, não do log `[C]`
 27. Fila com prioridade por valor esperado, não por ordem de chegada `[C]`
-28. Cancelamento limpo de varredura (job órfão nunca fica `rodando`) `[C]`
+28. ✅ Cancelamento limpo de varredura (job órfão nunca fica `rodando`) `[C]` · prova: `test/lotes.test.mjs`
 29. Reentrada idempotente: reiniciar o servidor não duplica job `[C]`
 30. Linha do tempo por lead (todos os eventos, fatos e decisões) `[C]`
 
