@@ -26,7 +26,7 @@ import { coletarMaps, coletarOsm } from './fontes/index.mjs';
 import { decide } from './decide/index.mjs';
 import { gerarTexto, saudeOllama } from './llm.mjs';
 import { CONFIG } from './config.mjs';
-import { avaliarEnvio, inicioDoDia, intervaloAleatorioMs } from './envio/politica.mjs';
+import { avaliarEnvio, inicioDoDia, intervaloAleatorioMs, limiteDoChip } from './envio/politica.mjs';
 import { enviarTexto, openwaConfigurado, PEDIU_PARA_SAIR, saudeOpenwa } from './envio/openwa.mjs';
 import { canal } from './envio/canal.mjs';
 import { IDIOMAS, idiomaDoLead, remetenteDoIdioma } from './idiomas.mjs';
@@ -466,12 +466,17 @@ export function enviadosHoje(db) {
   return db.prepare("SELECT COUNT(*) n FROM envios WHERE status = 'enviado' AND enviado_em >= ?").get(inicioDoDia(new Date()).toISOString()).n;
 }
 
+// limite de hoje já com o aquecimento do chip (envio.chip_inicio = dia em que o chip começou a mandar)
+const limiteHoje = (cfg) => limiteDoChip(cfg, cfg.chip_inicio || null, new Date());
+
 export function situacaoDoEnvio(db) {
   const ajustes = lerAjustes(db);
   const prox = lerFlag(db, 'proximo_envio_em', null);
-  const aval = avaliarEnvio({ agora: new Date(), enviadosHoje: enviadosHoje(db), proximoPermitido: prox ? new Date(prox) : null, cfg: ajustes.envio, aleatorio: () => 0 });
+  const limite = limiteHoje(ajustes.envio);
+  const aval = avaliarEnvio({ agora: new Date(), enviadosHoje: enviadosHoje(db), proximoPermitido: prox ? new Date(prox) : null, cfg: ajustes.envio, aleatorio: () => 0, limiteHoje: limite });
   const escuta = ajustes.envio.so_escuta !== false;
-  return { ...aval, ...(escuta ? { pode: false, motivo: 'modo só escuta: você envia à mão' } : {}), so_escuta: escuta, enviados_hoje: enviadosHoje(db), limite: ajustes.envio.limite_diario, openwa: openwaConfigurado(), na_fila: db.prepare("SELECT COUNT(*) n FROM envios e JOIN leads l ON l.id = e.lead_id WHERE e.status = 'aprovado' AND l.sessao_id IS ?").get(idSessaoAtiva(db)).n };
+  return { ...aval, ...(escuta ? { pode: false, motivo: 'modo só escuta: você envia à mão' } : {}), so_escuta: escuta, enviados_hoje: enviadosHoje(db), limite,
+    teto: ajustes.envio.limite_diario, aquecendo: limite < ajustes.envio.limite_diario, openwa: openwaConfigurado(), na_fila: db.prepare("SELECT COUNT(*) n FROM envios e JOIN leads l ON l.id = e.lead_id WHERE e.status = 'aprovado' AND l.sessao_id IS ?").get(idSessaoAtiva(db)).n };
 }
 
 // `dep` existe para o teste provar que, em modo só escuta, nada é enviado.
@@ -486,7 +491,7 @@ export async function despachar(db, ctx, dep = { configurado: openwaConfigurado,
   // sessão desconectada não pode virar "erro" no envio: espera o WhatsApp voltar
   if (!(await dep.saude()).ok) return false;
   const prox = lerFlag(db, 'proximo_envio_em', null);
-  const aval = avaliarEnvio({ agora: new Date(), enviadosHoje: enviadosHoje(db), proximoPermitido: prox ? new Date(prox) : null, cfg: ajustes.envio });
+  const aval = avaliarEnvio({ agora: new Date(), enviadosHoje: enviadosHoje(db), proximoPermitido: prox ? new Date(prox) : null, cfg: ajustes.envio, limiteHoje: limiteHoje(ajustes.envio) });
   if (!aval.pode) {
     db.prepare('UPDATE envios SET agendado_para = ? WHERE id = ?').run(aval.proximo.toISOString(), pendente.id);
     return false;
