@@ -65,6 +65,48 @@ public/torre/   visão da torre + HUD
 3. **Qual é o próximo andar** (o primeiro que gera dinheiro): ex. fábrica de landing pages a partir do catálogo de assets.
 4. **O Deck do Etbaal** continua como 2º andar com cena própria, ou passa para a cena padrão?
 
+## Decisões do Victor (12/10/2026)
+1. **Hierarquia:** cada andar tem **1 gerente + 4 agentes**. A **Alva é a gerente da empresa** (a torre): vê o prédio
+   inteiro só em resumo, como numa hierarquia real; o detalhe de cada andar é do gerente daquele andar.
+2. **Etbaal = mezanino oculto da cobertura.** Não ganha andar na torre; só se chega a ele subindo pelo Paraíso.
+   Consequência: o botão "↑ 2º andar" da Sala deve virar "↑ Deck do Etbaal", senão haverá dois "2º andar".
+3. **Andar 2 = Fábrica de landing pages**, o primeiro andar que gera dinheiro.
+
+## Andar 2 — Fábrica de landing pages
+### O ciclo do dinheiro (usa o que já existe)
+O Prospector já acha **empresas sem site ou com site fraco** (130 leads; 47 sem site). A fábrica pega um desses leads,
+gera uma **prévia de site com os dados reais da empresa** (nome, ramo, cidade, nota e avaliações do Maps — nunca
+inventados) e a Maia manda o link na abordagem: "fiz uma prévia do seu site". Você aprova antes de sair, como hoje.
+Mostrar o produto pronto converte mais do que oferecer um serviço.
+
+### Licenças: o que pode ir para site de cliente
+- **React Bits (104 itens):** pode usar em site de cliente; não pode revender o componente em si. ✔
+- **Templates `aura-template-*` (62):** os termos do Aura (lidos em 12/10/2026) não dão licença de uso; e os arquivos
+  vieram da biblioteca 77lib, não do Aura. **Só como referência visual — nunca copiados para site vendido.**
+- Por isso a fábrica gera páginas a partir de **seções próprias** (hero, serviços, avaliações, mapa, contato) com
+  design tokens nossos + componentes React Bits.
+
+### Os 5 do andar
+| Papel | Faz | Decide como |
+|---|---|---|
+| **Gerente** | Fila de pedidos, prazo, prioriza, entrega para aprovação | Regras + resumo para a Alva |
+| **Briefing** | Lê o pedido do Paraíso e monta a ficha da empresa (só fatos com fonte) | Determinístico |
+| **Designer** | Escolhe estrutura, paleta e componentes **só do catálogo** (opções fechadas) | Modelo escolhe entre opções válidas |
+| **Redator** | Textos a partir dos fatos; nada de prometer o que a empresa não disse | Modelo + checagem de contradição (já existe na Maia) |
+| **Montador/QA** | Gera o HTML estático, checa acessibilidade, peso e celular, publica a prévia | Determinístico + medição |
+
+### Fronteira com o Paraíso (isolamento na prática)
+O Paraíso **não** compartilha banco com a fábrica. Ele envia um **pedido** com só os campos necessários
+(envelope registrado, como os handoffs de hoje); a fábrica devolve o **link da prévia**. Telefone do lead não vai
+para a fábrica: ela não precisa dele.
+
+### Honestidade sobre "gerar nas próximas semanas"
+- Construir a fábrica e gerar as primeiras prévias: viável em dias.
+- **Vender** depende de a mensagem chegar ao cliente: hoje o WhatsApp está desconectado (esperando os chips) e o envio é
+  manual pelo Painel — funciona, mas é um por vez.
+- A prévia precisa de um **link público** para o cliente abrir: exige escolher hospedagem (Netlify, Cloudflare Pages)
+  com uma conta sua. Até lá, a prévia pode ir como imagem.
+
 ## Fases
 - **T1 — Torre visível:** `andar.json` da cobertura e do Deck, `/api/torre`, HUD na maquete (clicar no andar → painel
   com os agentes e o que fazem agora → "Entrar"). Andares futuros aparecem como "em construção".
