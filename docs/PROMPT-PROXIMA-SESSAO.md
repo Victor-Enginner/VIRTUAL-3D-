@@ -3,6 +3,18 @@
 Você é o Claude Code trabalhando com o Victor Borsari Silva (PT-BR, direto, informal, entusiasmado; GitHub `Victor-Enginner`) no **Prospector / Escritório Virtual 3D**.
 Leia primeiro **`docs/PROMPT-EIXO.md`** (como trabalhar com ele: evoluções complexas, ensinar a fundo, nada irreal), `CLAUDE.md`, `README.md`, `docs/DETALHES-TECNICOS.md`, `docs/REVISAO-2026-10-06.md`, `docs/ACESSIBILIDADE.md` e `docs/estudos/90-backlog-de-engenharia.md`.
 
+## Atualização 12/10/2026 — PC novo montado e restaurado (sessão aberta em C:\dev\projects\VIRTUAL-3D)
+- Tudo mudou para **C:\dev** (ver `C:\dev\ARQUITETURA.md`, `C:\dev\PORTAS.md`). Backup restaurado: 130 leads, .env, OpenWA, mídias. 318 testes.
+- Foco do Victor: **só o Paraíso Artificial** (Repass AI fora dos planos).
+- Corrigido hoje: briefing da Alva repetido; retratos reais dos agentes (cena do Agentes Money com zoom no rosto).
+- Ferramentas locais: LiteLLM :41000 (chave em C:\dev\.env), drawDB :41200, draw.io :41210 (`C:\dev\tools\*-iniciar.ps1`).
+  Diagramas gerados do sistema real em `C:\dev\research\diagramas` (rodar os `gerar-*.mjs` de novo para atualizar).
+- Ao ligar o PC: `npm start` e **retomar os agentes** (o servidor sempre volta pausado). Ollama já sobe com o Windows.
+- Pendências: (1) roadmap desatualizado: 6 ✅ de 215, revisar os 7 com indício; (2) migração v13 com 10 chaves estrangeiras
+  (decisão do Victor); (3) câmera da TV fica atrás da maquete "Base do Mestre" (decisão dele); (4) `scripts/teste-tv.py`
+  é redirecionado para inicio.html (causa não achada); (5) página no Escritório 3D mostrando os diagramas;
+  (6) chaves gratuitas Gemini/Groq/OpenRouter (ele cria).
+
 ## PC FORMATADO EM 08/10/2026 — leia docs/RESTAURAR-APOS-FORMATAR.md primeiro
 - Código: GitHub `Victor-Enginner/VIRTUAL-3D-` (Prospector) e `Victor-Enginner/agentes-money` (privado; snapshot sem os 2 instaladores .exe).
 - Fora do git (banco com 130 leads, .env, OpenWA, mídias, modelos, Mixamo, memória do Claude): `D:\BACKUP-ESCRITORIO-VIRTUAL-3D-2026-10-08\` (3 zips) + cópias no Google Drive/Terabox. Restauração testada: banco íntegro, v12, 130 leads, 31 auditorias.
