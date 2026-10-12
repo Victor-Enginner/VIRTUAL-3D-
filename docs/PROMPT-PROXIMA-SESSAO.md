@@ -10,10 +10,12 @@ Leia primeiro **`docs/PROMPT-EIXO.md`** (como trabalhar com ele: evoluções com
 - Ferramentas locais: LiteLLM :41000 (chave em C:\dev\.env), drawDB :41200, draw.io :41210 (`C:\dev\tools\*-iniciar.ps1`).
   Diagramas gerados do sistema real em `C:\dev\research\diagramas` (rodar os `gerar-*.mjs` de novo para atualizar).
 - Ao ligar o PC: `npm start` e **retomar os agentes** (o servidor sempre volta pausado). Ollama já sobe com o Windows.
-- Pendências: (1) roadmap desatualizado: 6 ✅ de 215, revisar os 7 com indício; (2) migração v13 com 10 chaves estrangeiras
-  (decisão do Victor); (3) câmera da TV fica atrás da maquete "Base do Mestre" (decisão dele); (4) `scripts/teste-tv.py`
-  é redirecionado para inicio.html (causa não achada); (5) página no Escritório 3D mostrando os diagramas;
-  (6) chaves gratuitas Gemini/Groq/OpenRouter (ele cria).
+- Feito na retomada (12/10): roadmap com 12 ✅, cada um com o teste que prova (`node scripts/roadmap-indicios.mjs` lista
+  candidatos; H190 fica aberto: pede casos reais de opt-out). `teste-tv.py sala` passou (6/6 prints, 1080p); o
+  redirecionamento para inicio.html não se repetiu em 2 rodadas (suspeita: o teste rodou 4 s após reiniciar o servidor).
+- Pendências: (1) migração v13 com 10 chaves estrangeiras (decisão do Victor); (2) câmera da TV fica atrás da maquete
+  "Base do Mestre" (decisão dele); (3) página no Escritório 3D mostrando os diagramas; (4) chaves gratuitas
+  Gemini/Groq/OpenRouter (ele cria); (5) 202 itens do roadmap sem sinal: separar o que é real do que é desejo.
 
 ## PC FORMATADO EM 08/10/2026 — leia docs/RESTAURAR-APOS-FORMATAR.md primeiro
 - Código: GitHub `Victor-Enginner/VIRTUAL-3D-` (Prospector) e `Victor-Enginner/agentes-money` (privado; snapshot sem os 2 instaladores .exe).
