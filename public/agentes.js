@@ -123,10 +123,16 @@ async function desenhar() {
 // retrato/ícone do Agentes Money; sem a imagem fica a letra. Selo "IA" sempre visível (rosto humano mexe na confiança: arXiv 2512.17898, 2602.13625)
 let identidade = null;
 fetch('/api/agentes/identidade').then((r) => r.json()).then((j) => { identidade = j; atualizar(); }).catch(() => {});
+// onde fica o rosto em cada cena 16:9 do Agentes Money (fração da largura e da altura), medido em 12/10/2026
+const ROSTO = { alva: [0.55, 0.32], atlas: [0.53, 0.35], nova: [0.51, 0.31], maia: [0.54, 0.32], leo: [0.55, 0.34] };
 function avatar(id, a, grande = false) {
   const i = identidade?.agentes?.[id];
   const img = i?.icone ? 'icone' : i?.retrato ? 'retrato' : null;
-  return `<span class="o-avatar${grande ? ' grande' : ''}${img ? ' com-foto' : ''}">${img ? `<img src="/api/agentes/${id}/${img}" alt="" loading="lazy">` : esc(a.nome[0])}${img && grande ? '<b class="selo-ia" title="Agente de inteligência artificial">IA</b>' : ''}</span>`;
+  const [fx, fy] = img === 'retrato' && ROSTO[id] ? ROSTO[id] : [];
+  const foto = !img ? esc(a.nome[0])
+    : fx != null ? `<span class="foto-rosto" style="--fx:${fx};--fy:${fy}"><img src="/api/agentes/${id}/${img}" alt="" loading="lazy"></span>`
+    : `<img src="/api/agentes/${id}/${img}" alt="" loading="lazy">`;
+  return `<span class="o-avatar${grande ? ' grande' : ''}${img ? ' com-foto' : ''}">${foto}${img && grande ? '<b class="selo-ia" title="Agente de inteligência artificial">IA</b>' : ''}</span>`;
 }
 
 async function atualizar() {
