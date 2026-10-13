@@ -108,7 +108,7 @@ para a fábrica: ela não precisa dele.
   com uma conta sua. Até lá, a prévia pode ir como imagem.
 
 ## Fases
-- **T1 — Torre visível:** `andar.json` da cobertura e do Deck, `/api/torre`, HUD na maquete (clicar no andar → painel
+- ✅ (13/10/2026, commit 5b90719) **T1 — Torre visível:** `andar.json` da cobertura e do Deck, `/api/torre`, HUD na maquete (clicar no andar → painel
   com os agentes e o que fazem agora → "Entrar"). Andares futuros aparecem como "em construção".
 - **T2 — Andar a partir de modelo:** criar andar novo = criar `andar.json` + banco próprio; mesma cena, 4 agentes.
 - **T3 — Fila única de inferência** com prioridade por andar.
