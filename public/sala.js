@@ -145,6 +145,7 @@ const escritorio = criarEscritorio(cena, CORES);
 const torre = criarHudTorre({ maquete: escritorio.maquete, painel: $('#torre-hud') });
 const multidao = criarMultidao(escritorio.grade);
 let vagas = null;
+escritorio.pronto.then(() => torre.ligarLuzes()); // a maquete acende os andares que existem de verdade
 escritorio.pronto.then(() => {
   const P = escritorio.pontos, G = escritorio.grade;
   vagas = criarVagas({

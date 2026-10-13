@@ -1,34 +1,35 @@
 // HUD da Torre (docs/estudos/22-torre-de-agentes.md): clicar na maquete da mesa de reunião abre o prédio.
-// Esquerda: o elevador (13 andares, cobertura no topo). Direita: o andar escolhido — gerente, 4 agentes, o que fazem.
+// Esquerda: o elevador (11 andares, cobertura no topo). Direita: o andar escolhido — gerente, 4 agentes, o que fazem.
 // O andar escolhido acende na própria maquete (faixa fixa, sem piscar: conforto sensorial, docs/ACESSIBILIDADE.md).
-// Só busca /api/torre com o HUD aberto: fechado, custo zero.
+// As janelas da maquete acendem pelo status real de cada andar (sala/luzes-predio.js), mesmo com o HUD fechado:
+// fechado, busca /api/torre uma vez por minuto; aberto, a cada 5 s.
 import * as THREE from 'three';
+import { iluminarMaquete, niveisDosAndares } from './luzes-predio.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const STATUS = { ativo: 'Ativo', em_construcao: 'Em construção', livre: 'Livre' };
 const ESTADO_AGENTE = { trabalhando: 'Trabalhando', ocioso: 'Na mesa', pausado: 'Pausado', 'a definir': 'A definir', desconhecido: '—' };
 
-export function criarHudTorre({ maquete, painel, total = 13 }) {
+export function criarHudTorre({ maquete, painel, total = 11 }) {
   let dados = null, escolhido = null, timer = null, faixa = null, geo = null;
 
-  // ---------- destaque na maquete: uma faixa na altura do andar escolhido
+  // ---------- destaque na maquete: uma faixa na altura EXATA do andar escolhido (medida das janelas do modelo)
   function medir() {
     if (geo || !maquete.children.length) return geo;
+    const niveis = niveisDosAndares(maquete);
+    if (!niveis) return null;
     const rot = maquete.rotation.y;
     maquete.rotation.y = 0; maquete.updateMatrixWorld(true);
     const caixa = new THREE.Box3().setFromObject(maquete);
     maquete.rotation.y = rot; maquete.updateMatrixWorld(true);
-    const tam = caixa.getSize(new THREE.Vector3()), centro = caixa.getCenter(new THREE.Vector3());
-    const local = maquete.worldToLocal(centro.clone());
-    // o primeiro ~14% da altura é a base de mármore e o térreo; o resto se divide pelos andares
-    const base = tam.y * 0.14, alturaAndar = (tam.y - base) / total;
-    geo = { tam, local, base, alturaAndar, minY: local.y - tam.y / 2 };
+    const tam = caixa.getSize(new THREE.Vector3()), local = maquete.worldToLocal(caixa.getCenter(new THREE.Vector3()));
+    geo = { tam, local, niveis, alturaAndar: niveis.length > 1 ? niveis[1] - niveis[0] : tam.y / total };
     return geo;
   }
   function acender(andar) {
-    const g = medir(); if (!g) return;
+    const g = medir(); if (!g || !g.niveis[andar.numero - 1]) return;
     if (!faixa) {
-      const forma = new THREE.BoxGeometry(g.tam.x * 1.08, g.alturaAndar * 0.92, g.tam.z * 1.08);
+      const forma = new THREE.BoxGeometry(g.tam.x * 0.72, g.alturaAndar * 0.96, g.tam.z * 0.72);
       faixa = new THREE.Group();
       faixa.add(new THREE.Mesh(forma, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.28, depthWrite: false })));
       faixa.add(new THREE.LineSegments(new THREE.EdgesGeometry(forma), new THREE.LineBasicMaterial()));
@@ -37,7 +38,7 @@ export function criarHudTorre({ maquete, painel, total = 13 }) {
     }
     const cor = new THREE.Color(andar.cor || (andar.status === 'livre' ? '#64748b' : '#a3e635'));
     faixa.children.forEach((m) => m.material.color.copy(cor));
-    faixa.position.set(g.local.x, g.minY + g.base + (andar.numero - 0.5) * g.alturaAndar, g.local.z);
+    faixa.position.set(g.local.x, g.niveis[andar.numero - 1], g.local.z);
     faixa.visible = true;
   }
 
@@ -67,14 +68,26 @@ export function criarHudTorre({ maquete, painel, total = 13 }) {
         <p class="th-gerente" style="--cor:${esc(g.cor)}"><b>${esc(g.nome)}</b> · ${esc(g.cargo)} — vê ${esc(g.ve)}</p></header>
       <div class="th-corpo">
         <ol class="th-elevador" aria-label="Andares">${dados.andares.map((a) => `<li><button data-andar="${a.numero}" aria-current="${a.numero === escolhido}" style="--cor:${esc(a.cor || '#475569')}" class="th-${a.status}">
-          <span class="th-num">${a.numero === 13 ? '◆' : a.numero}</span><span class="th-nome">${esc(a.nome || 'Livre')}</span><span class="th-pill">${STATUS[a.status] || a.status}</span></button></li>`).join('')}</ol>
+          <span class="th-num">${a.numero === total ? '◆' : a.numero}</span><span class="th-nome">${esc(a.nome || 'Livre')}</span><span class="th-pill">${STATUS[a.status] || a.status}</span></button></li>`).join('')}</ol>
         <section class="th-detalhe" aria-live="polite">${detalhe(atual)}</section>
       </div>`;
     acender(atual);
   }
-  async function carregar() {
-    try { dados = await (await fetch('/api/torre')).json(); desenhar(); } catch { /* servidor fora: mantém o último */ }
+  // acende as janelas da maquete pelo status de cada andar (ativo / em construção / livre)
+  let ultimoStatus = '';
+  function iluminar() {
+    if (!dados || !maquete.children.length) return;
+    const status = Object.fromEntries(dados.andares.map((a) => [a.numero, a.status]));
+    const chave = JSON.stringify(status);
+    if (chave === ultimoStatus) return; // nada mudou: não reescreve as 175 janelas
+    if (iluminarMaquete(maquete, status)) ultimoStatus = chave;
   }
+  async function carregar() {
+    try { dados = await (await fetch('/api/torre')).json(); iluminar(); if (!painel.hidden) desenhar(); } catch { /* servidor fora: mantém o último */ }
+  }
+  // com o HUD fechado, só as luzes precisam do status: 1 vez por minuto basta
+  let timerLuzes = null;
+  function ligarLuzes() { carregar(); clearInterval(timerLuzes); timerLuzes = setInterval(() => { if (painel.hidden) carregar(); }, 60_000); }
 
   painel.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-andar]');
@@ -103,5 +116,5 @@ export function criarHudTorre({ maquete, painel, total = 13 }) {
     if (faixa) faixa.visible = false;
   }
   const ehMaquete = (obj) => { for (let o = obj; o; o = o.parent) if (o === maquete) return true; return false; };
-  return { abrir, fechar, ehMaquete, aberto: () => !painel.hidden };
+  return { abrir, fechar, ehMaquete, ligarLuzes, aberto: () => !painel.hidden };
 }

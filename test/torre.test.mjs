@@ -17,12 +17,12 @@ test('cada andar tem 1 gerente + 4 agentes (decisão de 12/10)', () => {
   }
 });
 
-test('a torre tem 13 andares; os sem registro aparecem como livres', () => {
+test('a torre tem 11 andares (medidos no modelo); os sem registro aparecem como livres', () => {
   const t = montarTorre(carregarAndares());
-  assert.equal(t.length, 13);
+  assert.equal(t.length, 11);
   assert.equal(t[0].id, 'paraiso');
   assert.equal(t.find((x) => x.numero === 2).id, 'fabrica');
-  assert.equal(t.filter((x) => x.status === 'livre').length, 11);
+  assert.equal(t.filter((x) => x.status === 'livre').length, 9);
 });
 
 test('o Paraíso mostra o estado vivo de cada agente; pausado vale para todos', () => {
