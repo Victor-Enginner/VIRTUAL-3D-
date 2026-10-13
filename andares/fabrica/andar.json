@@ -1,0 +1,19 @@
+{
+  "id": "fabrica",
+  "numero": 2,
+  "rotulo": "Andar 2",
+  "nome": "Fábrica de landing pages",
+  "tipo": "pessoal",
+  "status": "em_construcao",
+  "cena": null,
+  "missao": "Gera a prévia do site de cada lead sem site, com os dados reais da empresa.",
+  "gerente": { "id": null, "nome": null, "papel": "Gerente da fábrica" },
+  "agentes": [
+    { "id": null, "nome": null, "papel": "Briefing" },
+    { "id": null, "nome": null, "papel": "Designer" },
+    { "id": null, "nome": null, "papel": "Redator" },
+    { "id": null, "nome": null, "papel": "Montador / QA" }
+  ],
+  "repositorio": "Victor-Enginner/andar-fabrica (privado)",
+  "cor": "#a3e635"
+}

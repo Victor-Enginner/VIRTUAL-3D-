@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { criarEscritorio } from './sala/cena.js';
+import { criarHudTorre } from './sala/torre-hud.js';
 import { carregarBase, criarPersonagem } from './sala/personagens.js';
 import { buscarCaminho } from './sala/caminhos.js';
 import { proximoEstado, sortearPonto, escolherArea, PERSONALIDADE, APRESENTACAO_MS, TEMPO_NO_PONTO_MS, CAFE_DURACAO_MS, CAFE_INTERVALO_MS, CAFE_PRIMEIRO_MS } from './sala/comportamento.js';
@@ -141,6 +142,7 @@ const FUNDO_URL = (await existe('/assets/fundo/paraiso-artificial.jpg')) ? '/ass
 const CHUVA_URL = (await existe('/assets/video/chuva-vidro.mp4')) ? '/assets/video/chuva-vidro.mp4' : null;
 const CORES = { ...(escuro ? { piso: 0x8a6446, parede: 0xd8d2c6 } : { piso: 0xb5865c, parede: 0xe9e3d8 }), fundoUrl: FUNDO_URL, chuvaUrl: CHUVA_URL, animar: !semMovimento }; // cores = mesma cor dos segmentos de janela do kit
 const escritorio = criarEscritorio(cena, CORES);
+const torre = criarHudTorre({ maquete: escritorio.maquete, painel: $('#torre-hud') });
 const multidao = criarMultidao(escritorio.grade);
 let vagas = null;
 escritorio.pronto.then(() => {
@@ -653,11 +655,15 @@ renderer.domElement.addEventListener('pointerup', (ev) => {
   const r = renderer.domElement.getBoundingClientRect();
   ponteiro.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   raio.setFromCamera(ponteiro, camera);
-  const hit = raio.intersectObjects(Object.values(agentes).map((a) => a.p.grupo), true)[0];
+  const hit = raio.intersectObjects([...Object.values(agentes).map((a) => a.p.grupo), escritorio.maquete], true)[0];
+  if (hit && torre.ehMaquete(hit.object)) { abrirTorre(); return; }
   let o = hit?.object;
   while (o && !o.userData.id) o = o.parent;
   if (o) abrirFicha(o.userData.id);
 });
+// a Torre: botão do topo ou clique na maquete da mesa de reunião (a ficha do agente fecha para não sobrepor)
+function abrirTorre() { fichaAberta = null; $('#ficha').hidden = true; torre.abrir(); $('#btn-torre').setAttribute('aria-expanded', 'true'); }
+$('#btn-torre').addEventListener('click', () => { if (torre.aberto()) { torre.fechar(); $('#btn-torre').setAttribute('aria-expanded', 'false'); } else abrirTorre(); });
 $('#btn-pausa').addEventListener('click', async () => { await api(estado.pausado ? '/api/agentes/retomar' : '/api/agentes/pausar', {}); carregar(); });
 
 // ------------------------------------------------------------ câmera e laço

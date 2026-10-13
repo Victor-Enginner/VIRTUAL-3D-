@@ -41,6 +41,7 @@ import { ARESTAS, NOS, REQUISITOS } from './tocomas/grafo.mjs';
 import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
+import { carregarAndares, montarTorre } from './torre.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
 // demonstração: banco em memória com empresas fictícias e simulador no lugar dos agentes reais
@@ -75,6 +76,20 @@ const texto = (v, max = 100) => String(v ?? '').trim().slice(0, max);
 
 const rotas = [];
 const rota = (metodo, padrao, fn) => rotas.push({ metodo, re: new RegExp(`^${padrao.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`), fn });
+
+// A Torre: o prédio inteiro em resumo (só o Paraíso roda hoje; os outros andares vêm do registro em andares/).
+rota('GET', '/api/torre', () => {
+  const b = briefing(db);
+  const vivo = { paraiso: {
+    pausado: orq.pausado,
+    agentes: Object.fromEntries(Object.entries(AGENTES).map(([k, a]) => [k, { ...a, ...orq.estado()[k] }])),
+    resumo: { leads: b.leads, leads_total: db.prepare('SELECT COUNT(*) n FROM leads').get().n, para_aprovar: b.para_aprovar, enviados_hoje: b.enviados_hoje, limite: b.limite, responderam: b.responderam },
+  } };
+  return {
+    gerente_empresa: { id: 'alva', ...AGENTES.alva, cargo: 'Gerente da empresa', ve: 'o prédio inteiro, só em resumo' },
+    andares: montarTorre(carregarAndares(), vivo),
+  };
+});
 
 rota('GET', '/api/estado', async () => {
   const [ollama, openwa] = await Promise.all([saudeOllama(), saudeOpenwa()]);

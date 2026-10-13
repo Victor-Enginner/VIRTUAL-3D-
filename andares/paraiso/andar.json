@@ -1,0 +1,14 @@
+{
+  "id": "paraiso",
+  "numero": 13,
+  "rotulo": "Cobertura",
+  "nome": "Paraíso Artificial",
+  "tipo": "pessoal",
+  "status": "ativo",
+  "cena": "/sala.html",
+  "missao": "Acha empresas sem site ou com site fraco, audita, decide e prepara a abordagem.",
+  "gerente": { "id": null, "nome": null, "papel": "Gerente do andar (a definir)" },
+  "agentes": ["atlas", "nova", "maia", "leo"],
+  "mezanino": { "nome": "Deck do Etbaal", "cena": "/andar2.html" },
+  "cor": "#22d3ee"
+}

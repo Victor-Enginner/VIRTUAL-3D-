@@ -123,3 +123,41 @@ html[data-calmo="1"] .ficha-agente { animation: none; }
 
 /* "Ocultar textos" (botão na barra da Sala): só o ambiente, sem nomes sobre os agentes nem lista de eventos */
 html[data-sem-textos="1"] .rotulo, html[data-sem-textos="1"] #trilha { display: none; }
+
+/* ---------- A Torre (HUD dos andares): herda o vidro da .ficha-agente, só muda largura e layout */
+.ficha-agente.torre-hud { width: min(760px, calc(100% - 28px)); padding: 22px 20px 18px; }
+.th-topo h2 { margin: 2px 0 4px; font-size: 22px; letter-spacing: -.01em; }
+.th-sobre { margin: 0; font: 600 11px/1.2 var(--fonte-mono, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+.th-gerente { margin: 0 0 14px; font-size: 13px; color: rgb(255 255 255 / .7); }
+.th-gerente b { color: var(--cor); }
+.th-corpo { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: start; }
+.th-elevador { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.th-elevador button { width: 100%; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; padding: 7px 10px;
+  border-radius: 12px; border: 1px solid rgb(255 255 255 / .08); background: rgb(255 255 255 / .04); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.th-elevador button:hover { background: rgb(255 255 255 / .08); }
+.th-elevador button[aria-current="true"] { border-color: var(--cor); background: color-mix(in srgb, var(--cor) 16%, transparent); box-shadow: inset 3px 0 0 var(--cor); }
+.th-elevador button:focus-visible { outline: 2px solid var(--cor); outline-offset: 2px; }
+.th-num { font: 700 12px/1 var(--fonte-mono, ui-monospace, monospace); color: var(--cor); text-align: center; }
+.th-nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th-livre .th-nome { color: rgb(255 255 255 / .38); }
+.th-pill { font-size: 10px; padding: 2px 7px; border-radius: 99px; background: rgb(255 255 255 / .07); color: rgb(255 255 255 / .6); }
+.th-ativo .th-pill { background: color-mix(in srgb, var(--cor) 25%, transparent); color: #fff; }
+.th-em_construcao .th-pill { background: rgb(250 204 21 / .16); color: #fde68a; }
+.th-detalhe h3 { margin: 4px 0 6px; font-size: 20px; }
+.th-detalhe h4 { margin: 14px 0 6px; font: 600 11px/1 var(--fonte-mono, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; color: rgb(255 255 255 / .5); }
+.th-detalhe p { margin: 0; font-size: 13px; color: rgb(255 255 255 / .75); }
+.th-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 0; }
+.th-numeros div { padding: 8px 10px; border-radius: 12px; background: rgb(255 255 255 / .05); }
+.th-numeros dt { font-size: 11px; color: rgb(255 255 255 / .55); }
+.th-numeros dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
+.th-agentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.th-agente { display: grid; gap: 2px; padding: 9px 11px; border-radius: 12px; background: rgb(255 255 255 / .05); border-left: 3px solid var(--cor); }
+.th-agente b { font-size: 14px; }
+.th-agente span, .th-agente small { font-size: 12px; color: rgb(255 255 255 / .6); }
+.th-estado { font-style: normal; font-size: 11px; justify-self: start; padding: 1px 7px; border-radius: 99px; background: rgb(255 255 255 / .08); }
+.th-trabalhando { background: rgb(74 222 128 / .2); color: #bbf7d0; }
+.th-pausado { background: rgb(250 204 21 / .16); color: #fde68a; }
+.th-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+.th-vazio { font-size: 13px; color: rgb(255 255 255 / .55); }
+.th-vazio code { font-size: 12px; }
+@media (max-width: 640px) { .th-corpo { grid-template-columns: 1fr; } .th-numeros, .th-agentes { grid-template-columns: repeat(2, 1fr); } }

@@ -196,7 +196,7 @@ export function criarEscritorio(cena, cores) {
   // ---------------- sala de reunião ----------------
   por('rugRectangle', -10, -6, 0, { obstaculo: false, escala: 1.3 });
   porModelo('mesa-reuniao', -10, -6, 0);
-  porModelo('maquete-predio', -10, -6, 0.3, { y: 0.75, obstaculo: false });
+  const maquete = porModelo('maquete-predio', -10, -6, 0.3, { y: 0.75, obstaculo: false }); // a Torre: clicar abre o HUD dos andares
   for (const [dx, dz, r] of [[-0.45, -0.85, 0], [0.45, -0.85, 0], [-0.45, 0.85, Math.PI], [0.45, 0.85, Math.PI]])
     porModelo('cadeira-anos60', -10 + dx, -6 + dz, r, { obstaculo: false });
   const tvReuniao = por('televisionModern', -10, Z0 + 0.45, 0, { y: 0.9, obstaculo: false, escala: 1.6 }); // tela ao vivo: sala/tv.js
@@ -325,7 +325,7 @@ export function criarEscritorio(cena, cores) {
     g.position.y = Math.abs(Math.sin(robo.passo)) * 0.025; // passada das pernas
   }
 
-  return { grade, postos, pontos, janelas, fachada, adicionarPosto, atualizar, painel: painelLed, tv: tvReuniao, tvs: [tvReuniao, tvLounge], robo: () => (robo.grupo ? { x: robo.grupo.position.x, z: robo.grupo.position.z } : null), vagas: VAGAS.length, porta: new THREE.Vector3(X1 + 0.6, 1.2, PORTA_Z), pronto: Promise.all(pendentes) };
+  return { maquete, grade, postos, pontos, janelas, fachada, adicionarPosto, atualizar, painel: painelLed, tv: tvReuniao, tvs: [tvReuniao, tvLounge], robo: () => (robo.grupo ? { x: robo.grupo.position.x, z: robo.grupo.position.z } : null), vagas: VAGAS.length, porta: new THREE.Vector3(X1 + 0.6, 1.2, PORTA_Z), pronto: Promise.all(pendentes) };
 }
 
 // piso de tacos: tábuas com tons levemente diferentes e juntas escuras, desenhado no canvas
