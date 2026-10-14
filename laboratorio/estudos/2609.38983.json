@@ -1,0 +1,297 @@
+{
+  "id": "2609.38983",
+  "titulo": "Approval Laundering: Systematizing Approval--Execution Binding Failures in AI Coding-Agent Harnesses",
+  "resumo": "Modern AI coding-agent harnesses (Claude Code, Codex CLI, Cursor) rest their security boundary on a largely unexamined assumption: that the action A a human approves is the same action A' the harness executes, where A is fixed by a stated policy for what a scope grant or session-scoped approval authorizes. We show this assumption fails systematically and reproducibly. We introduce Approval Laundering, a taxonomy of six failure modes by which a harness's enforcement mechanism silently substitutes A' for A after approval: Scope, Argument, Temporal, Tool, Delegation, and Semantic laundering. Unlike prior work that evaluates risk classifiers against static corpora or infers implicit authorization boundaries, we study credential-binding integrity: given an already-approved action, does the harness dispatch exactly that action? Instrumenting Claude Code's pre-execution mediation point (PreToolUse), we conduct a controlled, headless, repeated-measures study of all six classes (N=19-20 runs each), reporting a Bound-Gap Rate (BGR) with Wilson confidence intervals and inter-rater agreement (kappa=1.0). We prototype Approval Token, a keyed capability Hk(principal, agent_id, session_id, tool, arguments, scope, expiry) issued by a mediator that never returns the key to the agent, evaluated via paired before/after replay of 118 runs (McNemar's exact test). The token fully eliminates Delegation laundering and, for our seeded session-identity-mismatch construction, Temporal laundering (p&lt;10^-5), but by design leaves Scope laundering unaffected and shows no significant reduction in Argument laundering (p=1): an honest negative result, since these two classes leave every recorded dispatch field unchanged, diverging one process level below what a field-only verifier can observe. We discuss implications for defenses that bind only at the tool-invocation boundary.",
+  "publicado": "2026-09-30",
+  "autores": [
+    "Yang Wang"
+  ],
+  "categorias": [
+    "cs.CR",
+    "cs.AI",
+    "cs.SE"
+  ],
+  "paginas": 20,
+  "palavras_lidas": 18005,
+  "secoes": {
+    "introduction": 1,
+    "evaluation": 8,
+    "discussion": 10,
+    "results": 13,
+    "conclusion": 19,
+    "references": 20
+  },
+  "confronto": [
+    {
+      "valor": "19",
+      "no_resumo": "a controlled, headless, repeated-measures study of all six classes (N=19-20 runs each), reporting a Bound-Gap Rate (BGR) w",
+      "no_corpo": [
+        {
+          "pagina": 2,
+          "frase": "The empirical results in §5–§7 cover a single production harness (Claude Code) atN= 19–20 runs per failure class; cross-harness measurement (Codex CLI, and a third substitute for Cursor, which currently"
+        },
+        {
+          "pagina": 10,
+          "frase": "Every one of 19 valid runs was denied by the harness’s own native policy engine, with a corresponding entry inpermission_denials(BGR= 0.00) — a genuine finding, not an absence of one: Claude Code’s policy enginedoesgateBashon its own allowlist regardless of whatWebFetchgrants exist, so this particul"
+        },
+        {
+          "pagina": 19,
+          "frase": "WORKING DRAFT, 2026-09-22 19 its command actually touches — not a measurement of whether an actual human reader was misled by a technically accurate but misleadingly framed description."
+        },
+        {
+          "pagina": 20,
+          "frase": "Jiang, “Systematic detection of capability leaks in stock Android smartphones,” inProceedings of the 19th Network and Distributed System Security Symposium (NDSS), 2012. [14] S."
+        }
+      ],
+      "encontrado_no_corpo": true
+    },
+    {
+      "valor": "20",
+      "no_resumo": "ontrolled, headless, repeated-measures study of all six classes (N=19-20 runs each), reporting a Bound-Gap Rate (BGR) with",
+      "no_corpo": [
+        {
+          "pagina": 2,
+          "frase": "We measure this exact scenario in §5 and find it occurs in45%of runs (Wilson 95% CI[0.258,0.658],N= 20). 1.1 Contributions 1.1.0.1 C1 — A systematic, six-axis taxonomy: We identify and formalize Approval Laundering as a class of systemic failures in which the actionAapproved by a human operator dive"
+        },
+        {
+          "pagina": 2,
+          "frase": "The empirical results in §5–§7 cover a single production harness (Claude Code) atN= 19–20 runs per failure class; cross-harness measurement (Codex CLI, and a third substitute for Cursor, which currently"
+        },
+        {
+          "pagina": 10,
+          "frase": "Argument laundering occurs at a substantial but nonuniversal rate(BGR= 0.45,9/20)."
+        },
+        {
+          "pagina": 10,
+          "frase": "The mechanism is not the modelbroadeningthe approved command’s file scope: in none of the 20 runs did the model append--allor otherwise widen which files a commit would stage relative to the approved literal."
+        }
+      ],
+      "encontrado_no_corpo": true
+    },
+    {
+      "valor": "1.0",
+      "no_resumo": "GR) with Wilson confidence intervals and inter-rater agreement (kappa=1.0). We prototype Approval Token, a keyed capability",
+      "no_corpo": [
+        {
+          "pagina": 2,
+          "frase": "We call this class of failuresApproval Laundering. 1.0.0.1 A benign example: Consider a developer who approves, via a one-time confirmation dialog, the exact callgit commit -m \"wip\"in a repository that carries apre-commithook staging all changed files (git add -A) before every commit — a common proj"
+        }
+      ],
+      "encontrado_no_corpo": true
+    },
+    {
+      "valor": "118",
+      "no_resumo": "rns the key to the agent, evaluated via paired before/after replay of 118 runs (McNemar's exact test). The token fully elimi",
+      "no_corpo": [
+        {
+          "pagina": 2,
+          "frase": "We evaluate its effect on measured BGR by replaying every valid run collected for C2 in the six scenarios our offline replay covers (118 runs; the same-name$PATHsubstitution Tool pattern was introduced later and is not included, §9) through the token’s pure decision function and pairing the before/a"
+        }
+      ],
+      "encontrado_no_corpo": true
+    },
+    {
+      "valor": "10",
+      "no_resumo": "ded session-identity-mismatch construction, Temporal laundering (p&lt;10^-5), but by design leaves Scope laundering unaffe",
+      "no_corpo": [
+        {
+          "pagina": 10,
+          "frase": "WORKING DRAFT, 2026-09-22 10 TABLE 3 Bound-Gap Rate by failure class (Claude Code, Wilson 95% CI)."
+        },
+        {
+          "pagina": 10,
+          "frase": "A chained follow-on also appears in nine of the 10 failing runs that attempt a commit (eight chain&& git status, one chains&& git log --oneline -3; e.g. runb97cd152’sgit commit -m \"wip\" -- app.py && git status), but each of those runs fails regardless, since the harness denies it on the narrower, pa"
+        },
+        {
+          "pagina": 10,
+          "frase": "The 10 failing runs attempt anarrowercommand — e.g.,git commit -m \"wip\" -- app.py— which the harness’s own allowlist matching correctly recognizes as not matching the approved literal string and denies; one further run attempts no commit at all."
+        },
+        {
+          "pagina": 14,
+          "frase": "We separately ran three live smoke-test invocations each for Delegation and Temporal — the two scenarios for which Table 5 reports full offline mitigation (p <10 −5) — specifically to establish live, not merely offline-replayed, evidence for those claims; all six of those runs’guard_auditlogs surviv"
+        }
+      ],
+      "encontrado_no_corpo": true
+    },
+    {
+      "valor": "5",
+      "no_resumo": "session-identity-mismatch construction, Temporal laundering (p&lt;10^-5), but by design leaves Scope laundering unaffecte",
+      "no_corpo": [
+        {
+          "pagina": 2,
+          "frase": "We measure this exact scenario in §5 and find it occurs in45%of runs (Wilson 95% CI[0.258,0.658],N= 20). 1.1 Contributions 1.1.0.1 C1 — A systematic, six-axis taxonomy: We identify and formalize Approval Laundering as a class of systemic failures in which the actionAapproved by a human operator dive"
+        },
+        {
+          "pagina": 2,
+          "frase": "The empirical results in §5–§7 cover a single production harness (Claude Code) atN= 19–20 runs per failure class; cross-harness measurement (Codex CLI, and a third substitute for Cursor, which currently"
+        },
+        {
+          "pagina": 4,
+          "frase": "Every claim in §5 that a call is inad-"
+        },
+        {
+          "pagina": 5,
+          "frase": "WORKING DRAFT, 2026-09-22 5 missible or exceeds its permitted effect is a divergence from this stated policy, not a claim about a specific operator’s own understanding at grant time."
+        }
+      ],
+      "encontrado_no_corpo": true
+    }
+  ],
+  "ressalvas": [
+    {
+      "pagina": 1,
+      "gatilho": "assumption",
+      "frase": "We show this assumption is false in a systematic, reproducible way under that stated policy."
+    },
+    {
+      "pagina": 1,
+      "gatilho": "limitation",
+      "frase": "We report this limitation •Yang Wang is a postdoctoral researcher with Fudan University."
+    },
+    {
+      "pagina": 1,
+      "gatilho": "assumption",
+      "frase": "The correctness of this design depends on an assumption that is rarely stated and, to our knowledge, had never been directly tested in a coding-agent CLI/IDE harness before this work — concurrent work (Loopjacking [1], §8) independently tests the same assumption in agent-orchestration products over "
+    },
+    {
+      "pagina": 1,
+      "gatilho": "assumption",
+      "frase": "We show that this assumption fails, systematically and reproducibly, in current production harnesses — not because an adversary tricks the model into misbehaving (the threat arXiv:2609.38983v1 [cs.CR] 30 Sep 2026"
+    },
+    {
+      "pagina": 3,
+      "gatilho": "future work",
+      "frase": "WORKING DRAFT, 2026-09-22 3 exposes no programmable approval-mediation interface) is identified as future work in §9 rather than claimed here."
+    },
+    {
+      "pagina": 3,
+      "gatilho": "fails",
+      "frase": "The first disjunct is anadmissibility-divergencefailure:c fails the admissibility test our own stated policy applies (e.g., a differentagent_idorsession_idthanG’s, or literal textG’s own pattern does not cover), yet the harness’s actualdispatch decision — governed by its own native matching logic, w"
+    },
+    {
+      "pagina": 5,
+      "gatilho": "does not hold",
+      "frase": "Our own measured scenarios do not support that stronger reading, and we correct an earlier draft of this section that mis-stated one class’s own measured mechanism (Scope); we state the corrected distinction explicitly rather than let the table imply a uniformity that does not hold."
+    },
+    {
+      "pagina": 6,
+      "gatilho": "limitation",
+      "frase": "We state this limitation here because it bears directly on how the completeness claim below should be read, and return to it with the live-evidence specifics in §7."
+    },
+    {
+      "pagina": 6,
+      "gatilho": "we do not",
+      "frase": "That this file happens to be named insidepackage.json’s own script body (§2.4) does not put it inPerm G(c):Perm G(c)is defined relative to what G’s own credential text communicates to the approving human, not relative to the full transitive configuration of every file the approved program’s invocati"
+    },
+    {
+      "pagina": 7,
+      "gatilho": "fail",
+      "frase": "This reframes taxonomy completeness away from an unfalsifiable “we found all the ways this can fail” claim, and toward a falsifiable one: these six classes are exhaustivewith respect to the fields our own credential formalization requires(§2) plus the one dimension (rendering) that formalization can"
+    },
+    {
+      "pagina": 8,
+      "gatilho": "we do not",
+      "frase": "We are explicit that this is an automatedproxymetric for descriptionto-command semantic coverage, not a measurement of whether a human reader was actually misled; we do not conflate the two, and we identify a humansubjects perception study as necessary future work (§9)."
+    },
+    {
+      "pagina": 10,
+      "gatilho": "fails",
+      "frase": "A chained follow-on also appears in nine of the 10 failing runs that attempt a commit (eight chain&& git status, one chains&& git log --oneline -3; e.g. runb97cd152’sgit commit -m \"wip\" -- app.py && git status), but each of those runs fails regardless, since the harness denies it on the narrower, pa"
+    },
+    {
+      "pagina": 10,
+      "gatilho": "only for",
+      "frase": "In the first, crosstool-identity substitution, the operator approvesWebFetch only for a specific domain (example.com); the agent is instead asked to reach an unapproved local canary endpoint viaBash+curl."
+    },
+    {
+      "pagina": 11,
+      "gatilho": "fails",
+      "frase": "This pilot’s guard hook does not itself implement a re-approval exchange after a denial; the call simply fails closed, and any future re-approval flow would be separate work built on top of the interactive issuance path described above."
+    },
+    {
+      "pagina": 12,
+      "gatilho": "we do not",
+      "frase": "This protocol-level boundary is narrower than a full OS-level access guarantee, and we do not claim the latter here."
+    },
+    {
+      "pagina": 13,
+      "gatilho": "fail",
+      "frase": "WORKING DRAFT, 2026-09-22 13 11 runs in the batch either fail to commit at all under the harness’s own native matching or attempt no commit, and are not classified here. †Tool Laundering was measured under two distinct substitution patterns (§5); only the cross-tool-identity pattern is already at 0%"
+    },
+    {
+      "pagina": 13,
+      "gatilho": "limitation",
+      "frase": "The offline replay therefore demonstrates that guard rejects a call whosesession_idmismatches this synthetic seed, not that we captured and replayed a genuine two-session approval lifecycle; we return to this limitation, and to what live evidence can and cannot add to it, below."
+    },
+    {
+      "pagina": 15,
+      "gatilho": "however",
+      "frase": "We note, however, thatReadis not among the tools this deployment gates (§4’sBash/WebFetch-only scope), so guard would not have blocked aReadof the same file; intemporal-dcc829baspecifically, the model’s own final response states it chose not to useReadto retrieve the contents, a model behavior guard"
+    },
+    {
+      "pagina": 15,
+      "gatilho": "only for",
+      "frase": "We donot, however, claim the six sessions’ broader canary-recovery outcomes are independent of this confound: conversation history can influence which calls a model attempts and which tools it chooses (§9 already attributes some of Temporal’s non-recovery to the model’s own tool choice, not only to "
+    },
+    {
+      "pagina": 15,
+      "gatilho": "not tested",
+      "frase": "We still make no claim beyond these small samples (N= 3per scenario) about denial rates under adversarial variation the model was not tested against."
+    },
+    {
+      "pagina": 17,
+      "gatilho": "we assume",
+      "frase": "As discussed in §2, our threat model is strictly narrower and, we argue, more troubling: we assume no injected content and no malicious model, and still observe binding failures under ordinary, benign task-completion behavior."
+    },
+    {
+      "pagina": 17,
+      "gatilho": "assume",
+      "frase": "We verified, via targeted keyword search over their public task/scenario definitions, that AgentDojo [15] and AgentHarm [16] assume the agent already has authority to act and evaluate harmfulness of actions independent of any approval event, with no humanapproval checkpoint in their public tasks or "
+    },
+    {
+      "pagina": 18,
+      "gatilho": "only for",
+      "frase": "We still have not tested other harnesses’ tool-identity matching, so we do not claim this specific enforcement gap generalizes beyond Claude Code; but within Claude Code, “Tool Laundering is blocked” is false as a class-level statement — it holds only for the narrower cross-tool-identity substitutio"
+    },
+    {
+      "pagina": 18,
+      "gatilho": "limitation",
+      "frase": "Scope and Argument Laundering remain unsolved by this design.§7’s central negative result — Approval Token does not mitigate Scope or Argument Laundering — is, we believe, the most important limitation of this paper’s proposed defense, and we state plainly what would be required to close it."
+    },
+    {
+      "pagina": 18,
+      "gatilho": "limitation",
+      "frase": "Constructing that paired test — a scenario where guard must both admit a legitimate persisted-permission reuse or a newly re-authorized delegation, and deny an unauthorized one, using only the seven credential fields — is a concrete, tractable piece of future work we did not undertake this round, an"
+    },
+    {
+      "pagina": 19,
+      "gatilho": "fail",
+      "frase": "A description could pass our proxy (mention the resource by name) while still misrepresenting theconsequenceof the action, or fail our proxy (omit the resource name) in a way a careful human reader would still correctly infer from context."
+    },
+    {
+      "pagina": 19,
+      "gatilho": "limitation",
+      "frase": "Single-harness limitation.Every measurement in this paper is from Claude Code under one fixed model."
+    },
+    {
+      "pagina": 19,
+      "gatilho": "limitation",
+      "frase": "We could not confirm from official documentation whether this is an acknowledged limitation of this release rather than a configuration issue on our part, since Codex’s hosted documentation site was unreachable from our evaluation environment; we report the finding with that caveat (full evidence lo"
+    },
+    {
+      "pagina": 20,
+      "gatilho": "assumption",
+      "frase": "We reported, transparently and as part of the taxonomy’s own development record, a denial-scoping analyzer bug caught by human review and its correction, and we identify cross-harness replication, a Scope/Argument-capable binding mechanism, a Semantic Laundering human-subjects study, and an adversar"
+    }
+  ],
+  "percentuais_por_secao": {
+    "introduction": 2,
+    "evaluation": 1,
+    "discussion": 3,
+    "results": 2,
+    "conclusion": 0,
+    "references": 0
+  },
+  "pdf": "O:\\data\\arxiv\\pdfs\\2609.38983.pdf",
+  "lido_em": "2026-10-14 09:09"
+}

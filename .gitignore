@@ -20,3 +20,7 @@ docs/auditoria/tv/
 public/assets/andar10/
 video/node_modules/
 video/out/
+
+# laboratório Python: ambiente local (recriar: python -m venv laboratorio/.venv && pip install -r laboratorio/requirements.txt)
+laboratorio/.venv/
+laboratorio/__pycache__/
