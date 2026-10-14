@@ -18,6 +18,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = '/assets/andar10';
 const calmo = movimentoReduzido();
+// cada agente do andar 10 senta numa das estações da planta (mesma mesa/cadeira/PC/teclado de sempre)
+const ESTACAO = { hefesto: 'alva', iris: 'atlas', tales: 'nova', dedalo: 'maia', temis: 'leo' };
 // tela de carregamento = elevador (ui/elevador.js): cada etapa real abaixo vira uma linha rastreada
 const elevador = abrirElevador({ aqui: '10' });
 elevador.etapa('Montando a planta do andar');

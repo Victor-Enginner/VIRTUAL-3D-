@@ -24,3 +24,13 @@ test('mural do andar 10 lê o registro real (5 agentes com cor) e devolve null p
   assert.equal(m.memoria.fonte, null); // sem fichas: diz que não há, não inventa
   assert.equal(muralDoAndar('nao-existe', { andaresDir: 'andares' }), null);
 });
+
+test('andar 10: todo agente do andar.json tem mesa na cena (sem isso ninguém aparece — bug de 14/10)', async () => {
+  const fs = await import('node:fs');
+  const js = fs.readFileSync('public/andar10.js', 'utf8');
+  const m = js.match(/const ESTACAO = (\{[^}]+\})/);
+  assert.ok(m, 'andar10.js perdeu o mapa ESTACAO');
+  const mapa = Function(`return ${m[1]}`)();
+  const andar = JSON.parse(fs.readFileSync('andares/fabrica/andar.json', 'utf8'));
+  for (const ag of [andar.gerente, ...andar.agentes]) assert.ok(mapa[ag.id], `${ag.nome} sem mesa`);
+});
