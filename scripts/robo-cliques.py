@@ -16,6 +16,9 @@ import hashlib, json, os, urllib.request, shutil, socket, sqlite3, subprocess, s
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+# console do Windows é cp1252: setas e acentos derrubavam o robô no meio (14/10)
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 RAIZ = Path(__file__).resolve().parent.parent
 PORTA = int(os.environ.get("ROBO_PORTA", "4302"))
 BASE = f'http://127.0.0.1:{PORTA}'

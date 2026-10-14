@@ -48,6 +48,7 @@ function montar(estado, varreduras) {
   const avisoMaps = maps.some((v) => v.ultimo_resultado?.aviso);
   const sitesAuditados = Object.values(estado.situacoes || {}).reduce((t, n) => t + n, 0);
   const nomeModelo = (s.motor?.modelo_decisao || '').split('/').pop();
+  const escreveComModelo = Boolean(ollama && s.motor?.modelo_escrita);
   return [
     { id: 'maps', icone: I.maps, nome: 'Google Maps (navegador local)', curto: 'Google Maps', st: avisoMaps ? 'parcial' : maps.length ? 'ok' : 'parado',
       info: maps.length ? `${maps.length} varredura(s) usam o Maps. ${avisoMaps ? 'A última rodada trouxe um aviso.' : 'Sem aviso na última rodada.'}` : 'Nenhuma varredura do Maps ativa agora.',
@@ -64,9 +65,12 @@ function montar(estado, varreduras) {
       info: ollama ? `Modelo local ligado (${esc(nomeModelo)}).` : `Modelo local desligado (${esc(nomeModelo || 'Ollama')}): a Nova decide só pelas regras do motor.`,
       acao: ollama ? '' : 'Ligue o Ollama quando quiser a decisão com modelo; o fluxo já anda sem ele.',
       num: [['qualificados', f.qualificado ?? 0], ['descartados', f.descartado ?? 0]], ir: ['/engine.html', 'Ver o motor de decisão'] },
-    { id: 'maia', icone: I.texto, nome: 'Maia · mensagem', curto: 'Maia', st: ollama ? 'ok' : 'parcial',
-      info: ollama ? 'Escrevendo com o modelo local.' : 'Sem modelo: a Maia usa o texto padrão do idioma de cada país.',
-      acao: ollama ? '' : 'Os textos padrão funcionam; o modelo só os deixa mais variados.', num: [['mensagens escritas', (f.mensagem || 0) + (f.aprovado || 0)]], ir: ['/engine.html', 'Ver regras e recusas'] },
+    // Ollama no ar não basta: o papel "escrita" pode estar desligado em modelos.json (hoje está, pela bancada)
+    { id: 'maia', icone: I.texto, nome: 'Maia · mensagem', curto: 'Maia', st: escreveComModelo ? 'ok' : 'parcial',
+      info: escreveComModelo ? `Escrevendo com o modelo local (${esc(String(s.motor.modelo_escrita).split('/').pop())}).`
+        : ollama ? 'Modelo de escrita desligado em modelos.json (recusado na bancada): a Maia usa o texto padrão do idioma de cada país.'
+        : 'Sem modelo: a Maia usa o texto padrão do idioma de cada país.',
+      acao: escreveComModelo ? '' : 'Os textos padrão funcionam; um modelo maior só os deixa mais variados.', num: [['mensagens escritas', (f.mensagem || 0) + (f.aprovado || 0)]], ir: ['/engine.html', 'Ver regras e recusas'] },
     { id: 'voce', icone: I.voce, nome: 'Sua aprovação', curto: 'Você', st: b.para_aprovar ? 'espera' : 'ok',
       info: b.para_aprovar ? `${b.para_aprovar} mensagens esperando você.` : 'Nada esperando aprovação.', acao: b.para_aprovar ? 'Abra "Começar a aprovar" no Painel.' : '',
       num: [['esperando', b.para_aprovar ?? 0], ['aprovadas', f.aprovado ?? 0]], ir: ['/?cartoes=1', 'Começar a aprovar'] },
