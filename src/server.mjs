@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { registrarEdicao } from './tocomas/edicoes.mjs';
 import { cadeia, TIPOS_DA_CADEIA } from './tocomas/causa.mjs';
 import fs from 'node:fs';
@@ -42,6 +43,7 @@ import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
 import { carregarAndares, montarTorre } from './torre.mjs';
+import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
 // Caixa-preta: se o servidor cair, o motivo fica em data/servidor.log (em 14/10/2026 ele caiu e a janela fechou
@@ -87,6 +89,15 @@ const texto = (v, max = 100) => String(v ?? '').trim().slice(0, max);
 
 const rotas = [];
 const rota = (metodo, padrao, fn) => rotas.push({ metodo, re: new RegExp(`^${padrao.replace(/:(\w+)/g, '(?<$1>[^/]+)')}$`), fn });
+
+// Murais da parede de um andar: calendário real, tarefas da semana e memória (fichas da Íris, só agregados).
+// FABRICA_DIR aponta para andar-fabrica/data (repositório privado ao lado); sem ele o mural mostra memória vazia.
+rota('GET', '/api/andar/:id/mural', ({ params }) => {
+  const m = muralDoAndar(params.id, { andaresDir: fileURLToPath(new URL('../andares', import.meta.url)),
+    fichasDir: process.env.FABRICA_DIR || fileURLToPath(new URL('../../andar-fabrica/data', import.meta.url)) });
+  if (!m) throw new HttpError(404, 'andar não encontrado');
+  return m;
+});
 
 // A Torre: o prédio inteiro em resumo (só o Paraíso roda hoje; os outros andares vêm do registro em andares/).
 rota('GET', '/api/torre', () => {

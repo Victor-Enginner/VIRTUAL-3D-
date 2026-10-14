@@ -121,8 +121,13 @@ test('termos de busca no idioma do país, com volta para os do Brasil quando nã
   assert.equal(termosDoNicho('barbearia', 'pt-PT')[0], 'barbearia'); // sem tradução própria: usa o do Brasil
 });
 
-test('a Maia (redigir de verdade) escreve no idioma do país do lead: Portugal e Paraguai não saem em português do Brasil', async () => {
+test('a Maia (redigir de verdade) escreve no idioma do país do lead: Portugal e Paraguai não saem em português do Brasil', async (t) => {
   const { redigir } = await import('../src/agentes.mjs');
+  // testa o TEXTO FIXO de cada idioma, sem depender do Ollama (CLAUDE.md): desde 14/10 a Maia usa o 4b de verdade
+  const { CONFIG } = await import('../src/config.mjs');
+  const antes = CONFIG.modelos.escrita.modelo;
+  CONFIG.modelos.escrita.modelo = null;
+  t.after(() => { CONFIG.modelos.escrita.modelo = antes; });
   const db = abrirBanco(':memory:');
   const ins = db.prepare("INSERT INTO leads (id, nome, categoria, nicho, cidade, uf, pais, telefone, telefone_tipo, situacao_site, etapa, decisao, fonte, criado_em, atualizado_em) VALUES (?, ?, ?, 'salao_unhas', ?, ?, ?, ?, 'celular', 'so_rede_social', 'qualificado', ?, 'maps', 't', 't')");
   const decisao = JSON.stringify({ answers: { abordagem: { choice: 'independencia' } } });

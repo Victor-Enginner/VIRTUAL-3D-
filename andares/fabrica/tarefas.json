@@ -1,0 +1,38 @@
+[
+  {
+    "dia": "2026-10-14",
+    "titulo": "Aprovar a cabine-teste do andar 10 (antes/depois + FPS)",
+    "dono": "Victor",
+    "fonte": "conversa 14/10"
+  },
+  {
+    "dia": "2026-10-14",
+    "titulo": "Decidir: Painel mostra só a sessão ativa ou todas",
+    "dono": "Victor",
+    "fonte": "auditoria 14/10"
+  },
+  {
+    "dia": "2026-10-15",
+    "titulo": "Funil pós-envio: resposta colada vira classificação + follow-up 72 h",
+    "dono": "Claude",
+    "fonte": "prompt 14/10 §6.2"
+  },
+  {
+    "dia": "2026-10-16",
+    "titulo": "Primeiras abordagens reais pelo envio guiado (wa.me)",
+    "dono": "Victor",
+    "fonte": "prompt 14/10 §5.3"
+  },
+  {
+    "dia": "2026-10-17",
+    "titulo": "Íris: medir demanda (plataformas de freelance)",
+    "dono": "Íris",
+    "fonte": "ANDAR-2.md"
+  },
+  {
+    "dia": "2026-10-18",
+    "titulo": "Revisão nativa dos textos es-PY e pt-PT",
+    "dono": "Victor",
+    "fonte": "prompt 14/10 §5.4"
+  }
+]

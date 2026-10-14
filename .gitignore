@@ -15,3 +15,6 @@ public/assets/video/
 public/assets/modelos/etbaal-orc.glb
 public/assets/modelos/etbaal-vampire.glb
 docs/auditoria/tv/
+
+# andar 10: assets CC0 baixados (fontes em public/assets/creditos.json; rebaixar de lá)
+public/assets/andar10/

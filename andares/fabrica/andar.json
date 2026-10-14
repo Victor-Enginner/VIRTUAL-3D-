@@ -5,40 +5,51 @@
   "nome": "Fábrica de Produtos",
   "tipo": "pessoal",
   "status": "em_construcao",
-  "cena": null,
+  "cena": "/andar10.html",
   "missao": "Agentes que procuram produtos digitais vendáveis (landing pages, serviços, dados reais), constroem e deixam prontos para o Victor aprovar.",
   "gerente": {
     "id": "hefesto",
     "nome": "Hefesto",
     "papel": "Gerente da fábrica",
-    "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:8b-deepseek-r1-0528-q4_k_m"
+    "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:8b-deepseek-r1-0528-q4_k_m",
+    "cor": "#f97316"
   },
   "agentes": [
     {
       "id": "iris",
       "nome": "Íris",
       "papel": "Caçador de oportunidades",
-      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m"
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m",
+      "cor": "#facc15"
     },
     {
       "id": "tales",
       "nome": "Tales",
       "papel": "Analista de viabilidade",
-      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0"
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0",
+      "cor": "#a3e635"
     },
     {
       "id": "dedalo",
       "nome": "Dédalo",
       "papel": "Construtor",
-      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m"
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m",
+      "cor": "#ef4444"
     },
     {
       "id": "temis",
       "nome": "Têmis",
       "papel": "QA / Vendas",
-      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:0.6b-q8_0"
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:0.6b-q8_0",
+      "cor": "#e2e8f0"
     }
   ],
   "repositorio": "Victor-Enginner/andar-fabrica (privado) · desenho em ANDAR-2.md",
-  "cor": "#a3e635"
+  "cor": "#a3e635",
+  "licoes": [
+    "Sem evidência, a ficha não existe (lição do Dola)",
+    "Telefone nunca sai do Paraíso: só agregados",
+    "Problema existir ≠ cliente pagar: medir conversão",
+    "Nota pela força da evidência, não pela quantidade"
+  ]
 }

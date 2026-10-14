@@ -395,5 +395,38 @@
     "nao_comercial": false,
     "arquivo_original": "miss_galaxy.glb",
     "uso": "Etbaal (2º andar)"
+  },
+  {
+    "slug": "andar10/quaternius",
+    "titulo": "Cyberpunk Game Kit (17 props: letreiros, luminária, cabos, canos, AC, TVs, antena)",
+    "autor": "Quaternius",
+    "autor_url": "https://quaternius.com",
+    "licenca": "CC0-1.0",
+    "licenca_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "fonte": "https://quaternius.com/packs/cyberpunkgamekit.html",
+    "nao_comercial": false,
+    "baixado_em": "2026-10-14"
+  },
+  {
+    "slug": "andar10/texturas/rubber004",
+    "titulo": "Rubber 004 (2K JPG)",
+    "autor": "ambientCG",
+    "autor_url": "https://ambientcg.com",
+    "licenca": "CC0-1.0",
+    "licenca_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "fonte": "https://ambientcg.com/view?id=Rubber004",
+    "nao_comercial": false,
+    "baixado_em": "2026-10-14"
+  },
+  {
+    "slug": "andar10/hdri/blue_lagoon_night_2k",
+    "titulo": "Blue Lagoon Night (HDRI 2K)",
+    "autor": "Poly Haven",
+    "autor_url": "https://polyhaven.com",
+    "licenca": "CC0-1.0",
+    "licenca_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "fonte": "https://polyhaven.com/a/blue_lagoon_night",
+    "nao_comercial": false,
+    "baixado_em": "2026-10-14"
   }
 ]

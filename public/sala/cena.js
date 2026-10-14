@@ -60,7 +60,8 @@ export function criarEscritorio(cena, cores) {
   }
 
   // ---------------- casca: piso, paredes com janelas, vidros ----------------
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(LARGURA, PROFUNDIDADE), new THREE.MeshStandardMaterial({ map: texturaTacos(cores), roughness: 0.62, metalness: 0.02 }));
+  // cores.pisoMaterial: outro andar troca só o piso (andar 10 = borracha preta CC0); sem ele, os tacos de sempre
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(LARGURA, PROFUNDIDADE), cores.pisoMaterial || new THREE.MeshStandardMaterial({ map: texturaTacos(cores), roughness: 0.62, metalness: 0.02 }));
   piso.rotation.x = -Math.PI / 2;
   piso.receiveShadow = true;
   cena.add(piso);
