@@ -20,7 +20,7 @@ const falha = (t) => { falhas.push(t); console.log(`  XX  ${t}`); };
 const rodar = (cmd, args) => spawnSync(cmd, args, { cwd: RAIZ, encoding: 'utf8', shell: false });
 
 console.log('1. testes');
-const t = rodar(process.execPath, ['--test']);
+const t = rodar(process.execPath, ['--test', 'test/**/*.test.*']); // só test/: o ALETHE (agentes/) usa vitest próprio
 const passou = /ℹ fail 0/.test(t.stdout) && t.status === 0;
 const total = t.stdout.match(/ℹ tests (\d+)/)?.[1];
 passou ? ok(`${total} testes passando`) : falha(`testes falharam:\n${t.stdout.split('\n').filter((l) => /✖|not ok|Error/.test(l)).slice(0, 15).join('\n')}`);
