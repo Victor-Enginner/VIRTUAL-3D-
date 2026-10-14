@@ -8,33 +8,33 @@
   "cena": null,
   "missao": "Agentes que procuram produtos digitais vendáveis (landing pages, serviços, dados reais), constroem e deixam prontos para o Victor aprovar.",
   "gerente": {
-    "id": null,
-    "nome": null,
+    "id": "hefesto",
+    "nome": "Hefesto",
     "papel": "Gerente da fábrica",
     "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:8b-deepseek-r1-0528-q4_k_m"
   },
   "agentes": [
     {
-      "id": null,
-      "nome": null,
+      "id": "iris",
+      "nome": "Íris",
       "papel": "Caçador de oportunidades",
       "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m"
     },
     {
-      "id": null,
-      "nome": null,
+      "id": "tales",
+      "nome": "Tales",
       "papel": "Analista de viabilidade",
       "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0"
     },
     {
-      "id": null,
-      "nome": null,
+      "id": "dedalo",
+      "nome": "Dédalo",
       "papel": "Construtor",
       "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m"
     },
     {
-      "id": null,
-      "nome": null,
+      "id": "temis",
+      "nome": "Têmis",
       "papel": "QA / Vendas",
       "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:0.6b-q8_0"
     }

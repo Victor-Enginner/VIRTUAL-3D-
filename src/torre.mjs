@@ -26,7 +26,7 @@ export function montarTorre(andares, vivo = {}, total = ANDARES_DO_PREDIO) {
     if (!a) { lista.push({ numero: n, rotulo: `Andar ${n}`, status: 'livre' }); continue; }
     const v = vivo[a.id];
     const agentes = a.agentes.map((ag) => {
-      if (typeof ag === 'object') return { ...ag, status: 'a definir' }; // papel planejado, agente ainda não existe
+      if (typeof ag === 'object') return { ...ag, status: ag.nome ? 'em construção' : 'a definir' }; // planejado: com nome do Victor, ainda não roda
       const e = v?.agentes?.[ag];
       return { id: ag, nome: e?.nome ?? ag, papel: e?.papel ?? null, cor: e?.cor ?? null,
         status: v?.pausado ? 'pausado' : (e?.status ?? 'desconhecido'), tarefa: e?.tarefas?.[0]?.rotulo ?? e?.tarefas?.[0] ?? null, fila: e?.fila ?? 0 };

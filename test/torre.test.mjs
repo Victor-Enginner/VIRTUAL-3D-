@@ -35,8 +35,9 @@ test('o Paraíso mostra o estado vivo de cada agente; pausado vale para todos', 
   assert.ok(pausada.agentes.every((g) => g.status === 'pausado'));
 });
 
-test('agentes planejados da Fábrica aparecem como "a definir", sem nome inventado', () => {
+test('agentes da Fábrica têm os nomes escolhidos pelo Victor e aparecem "em construção", não trabalhando', () => {
   const f = montarTorre(carregarAndares()).find((x) => x.id === 'fabrica');
-  assert.ok(f.agentes.every((g) => g.nome === null && g.status === 'a definir'));
+  assert.deepEqual(f.agentes.map((g) => g.nome), ['Íris', 'Tales', 'Dédalo', 'Têmis']);
+  assert.ok(f.agentes.every((g) => g.status === 'em construção'));
   assert.deepEqual(f.agentes.map((g) => g.papel), ['Caçador de oportunidades', 'Analista de viabilidade', 'Construtor', 'QA / Vendas']);
 });
