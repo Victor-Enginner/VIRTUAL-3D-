@@ -18,3 +18,5 @@ docs/auditoria/tv/
 
 # andar 10: assets CC0 baixados (fontes em public/assets/creditos.json; rebaixar de lá)
 public/assets/andar10/
+video/node_modules/
+video/out/

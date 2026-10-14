@@ -7,10 +7,6 @@ import { MapControls } from 'three/addons/controls/MapControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { criarEscritorio } from './sala/cena.js';
 import { carregarBase, criarPersonagem } from './sala/personagens.js';
 import { movimentoReduzido } from './ui/conforto.js';
@@ -20,9 +16,22 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = '/assets/andar10';
 const calmo = movimentoReduzido();
+// tela de carregamento: o mascote desce o elevador enquanto o 3D monta (vídeo Remotion em /video). Modo calmo = só o texto.
+const tela = $('#carregando-a10'), video = $('#elevador'), pular = $('#elevador-pular');
+let pulou = false;
+pular.addEventListener('click', () => { pulou = true; tela.style.opacity = '0'; setTimeout(() => { tela.hidden = true; }, 400); video.pause(); });
+if (!calmo) { video.hidden = false; $('#elevador-texto').hidden = true; pular.hidden = false; video.play().catch(() => { video.hidden = true; $('#elevador-texto').hidden = false; }); }
+async function chegar() {
+  if (pulou) return;
+  if (!calmo && !video.hidden) {
+    video.loop = false; video.src = '/assets/video/elevador-11-10-chegada.mp4';
+    await video.play().catch(() => {});
+    await new Promise((r) => { video.onended = r; setTimeout(r, 2500); });
+  }
+  tela.style.opacity = '0'; setTimeout(() => { tela.hidden = true; }, 400);
+}
 // cada agente do andar 10 senta numa das estações da planta (mesma mesa/cadeira/PC/teclado de sempre)
 const ESTACAO = { hefesto: 'alva', iris: 'atlas', tales: 'nova', dedalo: 'maia', temis: 'leo' };
-const NEON = { ciano: 0x22d3ee, magenta: 0xe879f9, verde: 0xa3e635, violeta: 0x8b5cf6 };
 
 // ------------------------------------------------------------ renderização
 const alvo = $('#cena-a10');
@@ -75,20 +84,57 @@ const FUNDO_URL = (await existe('/assets/fundo/paraiso-artificial.jpg')) ? '/ass
 const escritorio = criarEscritorio(cena, { piso: 0x111318, parede: 0x15151c, pisoMaterial, fundoUrl: FUNDO_URL, chuvaUrl: null, animar: !calmo });
 escritorio.fachada?.aplicarHora?.(0.15); // lá fora: anoitecer fixo (lanhouse vive de noite)
 
-// ------------------------------------------------------------ neon: fitas de LED fixas
-function fita(x1, z1, x2, z2, y, cor, esp = 0.04) {
-  const dx = x2 - x1, dz = z2 - z1, comp = Math.hypot(dx, dz);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(comp, esp, esp), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }));
-  m.position.set((x1 + x2) / 2, y, (z1 + z2) / 2);
-  m.rotation.y = -Math.atan2(dz, dx);
+// ------------------------------------------------------------ LEDs no chão: trilhas de placa de circuito (pedido do Victor, 14/10)
+// Regras de roteamento de PCB: trilhas a 90° com cantos chanfrados a 45°, barramentos paralelos, vias (pontos de solda)
+// nas pontas e chips com fileiras de pinos. Tudo numa textura só sobre o piso (1 objeto: leve na RX 580). LED fixo, sem brilho.
+const X0 = -13, X1 = 13, Z0 = -9, Z1 = 9;
+function placaDeCircuito(postos) {
+  const PX = 160; // pixels por metro
+  const c = document.createElement('canvas'); c.width = 26 * PX; c.height = 18 * PX;
+  const g = c.getContext('2d');
+  let semente = 1014; const rnd = () => { semente = (semente * 1664525 + 1013904223) >>> 0; return semente / 2 ** 32; }; // determinístico: igual toda vez
+  const px = (x, z) => [(x - X0) * PX, (z - Z0) * PX];
+  const CORES = ['#22d3ee', '#e879f9', '#a3e635', '#8b5cf6', '#facc15'];
+  function trilha(pts, cor, largura = 5) {
+    g.strokeStyle = cor; g.lineWidth = largura; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); pts.forEach(([x, z], k) => { const [a, b] = px(x, z); k ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();
+    for (const [x, z] of [pts[0], pts[pts.length - 1]]) { const [a, b] = px(x, z); g.fillStyle = cor; g.beginPath(); g.arc(a, b, largura * 1.8, 0, 7); g.fill(); g.fillStyle = '#05060a'; g.beginPath(); g.arc(a, b, largura * 0.7, 0, 7); g.fill(); }
+  }
+  // rota de PCB entre dois pontos: anda em X, chanfra 45° e anda em Z
+  const rota = (x1, z1, x2, z2) => { const ch = Math.min(0.6, Math.abs(z2 - z1) / 2, Math.abs(x2 - x1) / 2); const sx = Math.sign(x2 - x1), sz = Math.sign(z2 - z1);
+    return [[x1, z1], [x2 - sx * ch, z1], [x2, z1 + sz * ch], [x2, z2]]; };
+  function chip(x, z, w, h, cor) {
+    const [a, b] = px(x - w / 2, z - h / 2);
+    g.fillStyle = '#0b0d14'; g.fillRect(a, b, w * PX, h * PX);
+    g.strokeStyle = cor; g.lineWidth = 6; g.strokeRect(a, b, w * PX, h * PX);
+    g.fillStyle = cor;
+    for (let k = 0.15; k < w - 0.1; k += 0.18) { g.fillRect(a + k * PX, b - 14, 6, 12); g.fillRect(a + k * PX, b + h * PX + 2, 6, 12); }
+    for (let k = 0.15; k < h - 0.1; k += 0.18) { g.fillRect(a - 14, b + k * PX, 12, 6); g.fillRect(a + w * PX + 2, b + k * PX, 12, 6); }
+  }
+  // chip central (o "processador" do andar) e barramentos ao longo das paredes
+  const CX = 1.5, CZ = 2.5;
+  Object.entries(postos).filter(([id]) => id !== 'operador').forEach(([, p], i) => {
+    const m = p.assento; if (!m) return;
+    const cor = CORES[i % CORES.length];
+    for (let k = -1; k <= 1; k++) trilha(rota(m.x + k * 0.12, m.z + 0.9, CX + (i - 2) * 0.35 + k * 0.08, CZ - 0.75), cor, 4);
+  });
+  for (let b = 0; b < 3; b++) { // barramentos paralelos (como linhas de memória numa placa-mãe)
+    const z = 7.6 - b * 0.9, cor = CORES[(b + 2) % CORES.length];
+    for (let k = 0; k < 6; k++) trilha([[-11.5, z + k * 0.1], [-2 - b, z + k * 0.1], [-1.4 - b, z + k * 0.1 - 0.6]], cor, 3);
+  }
+  for (let n = 0; n < 14; n++) { // trilhas soltas ligando vias, como as de borda de uma GPU
+    const x = -11 + rnd() * 22, z = -8 + rnd() * 16, cor = CORES[Math.floor(rnd() * CORES.length)];
+    trilha(rota(x, z, x + (rnd() - 0.5) * 6, z + (rnd() - 0.5) * 4), cor, 3);
+  }
+  chip(CX, CZ, 2.2, 1.5, '#a3e635');
+  chip(-7.5, 6.6, 1.0, 0.8, '#22d3ee'); chip(8.5, -6.5, 1.0, 0.8, '#e879f9');
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 18), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.renderOrder = 1;
+  // só as trilhas aparecem: o resto da textura é transparente (o piso de borracha continua por baixo)
+  g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgba(0,0,0,0)'; g.fillRect(0, 0, c.width, c.height);
   cena.add(m);
 }
-const X0 = -13, X1 = 13, Z0 = -9, Z1 = 9;
-// rodapé (ciano) e linha do teto (magenta) contornando a sala; trilhos verdes no teto sobre as mesas
-fita(X0 + 0.1, Z0 + 0.1, X1 - 0.1, Z0 + 0.1, 0.05, NEON.ciano); fita(X0 + 0.1, Z0 + 0.1, X0 + 0.1, Z1 - 0.1, 0.05, NEON.ciano);
-fita(X0 + 0.1, Z0 + 0.1, X1 - 0.1, Z0 + 0.1, 2.55, NEON.magenta); fita(X0 + 0.1, Z0 + 0.1, X0 + 0.1, Z1 - 0.1, 2.55, NEON.magenta);
-fita(X1 - 0.1, Z0 + 0.1, X1 - 0.1, Z1 - 0.1, 0.05, NEON.violeta);
-// (trilhos de teto saíram: vistos de cima pareciam riscos no chão)
 
 // ------------------------------------------------------------ props do Cyberpunk Game Kit (Quaternius, CC0)
 const gl = new GLTFLoader();
@@ -196,6 +242,7 @@ setInterval(atualizarMurais, 60_000); // vira o dia sozinho à meia-noite (sem a
 // ------------------------------------------------------------ agentes do andar (sentados, ainda em construção)
 const pessoas = [];
 await escritorio.pronto;
+placaDeCircuito(escritorio.postos);
 // sem estantes no andar 10 (Victor, 14/10: "pode retirar"); a Sala da cobertura continua com as dela
 const fora = [];
 cena.traverse((o) => { if (/^(bookcase|books)/i.test(o.name)) fora.push(o); });
@@ -231,25 +278,15 @@ try {
 } catch (e) { console.warn('agentes do andar 10:', e.message); }
 await props;
 
-// ------------------------------------------------------------ brilho do neon (desligado no modo calmo) + laço
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(cena, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.4, 0.85);
-composer.addPass(bloom); composer.addPass(new OutputPass());
-let comBrilho = !calmo;
-const botao = $('#a10-bloom');
-const marcarBotao = () => { botao.textContent = `Brilho do neon: ${comBrilho ? 'ligado' : 'desligado'}`; botao.setAttribute('aria-pressed', String(comBrilho)); };
-botao.addEventListener('click', () => { comBrilho = !comBrilho; marcarBotao(); });
-marcarBotao();
-
+// (brilho do neon removido a pedido do Victor, 14/10: LED só no chão, nítido, sem halo)
 function ajustar() {
   const w = alvo.clientWidth, h = alvo.clientHeight;
-  renderer.setSize(w, h); rotulos.setSize(w, h); composer.setSize(w, h); bloom.resolution.set(w, h);
+  renderer.setSize(w, h); rotulos.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', ajustar); ajustar();
 try { await renderer.compileAsync(cena, camera); } catch {}
-$('#carregando-a10').hidden = true;
+chegar(); // a cena está pronta: o elevador chega e a tela some
 montarShell('sala', { fundoNeural: false });
 
 const relogio = new THREE.Clock();
@@ -259,7 +296,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, relogio.getDelta());
   for (const p of pessoas) p.mixer?.update(dt);
   controles.update();
-  if (comBrilho) composer.render(); else renderer.render(cena, camera);
+  renderer.render(cena, camera);
   rotulos.render(cena, camera);
   quadros++;
   const t = performance.now();

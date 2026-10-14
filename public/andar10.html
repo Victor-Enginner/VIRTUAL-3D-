@@ -21,7 +21,10 @@
   .a10-fps { margin-left: auto; font-size: .75rem; color: #94a3b8; }
   .rotulo-a10 { padding: 3px 9px; border-radius: 8px; background: #0b0d14d9; border: 1px solid var(--cor); color: #f8fafc; font-size: 12px; white-space: nowrap; box-shadow: 0 0 10px color-mix(in srgb, var(--cor) 45%, transparent); }
   .rotulo-a10 small { display: block; color: #94a3b8; font-size: 10px; }
-  #carregando-a10 { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; z-index: 4; }
+  #carregando-a10 { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; z-index: 6; background: #05060a; transition: opacity .4s; }
+  #carregando-a10 video { width: min(100%, 1280px); max-height: 100%; object-fit: contain; grid-area: 1 / 1; }
+  #carregando-a10 #elevador-texto { grid-area: 1 / 1; }
+  #elevador-pular { position: absolute; right: 18px; bottom: 18px; font: inherit; padding: 6px 14px; border-radius: 999px; border: 1px solid #ffffff33; background: #0b0d14; color: #e2e8f0; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -31,11 +34,14 @@
     <div class="a10-topo">
       <h1>Andar 10 · Fábrica de Produtos</h1>
       <a href="/sala.html">↑ Cobertura (Paraíso)</a>
-      <button id="a10-bloom" type="button" aria-pressed="true">Brilho do neon: ligado</button>
       <span class="a10-fps" id="a10-fps" aria-live="off"></span>
     </div>
     <div id="cena-a10" style="position:absolute; inset:0"></div>
-    <div id="carregando-a10">Montando o andar 10…</div>
+    <div id="carregando-a10">
+      <video id="elevador" muted playsinline loop preload="auto" src="/assets/video/elevador-11-10-descendo.mp4" hidden></video>
+      <span id="elevador-texto">Descendo para o andar 10…</span>
+      <button id="elevador-pular" type="button" hidden>Pular</button>
+    </div>
   </main>
 </div>
 <script type="module" src="/andar10.js"></script>
