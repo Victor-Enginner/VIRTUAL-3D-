@@ -428,5 +428,16 @@
     "fonte": "https://polyhaven.com/a/blue_lagoon_night",
     "nao_comercial": false,
     "baixado_em": "2026-10-14"
+  },
+  {
+    "slug": "elevador/descendo+subindo",
+    "titulo": "Fundo do elevador (imagem gerada localmente + laço)",
+    "autor": "gerado no ComfyUI com Stable Diffusion 1.5",
+    "autor_url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "licenca": "CreativeML-OpenRAIL-M (modelo)",
+    "licenca_url": "https://huggingface.co/spaces/CompVis/stable-diffusion-license",
+    "fonte": "scripts/gerar-elevador-comfy.py (semente 1014)",
+    "nao_comercial": false,
+    "gerado_em": "2026-10-14"
   }
 ]

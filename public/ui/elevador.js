@@ -62,7 +62,7 @@ const CSS = `
 .elev-fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
 .elev{background:radial-gradient(ellipse at 50% 45%,#141a2a,#07080c 70%)}
 .elev-palco,.elev-canto,.elev-fios,.elev-caixa{z-index:1}
-.elev-linhas li,.elev-painel{text-shadow:0 0 6px #000,0 0 14px #000}
+.elev-linhas li,.elev-painel,.elev-canto{text-shadow:0 0 6px #000,0 0 14px #000}
 .elev-painel{background:#07080ccc}
 .elev-pular{position:absolute;right:16px;top:14px;font:inherit;font-size:12px;padding:5px 12px;border:1px solid #efe9d655;background:transparent;color:#efe9d6;cursor:pointer}
 `;
