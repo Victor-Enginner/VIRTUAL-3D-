@@ -2,18 +2,43 @@
   "id": "fabrica",
   "numero": 2,
   "rotulo": "Andar 2",
-  "nome": "Fábrica de landing pages",
+  "nome": "Fábrica de Produtos",
   "tipo": "pessoal",
   "status": "em_construcao",
   "cena": null,
-  "missao": "Gera a prévia do site de cada lead sem site, com os dados reais da empresa.",
-  "gerente": { "id": null, "nome": null, "papel": "Gerente da fábrica" },
+  "missao": "Agentes que procuram produtos digitais vendáveis (landing pages, serviços, dados reais), constroem e deixam prontos para o Victor aprovar.",
+  "gerente": {
+    "id": null,
+    "nome": null,
+    "papel": "Gerente da fábrica",
+    "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:8b-deepseek-r1-0528-q4_k_m"
+  },
   "agentes": [
-    { "id": null, "nome": null, "papel": "Briefing" },
-    { "id": null, "nome": null, "papel": "Designer" },
-    { "id": null, "nome": null, "papel": "Redator" },
-    { "id": null, "nome": null, "papel": "Montador / QA" }
+    {
+      "id": null,
+      "nome": null,
+      "papel": "Caçador de oportunidades",
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m"
+    },
+    {
+      "id": null,
+      "nome": null,
+      "papel": "Analista de viabilidade",
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0"
+    },
+    {
+      "id": null,
+      "nome": null,
+      "papel": "Construtor",
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m"
+    },
+    {
+      "id": null,
+      "nome": null,
+      "papel": "QA / Vendas",
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:0.6b-q8_0"
+    }
   ],
-  "repositorio": "Victor-Enginner/andar-fabrica (privado)",
+  "repositorio": "Victor-Enginner/andar-fabrica (privado) · desenho em ANDAR-2.md",
   "cor": "#a3e635"
 }
