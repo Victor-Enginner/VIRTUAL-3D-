@@ -53,7 +53,7 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
     return `<p class="th-sobre">${esc(a.rotulo)} · ${a.tipo === 'cliente' ? 'Cliente' : 'Pessoal'}</p>
       <h3>${esc(a.nome)}</h3><p>${esc(a.missao)}</p>
       ${r ? `<dl class="th-numeros"><div><dt>Leads (sessão / total)</dt><dd>${r.leads} / ${r.leads_total ?? "?"}</dd></div><div><dt>Para aprovar</dt><dd>${r.para_aprovar}</dd></div><div><dt>Enviados hoje</dt><dd>${r.enviados_hoje}/${r.limite}</dd></div><div><dt>Responderam</dt><dd>${r.responderam}</dd></div></dl>` : ''}
-      <h4>Gerente</h4><ul class="th-agentes">${agenteHtml({ ...a.gerente, status: a.gerente?.nome ? 'ativo' : 'a definir' })}</ul>
+      <h4>Gerente</h4><ul class="th-agentes">${agenteHtml({ ...a.gerente, status: !a.gerente?.nome ? 'a definir' : a.status === 'ativo' ? 'ativo' : 'em construção' })}</ul>
       <h4>Agentes</h4><ul class="th-agentes">${a.agentes.map(agenteHtml).join('')}</ul>
       <div class="th-acoes">${a.cena ? `<button class="btn" data-th="entrar">Entrar no andar</button>` : `<span class="th-vazio">Em construção${a.repositorio ? ` · ${esc(a.repositorio)}` : ''}</span>`}
       ${a.mezanino ? `<a class="btn" href="${esc(a.mezanino.cena)}">↑ ${esc(a.mezanino.nome)}</a>` : ''}</div>`;

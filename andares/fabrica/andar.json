@@ -1,7 +1,7 @@
 {
   "id": "fabrica",
-  "numero": 2,
-  "rotulo": "Andar 2",
+  "numero": 10,
+  "rotulo": "Andar 10",
   "nome": "Fábrica de Produtos",
   "tipo": "pessoal",
   "status": "em_construcao",
