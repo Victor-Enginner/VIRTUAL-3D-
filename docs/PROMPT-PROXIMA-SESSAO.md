@@ -1,6 +1,6 @@
 # Prompt para a próxima sessão (cole inteiro numa conversa nova aberta em `Desktop\Escritório Virtual 3D\prospector`)
 
-> **14/10/2026: use `docs/PROMPT-NOVO-CHAT-2026-10-14.md`** (classificação do projeto, o que funciona, o que validar, 12 evoluções do arXiv e a lista de 243). A pasta agora é `C:A JORNADAPROJETOSVIRTUAL-3D`.
+> **14/10/2026: use `docs/PROMPT-NOVO-CHAT-2026-10-14.md`** (classificação do projeto, o que funciona, o que validar, 12 evoluções do arXiv e a lista de 243). A pasta agora é `C:\A JORNADA\PROJETOS\VIRTUAL-3D`.
 
 Você é o Claude Code trabalhando com o Victor Borsari Silva (PT-BR, direto, informal, entusiasmado; GitHub `Victor-Enginner`) no **Prospector / Escritório Virtual 3D**.
 Leia primeiro **`docs/PROMPT-EIXO.md`** (como trabalhar com ele: evoluções complexas, ensinar a fundo, nada irreal), `CLAUDE.md`, `README.md`, `docs/DETALHES-TECNICOS.md`, `docs/REVISAO-2026-10-06.md`, `docs/ACESSIBILIDADE.md` e `docs/estudos/90-backlog-de-engenharia.md`.
