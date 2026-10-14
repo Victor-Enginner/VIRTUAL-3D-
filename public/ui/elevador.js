@@ -41,12 +41,14 @@ const CSS = `
 .elev[hidden]{display:none}
 .elev-canto{position:absolute;font-size:11px;letter-spacing:.06em;color:#9aa0a6;text-transform:uppercase}
 .elev-palco{position:absolute;inset:0;display:grid;place-items:center;perspective:1300px}
-.elev-quadro{position:relative;width:min(1100px,92vw);transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-12deg) rotateZ(-1.5deg);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.elev.calmo .elev-quadro{transform:none;transition:none}
-.elev-painel{display:inline-flex;gap:18px;align-items:baseline;padding:6px 18px;border:1px solid #efe9d655;margin-bottom:22px;font-size:clamp(34px,6vw,76px);font-weight:700;letter-spacing:.04em}
-.elev-painel small{font-size:.32em;color:#9aa0a6;font-weight:400}
+.elev-quadro{position:relative;width:min(760px,90vw);padding:28px 32px 26px;background:#07080cd9;border:1px solid #efe9d633;box-shadow:0 30px 80px #000c;backdrop-filter:blur(3px)}
+.elev-quadro::before{content:'';position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,#22d3ee,#e879f9)}
+.elev-painel{display:flex;gap:22px;align-items:center;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #efe9d622}
+.elev-num{font-size:clamp(46px,8vw,92px);font-weight:700;line-height:1;color:#22d3ee;letter-spacing:.02em;min-width:2.2ch}
+.elev-seta{font-size:clamp(26px,4vw,44px);color:#e879f9}
+.elev-dest{display:grid;gap:4px}.elev-dest b{font-size:clamp(18px,2.4vw,26px);color:#efe9d6}.elev-dest span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9aa0a6}
 .elev-linhas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.elev-linhas li{justify-self:start;font-size:clamp(16px,2.1vw,26px);opacity:.92;filter:blur(1.6px);transition:filter .5s,opacity .5s;white-space:nowrap}
+.elev-linhas li{justify-self:start;font-size:clamp(14px,1.7vw,19px);opacity:.92;filter:blur(1.2px);transition:filter .5s,opacity .5s;white-space:nowrap}
 .elev-linhas li.foco{filter:none;opacity:1}
 .elev-linhas li.feito{color:#9aa0a6}
 .elev-linhas li b{color:#efe9d6;font-weight:600}
@@ -87,7 +89,11 @@ export function abrirElevador({ aqui }) {
     <div class="elev-canto" id="elev-foco" style="left:18px;bottom:14px"></div>
     <button class="elev-pular" type="button">Pular</button>
     <div class="elev-palco"><div class="elev-quadro">
-      <div class="elev-painel">${seta} ${esc(origem ? viagem.de : aqui)}${origem ? ` <small>→</small> ${esc(aqui)}` : ''} <small>${esc(origem ? `${descendo ? 'descendo' : 'subindo'} para ${destino.nome}` : destino.nome)}</small></div>
+      <div class="elev-painel">
+        <span class="elev-seta" aria-hidden="true">${seta}</span>
+        <span class="elev-num" id="elev-num">${esc(origem ? viagem.de : aqui)}</span>
+        <span class="elev-dest"><span>${esc(origem ? `${descendo ? 'descendo' : 'subindo'} · ${viagem.de} → ${aqui}` : 'chegando')}</span><b>${esc(destino.rotulo ? `${destino.rotulo} · ` : '')}${esc(destino.nome)}</b></span>
+      </div>
       <ol class="elev-linhas"></ol>
     </div></div>
     <svg class="elev-fios"></svg>
@@ -150,6 +156,7 @@ export function abrirElevador({ aqui }) {
     lista.append(li);
     await new Promise((r) => requestAnimationFrame(r));
     poco?.frear(); // o elevador chega: o poço desacelera até parar
+    raiz.querySelector('#elev-num').textContent = aqui; // o mostrador vira o andar de chegada
     travarEm(li, 'lock', true);
     if (calmo) { setTimeout(fechar, 500); return; }
     const m = await mascote;
