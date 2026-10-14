@@ -1,8 +1,18 @@
 {
   "_ajuda": "Modelo por papel. 'modelo': null DESLIGA o LLM do papel e a regra assume. Variáveis DECIDE_MODEL / WRITE_MODEL / COMANDO_MODEL no .env têm prioridade. Templates: qwen3, chatml, llama3, gemma.",
   "papeis": {
-    "comando": { "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0", "template": "qwen3" },
-    "decisao": { "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0", "template": "qwen3" },
-    "escrita": { "modelo": null, "_motivo": "bancada de 04/10/2026: o Josiefied 1.7B teve 67-100% de recusa na checagem da Maia (meta < 30%). Texto fixo assume. Rever com modelo maior." }
+    "comando": {
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0",
+      "template": "qwen3"
+    },
+    "decisao": {
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:1.7b-q4_0",
+      "template": "qwen3"
+    },
+    "escrita": {
+      "modelo": "goekdenizguelmez/JOSIEFIED-Qwen3:4b-instruct-2507-q4_k_m",
+      "template": "qwen3",
+      "_motivo": "bancada 14/10/2026: 17% de recusa na checagem (meta < 30%), 6,2 s/mensagem, 6 casos pt-BR. O 1.7B tinha 67-100%. Texto recusado continua caindo no texto fixo."
+    }
   }
 }
