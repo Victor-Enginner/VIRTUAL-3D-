@@ -18,7 +18,8 @@ if exist .env for /f "tokens=2 delims==" %%a in ('findstr /b /c:"PORT=" .env') d
 
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort %PORT% -State Listen -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
 if errorlevel 1 (
-  start "Prospector - servidor (feche para desligar)" /min cmd /c "node src\server.mjs & pause"
+  rem religa sozinho se cair (scripts\servidor-com-religar.cmd); o motivo da queda fica em data\servidor.log
+  start "Prospector - servidor (feche para desligar)" /min cmd /c "scripts\servidor-com-religar.cmd"
   powershell -NoProfile -Command "for($i=0;$i -lt 40;$i++){ if (Get-NetTCPConnection -LocalPort %PORT% -State Listen -ErrorAction SilentlyContinue) { exit 0 }; Start-Sleep -Milliseconds 500 }; exit 1"
   if errorlevel 1 (
     echo O servidor nao subiu em 20 segundos. Rode instalacao.bat para ver o motivo.

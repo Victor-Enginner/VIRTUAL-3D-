@@ -24,7 +24,12 @@ test('o início rápido não reinicia o que já está ligado e abre a Sala', () 
   const b = ler('iniciar-escritorio.bat');
   assert.match(b, /Get-NetTCPConnection -LocalPort %PORT% -State Listen/);
   assert.match(b, /\/sala\.html/);
-  assert.ok(b.includes('node src' + String.fromCharCode(92) + 'server.mjs'), 'sobe o servidor');
+  // sobe o servidor por um laço que religa sozinho se ele cair (14/10/2026: caiu e levou o Paraíso inteiro junto)
+  assert.ok(b.includes('scripts' + String.fromCharCode(92) + 'servidor-com-religar.cmd'), 'sobe o servidor pelo laço que religa');
+  const laco = ler('scripts/servidor-com-religar.cmd');
+  assert.ok(laco.includes('node src' + String.fromCharCode(92) + 'server.mjs'), 'o laço sobe o servidor');
+  assert.match(laco, /:loop[\s\S]*goto loop/, 'e volta a subir depois de uma queda');
+  assert.ok(laco.includes('\r\n'), 'quebra de linha do Windows: com LF o cmd se perde nos rótulos do goto');
 });
 
 test('a instalação oferece criar o atalho e o gerador do ícone existe', () => {

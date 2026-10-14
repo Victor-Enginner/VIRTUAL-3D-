@@ -44,6 +44,17 @@ import { permitido, mascarar } from './espectador.mjs';
 import { carregarAndares, montarTorre } from './torre.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
+// Caixa-preta: se o servidor cair, o motivo fica em data/servidor.log (em 14/10/2026 ele caiu e a janela fechou
+// levando o erro junto). Erro solto de promessa é registrado e o servidor SEGUE; exceção não tratada registra e
+// sai com código 1 — o iniciar-escritorio.bat religa sozinho.
+const LOG_QUEDAS = path.join(CONFIG.dataDir, 'servidor.log');
+function registrarQueda(tipo, erro) {
+  try { fs.mkdirSync(CONFIG.dataDir, { recursive: true }); fs.appendFileSync(LOG_QUEDAS, `${new Date().toISOString()} ${tipo}: ${erro?.stack || erro}\n`); } catch { /* sem disco: só o console */ }
+  console.error(`[${tipo}]`, erro);
+}
+process.on('unhandledRejection', (e) => registrarQueda('promessa rejeitada sem tratamento', e));
+process.on('uncaughtException', (e) => { registrarQueda('exceção não tratada (servidor vai reiniciar)', e); process.exit(1); });
+
 // demonstração: banco em memória com empresas fictícias e simulador no lugar dos agentes reais
 const db = abrirBanco(CONFIG.demo ? ':memory:' : CONFIG.dataDir);
 if (CONFIG.demo) semearDemo(db);

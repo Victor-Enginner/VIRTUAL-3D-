@@ -661,9 +661,11 @@ export function briefing(db) {
 export function criarOrquestrador(db) {
   // uma tarefa por laço (o Atlas tem dois: varrer e auditar), para um não apagar o status do outro
   const tarefas = {};
-  // a equipe SEMPRE começa em espera: só trabalha depois que você dá um comando de prospecção (ou clica em Retomar)
-  let pausado = true;
-  salvarFlag(db, 'pausado', true);
+  // a equipe SEMPRE começa em espera quando VOCÊ liga: só trabalha depois de um comando de prospecção (ou Retomar).
+  // Exceção: o servidor religado depois de uma queda (RELIGANDO=1, scripts/servidor-com-religar.cmd) volta como
+  // estava — uma queda não pode deixar a equipe parada sem você saber (14/10/2026).
+  let pausado = process.env.RELIGANDO === '1' ? lerFlag(db, 'pausado', true) !== false : true;
+  salvarFlag(db, 'pausado', pausado);
   let parar = false;
   const controlador = criarControlador(db);
   const ctxDo = (laco) => ({ tarefa(_agente, texto) { tarefas[laco] = { texto, desde: agora() }; }, usar: null });
