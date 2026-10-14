@@ -2,9 +2,10 @@
 // Isolamento (arXiv 2609.39146): a torre só lê o RESUMO de cada andar; o detalhe é do gerente daquele andar.
 // A Alva é a gerente da empresa: vê o prédio inteiro, mas só em resumo.
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-export const ANDARES_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..', 'andares');
+export const ANDARES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'andares');
 export const ANDARES_DO_PREDIO = 11; // a maquete tem 11 andares de torre (o 11º é a cobertura) + o térreo, que é a recepção
 
 export function carregarAndares(dir = ANDARES_DIR) {
