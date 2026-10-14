@@ -92,7 +92,12 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
   painel.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-andar]');
     if (b) { escolhido = +b.dataset.andar; desenhar(); return; }
-    if (ev.target.closest('[data-th="entrar"]')) fechar(); // a cobertura é esta própria sala
+    if (ev.target.closest('[data-th="entrar"]')) {
+      // a cobertura é esta própria sala; os outros andares têm cena própria (ex.: andar 10 → /andar10.html)
+      const andar = dados?.andares?.find((x) => x.numero === escolhido);
+      if (andar?.cena && andar.cena !== location.pathname) { location.href = andar.cena; return; }
+      fechar();
+    }
     if (ev.target.closest('#fechar-torre')) fechar();
   });
   painel.addEventListener('keydown', (ev) => {
