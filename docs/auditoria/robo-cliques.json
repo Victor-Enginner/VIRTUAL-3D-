@@ -1,7 +1,7 @@
 [
  {
   "pagina": "inicio",
-  "elemento": "Painel 15",
+  "elemento": "Painel 24",
   "tag": "a",
   "href": "/",
   "classe": "NAVEGA",
@@ -169,7 +169,7 @@
  },
  {
   "pagina": "inicio",
-  "elemento": "15 Aprovar",
+  "elemento": "24 Aprovar",
   "tag": "a",
   "href": "/?cartoes=1",
   "classe": "NAVEGA",
@@ -229,7 +229,7 @@
  },
  {
   "pagina": "inicio",
-  "elemento": "M Maia Copy",
+  "elemento": "M Maia 8 na fila",
   "tag": "a",
   "href": "/agentes.html#maia",
   "classe": "NAVEGA",
@@ -406,7 +406,7 @@
  },
  {
   "pagina": "painel",
-  "elemento": "57 com site fraco ou sem site 44%",
+  "elemento": "67 com site fraco ou sem site 52%",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -418,7 +418,7 @@
  },
  {
   "pagina": "painel",
-  "elemento": "55 mensagens escritas 96%",
+  "elemento": "64 mensagens escritas 96%",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -478,7 +478,19 @@
  },
  {
   "pagina": "painel",
-  "elemento": "Para aprovar15",
+  "elemento": "Buscar mais 50",
+  "tag": "button",
+  "href": "",
+  "classe": "NAO_CLICAVEL",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": "ElementHandle.click: Timeout 3000ms exceeded."
+ },
+ {
+  "pagina": "painel",
+  "elemento": "Para aprovar24",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -490,7 +502,7 @@
  },
  {
   "pagina": "painel",
-  "elemento": "Qualificados15",
+  "elemento": "Qualificados16",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -586,7 +598,7 @@
  },
  {
   "pagina": "painel",
-  "elemento": "Descartados57",
+  "elemento": "Descartados47",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -687,9 +699,33 @@
  },
  {
   "pagina": "producao",
-  "elemento": "Trust Barbershop - Lisboa Barbearia · Lisboa-LIS Sem site 90",
+  "elemento": "Trust Barbershop - Lisboa Barbearia · Lisboa-LIS Sem site 91",
   "tag": "a",
   "href": "/#lead=352079177a9659d7",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "RESTAURANTE BARÃO Restaurante · Franca-SP Sem site 91",
+  "tag": "a",
+  "href": "/#lead=944a9850c3f25571",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "SOLAR CENTER SOLUÇÕES ECOLÓGICAS Fornecedor de sistemas de a",
+  "tag": "a",
+  "href": "/#lead=62af65494b2163e5",
   "classe": "NAVEGA",
   "tabelas": [],
   "rede": [],
@@ -735,45 +771,9 @@
  },
  {
   "pagina": "producao",
-  "elemento": "RESTAURANTE BARÃO Restaurante · Franca-SP Sem site 90",
+  "elemento": "Barbearia O Barbólogo Barbearia · Lisboa-LIS Só plataforma d",
   "tag": "a",
-  "href": "/#lead=944a9850c3f25571",
-  "classe": "NAVEGA",
-  "tabelas": [],
-  "rede": [],
-  "erros": [],
-  "externo": [],
-  "falha": null
- },
- {
-  "pagina": "producao",
-  "elemento": "SOLAR CENTER SOLUÇÕES ECOLÓGICAS Fornecedor de sistemas de a",
-  "tag": "a",
-  "href": "/#lead=62af65494b2163e5",
-  "classe": "NAVEGA",
-  "tabelas": [],
-  "rede": [],
-  "erros": [],
-  "externo": [],
-  "falha": null
- },
- {
-  "pagina": "producao",
-  "elemento": "LA FINESTRA FRANCA SP Restaurante · Franca-SP Só rede social",
-  "tag": "a",
-  "href": "/#lead=2617253d1566088b",
-  "classe": "NAVEGA",
-  "tabelas": [],
-  "rede": [],
-  "erros": [],
-  "externo": [],
-  "falha": null
- },
- {
-  "pagina": "producao",
-  "elemento": "epic Pizza Pizzaria · Franca-SP Só cardápio/delivery 76",
-  "tag": "a",
-  "href": "/#lead=d38ad4530100abf4",
+  "href": "/#lead=3eba3f179b6b8377",
   "classe": "NAVEGA",
   "tabelas": [],
   "rede": [],
@@ -807,7 +807,31 @@
  },
  {
   "pagina": "producao",
-  "elemento": "Dr Barbeiro Estefânia Barbearia · Lisboa-LIS Site próprio 49",
+  "elemento": "LA FINESTRA FRANCA SP Restaurante · Franca-SP Só rede social",
+  "tag": "a",
+  "href": "/#lead=2617253d1566088b",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "epic Pizza Pizzaria · Franca-SP Só cardápio/delivery 76",
+  "tag": "a",
+  "href": "/#lead=d38ad4530100abf4",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Dr Barbeiro Estefânia Barbearia · Lisboa-LIS Site próprio 50",
   "tag": "a",
   "href": "/#lead=bf3a37a4777ea9aa",
   "classe": "NAVEGA",
@@ -831,7 +855,7 @@
  },
  {
   "pagina": "producao",
-  "elemento": "Sapataria da Pizza Pizzaria · Franca-SP Site próprio 49",
+  "elemento": "Sapataria da Pizza Pizzaria · Franca-SP Site próprio 50",
   "tag": "a",
   "href": "/#lead=6b70ee34e3fdbe09",
   "classe": "NAVEGA",
@@ -879,6 +903,102 @@
  },
  {
   "pagina": "producao",
+  "elemento": "GT Barbershop | Marvila | Lisboa Barbearia · Lisboa-LIS Só p",
+  "tag": "a",
+  "href": "/#lead=c31bc346bbda5829",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Soul Lash | Studio de Estética - Saldanha Lisboa Salão de Be",
+  "tag": "a",
+  "href": "/#lead=25c912d40c589936",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Mari faz Sobrancelha Salão de sobrancelhas · Lisboa-LIS Só p",
+  "tag": "a",
+  "href": "/#lead=4b231088a5d3442c",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Studio Bueno Lisboa - Especialista em Naturalidade Esteticis",
+  "tag": "a",
+  "href": "/#lead=7e812ea4fb530f3c",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "AM.ART Nail Designer Manicure · Lisboa-LIS Só plataforma de ",
+  "tag": "a",
+  "href": "/#lead=9103a4b641d01331",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Atelier de Unhas Lisbon Salão de Beleza · Lisboa-LIS Só plat",
+  "tag": "a",
+  "href": "/#lead=d21cfdf02b122256",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Brooks Hamburgueria Hamburgueria · Franca-SP Só cardápio/del",
+  "tag": "a",
+  "href": "/#lead=d4c4294144247902",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "GIUSEPPE FORNERIA - Pizza Napoletana Pizzaria · Franca-SP Só",
+  "tag": "a",
+  "href": "/#lead=3cc2e230c25de096",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
   "elemento": "Barbearia Pedrinho Cabelo e Arte Estafânia Barbearia · Lisbo",
   "tag": "a",
   "href": "/#lead=04e80532b527298a",
@@ -891,7 +1011,7 @@
  },
  {
   "pagina": "producao",
-  "elemento": "Barbearia Partner Barbearia · Lisboa-LIS Só rede social 77",
+  "elemento": "Barbearia Partner Barbearia · Lisboa-LIS Só rede social 78",
   "tag": "a",
   "href": "/#lead=5183ed9db5b39211",
   "classe": "NAVEGA",
@@ -930,6 +1050,18 @@
   "elemento": "Luxsol - Energia Solar Fornecedor de equipamentos a energia ",
   "tag": "a",
   "href": "/#lead=d59ec0f41e5e634b",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "producao",
+  "elemento": "Augustus - Barbershop Barbearia · Lisboa-LIS Site em constru",
+  "tag": "a",
+  "href": "/#lead=5e0b67ddf06b2570",
   "classe": "NAVEGA",
   "tabelas": [],
   "rede": [],
@@ -1646,6 +1778,30 @@
   "falha": null
  },
  {
+  "pagina": "nichos",
+  "elemento": "Ver Odontologia & Implantes no quadro",
+  "tag": "a",
+  "href": "/producao.html?nicho=odontologia",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
+  "pagina": "nichos",
+  "elemento": "Ver Imobiliária & Arquitetura no quadro",
+  "tag": "a",
+  "href": "/producao.html?nicho=imobiliaria",
+  "classe": "NAVEGA",
+  "tabelas": [],
+  "rede": [],
+  "erros": [],
+  "externo": [],
+  "falha": null
+ },
+ {
   "pagina": "fluxos",
   "elemento": "Mais",
   "tag": "button",
@@ -1779,7 +1935,7 @@
  },
  {
   "pagina": "fluxos",
-  "elemento": "Google Maps (navegador local) Funcionando 4 varredura(s) usa",
+  "elemento": "Google Maps (navegador local) Funciona com limite 10 varredu",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -1839,7 +1995,7 @@
  },
  {
   "pagina": "fluxos",
-  "elemento": "Maia · mensagem Funcionando Escrevendo com o modelo local.",
+  "elemento": "Maia · mensagem Funciona com limite Modelo de escrita deslig",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -1851,7 +2007,7 @@
  },
  {
   "pagina": "fluxos",
-  "elemento": "Sua aprovação Esperando você 15 mensagens esperando você. Ab",
+  "elemento": "Sua aprovação Esperando você 24 mensagens esperando você. Ab",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -1983,7 +2139,7 @@
  },
  {
   "pagina": "engine",
-  "elemento": "01 Varrer o mapa Atlas · Coleta 4",
+  "elemento": "01 Varrer o mapa Atlas · Coleta 10",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -2019,7 +2175,7 @@
  },
  {
   "pagina": "engine",
-  "elemento": "04 Redigir a mensagem Maia · Escrita 15",
+  "elemento": "04 Redigir a mensagem Maia · Escrita 16",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -2031,7 +2187,7 @@
  },
  {
   "pagina": "engine",
-  "elemento": "05 Sua aprovação Você · Decisão humana 15",
+  "elemento": "05 Sua aprovação Você · Decisão humana 24",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -2067,7 +2223,7 @@
  },
  {
   "pagina": "engine",
-  "elemento": "08 Aprender com você Nova · Juízo 26",
+  "elemento": "08 Aprender com você Nova · Juízo 62",
   "tag": "button",
   "href": "",
   "classe": "MUDA_TELA",
@@ -2106,28 +2262,8 @@
   "elemento": "Novo agente",
   "tag": "button",
   "href": "",
-  "classe": "ESCREVE",
-  "tabelas": [
-   "agentes_custom",
-   "conversas_config"
-  ],
-  "rede": [
-   "POST /api/config-agentes → 200"
-  ],
-  "erros": [],
-  "externo": [],
-  "falha": null
- },
- {
-  "pagina": "configurador",
-  "elemento": "Começar um agente novo",
-  "tag": "button",
-  "href": "",
-  "classe": "ESCREVE",
-  "tabelas": [
-   "agentes_custom",
-   "conversas_config"
-  ],
+  "classe": "MUDA_TELA",
+  "tabelas": [],
   "rede": [
    "POST /api/config-agentes → 200"
   ],
