@@ -59,6 +59,10 @@ const CSS = `
 .elev-fios{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .elev-mascote{position:absolute;right:4vw;bottom:2vh;width:min(34vw,360px);height:min(46vh,420px);opacity:0;transition:opacity .4s}
 .elev-mascote.ve{opacity:1}
+.elev-fundo{position:absolute;inset:0;width:100%;height:100%}
+.elev-palco,.elev-canto,.elev-fios,.elev-caixa{z-index:1}
+.elev-linhas li,.elev-painel{text-shadow:0 0 6px #000,0 0 14px #000}
+.elev-painel{background:#07080ccc}
 .elev-pular{position:absolute;right:16px;top:14px;font:inherit;font-size:12px;padding:5px 12px;border:1px solid #efe9d655;background:transparent;color:#efe9d6;cursor:pointer}
 `;
 
@@ -77,6 +81,7 @@ export function abrirElevador({ aqui }) {
   raiz.className = `elev${calmo ? ' calmo' : ''}`;
   raiz.setAttribute('role', 'status'); raiz.setAttribute('aria-live', 'polite');
   raiz.innerHTML = `
+    <canvas class="elev-fundo" aria-hidden="true"></canvas>
     <div class="elev-canto" style="left:18px;top:14px">PROSPECTOR://ELEVADOR ${esc(viagem?.de ?? '—')} → ${esc(aqui)}</div>
     <div class="elev-canto" id="elev-tc" style="right:110px;top:14px"></div>
     <div class="elev-canto" id="elev-foco" style="left:18px;bottom:14px"></div>
@@ -89,6 +94,7 @@ export function abrirElevador({ aqui }) {
     <div class="elev-caixa" hidden><span></span></div>
     <canvas class="elev-mascote" aria-hidden="true"></canvas>`;
   document.body.append(raiz);
+  const poco = calmo ? null : criarPoco(raiz.querySelector('.elev-fundo'), descendo ? 1 : -1);
   const lista = raiz.querySelector('.elev-linhas'), caixa = raiz.querySelector('.elev-caixa'), fios = raiz.querySelector('.elev-fios');
   const t0 = performance.now();
   const relogio = setInterval(() => { raiz.querySelector('#elev-tc').textContent = `TC ${((performance.now() - t0) / 1000).toFixed(2)}s · ${lista.children.length} etapas`; }, 100);
@@ -130,7 +136,7 @@ export function abrirElevador({ aqui }) {
 
   function fechar() {
     if (fechado) return;
-    fechado = true; clearInterval(relogio);
+    fechado = true; clearInterval(relogio); setTimeout(() => poco?.parar(), 460);
     raiz.style.opacity = '0';
     setTimeout(() => { raiz.remove(); mascote.then((m) => m?.parar()); }, 460);
   }
@@ -143,6 +149,7 @@ export function abrirElevador({ aqui }) {
     li.className = 'foco'; li.innerHTML = `<b>${esc(destino.rotulo ? `${destino.rotulo} · ` : '')}${esc(destino.nome)}</b> ✓`;
     lista.append(li);
     await new Promise((r) => requestAnimationFrame(r));
+    poco?.frear(); // o elevador chega: o poço desacelera até parar
     travarEm(li, 'lock', true);
     if (calmo) { setTimeout(fechar, 500); return; }
     const m = await mascote;
@@ -152,6 +159,62 @@ export function abrirElevador({ aqui }) {
 
   if (calmo) raiz.querySelector('.elev-pular').hidden = true;
   return { etapa, pronto, fechar, viagem };
+}
+
+// Poço do elevador em perspectiva (shader): você olha pelo vão; anéis de luz e trilhos passam para dentro (descendo) ou
+// para fora (subindo). A trama fina das paredes contra os anéis gera moiré, a ilusão óptica que "vibra" sozinha.
+// Linhas suavizadas por derivada (fwidth): nada pisca nem cintila. Sem WebGL, o fundo fica preto e tudo funciona.
+function criarPoco(canvas, sentido) {
+  const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false });
+  if (!gl) return null;
+  gl.getExtension('OES_standard_derivatives');
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `#extension GL_OES_standard_derivatives : enable
+precision highp float;uniform vec2 res;uniform float z0;
+float linha(float x,float w){float d=abs(fract(x)-.5);float f=fwidth(x);return 1.-smoothstep(w-f,w+f,.5-d);}
+float h(float n){return fract(sin(n*91.7)*43758.5);}
+void main(){
+  vec2 p=(gl_FragCoord.xy-.5*res)/res.y;
+  float r=max(abs(p.x),abs(p.y))+1e-4;           // poço quadrado: a "distância" é a borda mais próxima
+  float z=.42/r+z0;                               // profundidade que corre com o tempo
+  bool lado=abs(p.x)>abs(p.y);
+  float a=lado?p.y/abs(p.x):p.x/abs(p.y);         // posição ao longo da parede (-1..1)
+  float face=lado?(p.x>0.?0.:1.):(p.y>0.?2.:3.);
+  vec3 c=vec3(.025,.03,.045);
+  c+=vec3(.09,.10,.13)*linha(a*6.,.03);           // trilhos verticais da parede
+  c+=vec3(.10,.10,.12)*linha(z*1.,.035);          // anel estrutural a cada metro
+  float trama=linha(z*9.,.06)*linha(a*24.,.06);   // trama fina: moiré contra os anéis
+  c+=vec3(.05,.07,.09)*trama;
+  float k=floor(z/4.);                            // painéis de luz a cada 4 m, cor por andar
+  vec3 luz=mix(vec3(.13,.83,.93),vec3(.91,.47,.98),step(.5,h(k+face)));
+  float painel=step(fract(z/4.),.06)*step(abs(a-(h(k*3.+face)*1.4-.7)),.22);
+  c+=luz*painel*1.6;
+  c+=luz*.35*linha(z/4.,.012)*step(.2,h(k*7.+face));  // friso de LED em alguns andares
+  c*=smoothstep(.02,.55,r);                       // fundo do poço: escuro e distante
+  c*=.55+.45*smoothstep(1.2,.3,length(p));        // vinheta
+  gl_FragColor=vec4(c,1.);
+}`;
+  const prog = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null; gl.attachShader(prog, sh); }
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(prog, 'res'), uZ = gl.getUniformLocation(prog, 'z0');
+  let z = 0, vel = 2.2 * sentido, alvo = vel, ultimo = performance.now(), vivo = true;
+  function quadro(agora) {
+    if (!vivo) return;
+    const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
+    vel += (alvo - vel) * Math.min(1, dt * 2.2);    // freio suave (sem tranco)
+    z += vel * dt;
+    const w = canvas.clientWidth * Math.min(devicePixelRatio, 1.25), hh = canvas.clientHeight * Math.min(devicePixelRatio, 1.25);
+    if (canvas.width !== Math.round(w)) { canvas.width = Math.round(w); canvas.height = Math.round(hh); gl.viewport(0, 0, canvas.width, canvas.height); }
+    gl.uniform2f(uRes, canvas.width, canvas.height); gl.uniform1f(uZ, z);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+  return { frear() { alvo = 0; }, parar() { vivo = false; gl.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }
 
 async function prepararMascote(canvas) {
