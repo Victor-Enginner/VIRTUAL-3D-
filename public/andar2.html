@@ -15,6 +15,7 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
+<style>html[data-sem-textos="1"] .terminal-etbaal{display:none}</style>
 </head>
 <body>
 <div class="app">
@@ -24,8 +25,12 @@
       <button class="btn icone fantasma abrir-menu" data-abrir-menu aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="titulo"><h1>2º andar · Deck do Etbaal</h1><p id="chips" class="saude">Ligando o deck…</p></div>
       <div class="acoes">
-        <button class="btn" id="btn-tv" aria-expanded="false" aria-controls="tv-painel" title="TVs ao vivo: ligar, som e trocar canal">TVs</button>
+        <button class="btn" id="btn-torre" aria-expanded="false" aria-controls="torre-hud" title="A Torre: todos os andares de agentes">Torre</button>
         <a class="btn" href="/sala.html" title="Desce para o Paraíso Artificial">↓ Paraíso</a>
+        <button class="btn" id="btn-textos" aria-pressed="false" title="Esconde o terminal e os textos, para ver só o ambiente">Ocultar textos</button>
+        <button class="btn" id="btn-tv" aria-expanded="false" aria-controls="tv-painel" title="TVs ao vivo: ligar, som e trocar canal">TVs</button>
+        <button class="btn" id="btn-som" disabled title="O Deck ainda não tem som de ambiente (só o das TVs, no painel das TVs)">Som desligado</button>
+        <button class="btn" id="btn-pausa" title="Pausa a equipe (o Etbaal trabalha junto com os agentes do Paraíso)">Pausar agentes</button>
       </div>
     </header>
     <div class="palco">
@@ -34,6 +39,11 @@
       <p class="dica" id="dica">Arraste para girar · role para aproximar · clique numa tela para ver a auditoria no terminal</p>
       <p class="sem-webgl" id="sem-webgl" hidden>O navegador não abriu o WebGL. O terminal mostra as mesmas auditorias.</p>
       <aside class="tv-painel" id="tv-painel" hidden aria-label="TVs ao vivo"></aside>
+      <nav class="vistas" id="vistas" aria-label="Pontos de vista da câmera"></nav>
+      <aside class="ficha-agente torre-hud" id="torre-hud" hidden aria-label="A Torre: andares de agentes">
+        <button class="fechar-vidro" id="fechar-torre" aria-label="Fechar a Torre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div id="th-conteudo"><p class="th-vazio">Subindo o elevador…</p></div>
+      </aside>
       <form class="terminal-etbaal" id="term" aria-label="Terminal do Etbaal">
         <div class="term-barra"><span></span><span></span><span></span><b>etbaal@deck — conversa em texto</b></div>
         <div class="term-saida" id="term-saida" role="log" aria-live="polite"></div>

@@ -5,7 +5,7 @@
   "description": "Vídeos do Paraíso em Remotion (elevador entre andares). Separado do servidor, que segue sem dependências.",
   "scripts": {
     "estudio": "remotion studio src/index.jsx",
-    "render": "remotion render src/index.jsx ElevadorDescendo ../public/assets/video/elevador-11-10-descendo.mp4 --codec=h264 --crf=26 && remotion render src/index.jsx ElevadorChegada ../public/assets/video/elevador-11-10-chegada.mp4 --codec=h264 --crf=26"
+    "render": "node render.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.535",

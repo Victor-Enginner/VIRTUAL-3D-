@@ -19,6 +19,8 @@ import { movimentoReduzido } from './ui/conforto.js';
 import { carregarBase, criarPersonagem } from './sala/personagens.js';
 import { criarColocador, metade } from './sala/modelos.js';
 import { montarTV, diagnosticoTVs } from './sala/tv.js';
+import { criarHudTorre } from './sala/torre-hud.js';
+import { abrirElevador, ligarLinks } from './ui/elevador.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -399,11 +401,43 @@ function quadro() {
   composer?.render();
   requestAnimationFrame(quadro);
 }
+// elevador (ui/elevador.js) + os mesmos controles do Paraíso
+const elevador = abrirElevador({ aqui: 'DECK' });
+ligarLinks();
+elevador.etapa('Ligando os computadores do Deck');
+const CHAVE_TEXTOS = 'prospector.sala.sem-textos';
+let textosOcultos = false;
+try { textosOcultos = localStorage.getItem(CHAVE_TEXTOS) === '1'; } catch { /* só nesta visita */ }
+const pintarTextos = () => { document.documentElement.dataset.semTextos = textosOcultos ? '1' : ''; const b = $('#btn-textos'); b.textContent = textosOcultos ? 'Mostrar textos' : 'Ocultar textos'; b.setAttribute('aria-pressed', String(textosOcultos)); };
+pintarTextos();
+$('#btn-textos').addEventListener('click', () => { textosOcultos = !textosOcultos; pintarTextos(); try { localStorage.setItem(CHAVE_TEXTOS, textosOcultos ? '1' : '0'); } catch { /* ok */ } });
+const torre = criarHudTorre({ maquete: new THREE.Group(), painel: $('#torre-hud') }); // o Deck não tem maquete: o HUD funciona sem a faixa
+$('#btn-torre').addEventListener('click', () => { if (torre.aberto()) { torre.fechar(); $('#btn-torre').setAttribute('aria-expanded', 'false'); } else { torre.abrir(); $('#btn-torre').setAttribute('aria-expanded', 'true'); } });
+const pintarPausa = async () => { try { const s = await (await fetch('/api/saude')).json(); $('#btn-pausa').textContent = s.pausado ? 'Retomar agentes' : 'Pausar agentes'; return s.pausado; } catch { return null; } };
+pintarPausa();
+$('#btn-pausa').addEventListener('click', async () => { const p = await pintarPausa(); await fetch(p ? '/api/agentes/retomar' : '/api/agentes/pausar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); pintarPausa(); });
+const VISTAS = {
+  geral: { rotulo: 'Visão geral', pos: [-0.6, 2.3, 3.9], alvo: [2.2, 0.9, -2.4] },
+  deck: { rotulo: 'Deck do Etbaal', pos: [DECK.x - 1.2, 1.9, DECK.z + 2.6], alvo: [DECK.x, 1.0, DECK.z] },
+  tv: { rotulo: 'TV', pos: [DECK.x, 1.7, -P / 2 + 2.6], alvo: [DECK.x, 1.6, -P / 2] },
+  salao: { rotulo: 'Salão', pos: [-6.5, 3.2, 4.2], alvo: [-1, 0.8, -1] },
+};
+let voo = null;
+$('#vistas').innerHTML = Object.entries(VISTAS).map(([k, v]) => `<button class="btn" data-vista="${k}" aria-pressed="${k === 'geral'}">${esc(v.rotulo)}</button>`).join('');
+$('#vistas').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-vista]'); if (!b || !controles) return;
+  const v = VISTAS[b.dataset.vista];
+  voo = { deP: camera.position.clone(), deA: controles.target.clone(), paraP: new THREE.Vector3(...v.pos), paraA: new THREE.Vector3(...v.alvo), t: semMovimento ? 1 : 0 };
+  for (const x of document.querySelectorAll('#vistas [data-vista]')) x.setAttribute('aria-pressed', String(x === b));
+});
+setInterval(() => { if (!voo || !controles) return; voo.t = Math.min(1, voo.t + 1 / 50); const e = 1 - (1 - voo.t) ** 3; camera.position.lerpVectors(voo.deP, voo.paraP, e); controles.target.lerpVectors(voo.deA, voo.paraA, e); if (voo.t >= 1) voo = null; }, 16);
+
 (async () => {
-  if (!renderer) { await carregar().catch(() => {}); return; }
+  if (!renderer) { await carregar().catch(() => {}); elevador.pronto(); return; }
   redimensionar();
   quadro();
   partes = await montar();
+  elevador.etapa('Sintonizando as TVs');
   // TVs do 2º andar: cada uma com o próprio canal (sinais públicos com CORS liberado, conferidos em 08/10/2026)
   const CANAIS = {
     sala: { nome: 'Record News', pagina: 'https://famelack.com/tv/br/TPTBqvtnc5kyaM', stream: 'https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8' },
@@ -448,9 +482,12 @@ function quadro() {
     try { await tvs[i].trocar(link); } catch (e) { const st = f.parentElement.querySelector('.tv-status'); if (st) { st.textContent = e.message; st.className = 'tv-status erro'; } }
   });
   if (new URLSearchParams(location.search).has('debug')) window.__andar2.tvs = tvs;
+  elevador.etapa('Chamando o Etbaal');
   await chamarEtbaal(partes.sentado);
+  elevador.etapa('Lendo as auditorias');
   await carregar().catch((e) => { $('#chips').textContent = `Sem dados do Etbaal: ${e.message}`; });
   $('#carregando').hidden = true;
+  elevador.pronto();
   alvo.classList.add('pronta'); // sala.css deixa a cena com opacidade 0 até estar montada
   setInterval(() => carregar().catch(() => {}), 15000);
   carregarNoticias(); setInterval(carregarNoticias, 15 * 60_000);

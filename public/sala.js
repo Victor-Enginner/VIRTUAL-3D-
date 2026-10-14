@@ -19,6 +19,7 @@ import { desenharPainelLed, animarPainelLed, letreiroLed } from './sala/led.js';
 import { montarTV, diagnosticoTVs } from './sala/tv.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { montarShell, atualizarShell } from './ui/shell.js';
+import { abrirElevador, ligarLinks } from './ui/elevador.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -873,8 +874,12 @@ painelTv.addEventListener('submit', async (ev) => {
 montarShell('sala', { fundoNeural: false }); // a cena 3D já é o fundo
 window.__sala = { THREE, cena, camera, controles, agentes, escritorio, renderer, comemorar, irParaVista, voar, tv, multidao, get vagas() { return vagas; } }; // inspeção pelo console do navegador
 const carregando = $('#carregando');
+// elevador (ui/elevador.js): as MESMAS mensagens de carregamento viram linhas rastreadas; links para outros andares vão de elevador
+const elevador = abrirElevador({ aqui: '11' });
+ligarLinks();
+const avisar = (t, f) => { carregando.textContent = t; elevador.etapa(t.replace(/….*$/, ''), f); };
 try {
-  base = await carregarBase((f) => { carregando.textContent = `Carregando personagens… ${Math.min(100, Math.round(f * 100))}%`; /* o total pode vir do tamanho comprimido */ });
+  base = await carregarBase((f) => { avisar(`Carregando personagens… ${Math.min(100, Math.round(f * 100))}%`, Math.min(1, f)); /* o total pode vir do tamanho comprimido */ });
   // altura do quadril em pé → quanto descer o corpo para sentar no assento (0,56 m)
   const teste = criarPersonagem(base, '#888');
   teste.grupo.updateMatrixWorld(true);
@@ -885,15 +890,16 @@ try {
   console.warn('personagem GLB não carregou, usando boneco reserva:', e.message);
   base = null;
 }
-carregando.textContent = 'Montando o escritório…';
+avisar('Montando o escritório…');
 await escritorio.pronto;
 // compila todos os shaders antes de mostrar (em paralelo no driver, sem travar a página);
 // sem isso a cena aparece aos pedaços e congela compilando no primeiro desenho
-carregando.textContent = 'Preparando os gráficos…';
+avisar('Preparando os gráficos…');
 try { await renderer.compileAsync(cena, camera); } catch (e) { console.warn('pré-compilação falhou, segue assim mesmo:', e.message); }
 alvo.classList.add('pronta');
 medirDesde = performance.now() + 3000; // a primeira medição espera a sala assentar
 carregando.hidden = true;
+elevador.pronto();
 await carregar();
 const { eventos } = await api('/api/eventos');
 eventos.slice(0, 3).reverse().forEach((e) => aoEvento(e, true));

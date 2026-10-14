@@ -53,10 +53,11 @@ function Painel({ texto, seta }) {
   );
 }
 
-export function Elevador({ de = 11, para = 10, fase = 'descendo', nome = 'Fábrica de Produtos' }) {
+export function Elevador({ de = 11, para = 10, fase = 'descendo', nome = 'Fábrica de Produtos', sentido = null }) {
   const quadro = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
-  const descendo = para < de;
+  // sentido explícito (o Deck é um mezanino: não tem número); sem ele, compara os números
+  const descendo = sentido ? sentido === 'descendo' : Number(para) < Number(de);
   const seta = descendo ? '▼ ' : '▲ ';
   if (fase === 'descendo') {
     const desl = (quadro / durationInFrames) * 120 * (descendo ? 1 : -1);
@@ -66,7 +67,7 @@ export function Elevador({ de = 11, para = 10, fase = 'descendo', nome = 'Fábri
         <AbsoluteFill style={{ border: `6px solid ${NEON.magenta}`, boxShadow: `inset 0 0 60px ${NEON.magenta}44` }} />
         <Painel texto={de} seta={seta} />
         <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 120 }}><Robo quadro={quadro} acena={false} /></AbsoluteFill>
-        <div style={{ position: 'absolute', bottom: 34, width: '100%', textAlign: 'center', color: '#94a3b8', fontFamily: 'system-ui', fontSize: 30 }}>{descendo ? 'Descendo' : 'Subindo'} para o andar {para}…</div>
+        <div style={{ position: 'absolute', bottom: 34, width: '100%', textAlign: 'center', color: '#94a3b8', fontFamily: 'system-ui', fontSize: 30 }}>{descendo ? 'Descendo' : 'Subindo'} para {nome}…</div>
       </AbsoluteFill>
     );
   }
@@ -82,7 +83,7 @@ export function Elevador({ de = 11, para = 10, fase = 'descendo', nome = 'Fábri
       <Painel texto={chegou ? para : de} seta={chegou ? '' : seta} />
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', paddingTop: 120 }}><Robo quadro={quadro} acena={chegou} /></AbsoluteFill>
       <div style={{ position: 'absolute', bottom: 30, width: '100%', textAlign: 'center', opacity: nomeOp, fontFamily: 'system-ui' }}>
-        <div style={{ color: NEON.lima, fontSize: 30, letterSpacing: 6 }}>ANDAR {para}</div>
+        <div style={{ color: NEON.lima, fontSize: 30, letterSpacing: 6 }}>{/^\d+$/.test(String(para)) ? `ANDAR ${para}` : 'MEZANINO'}</div>
         <div style={{ color: '#f8fafc', fontSize: 46, fontWeight: 700 }}>{nome}</div>
       </div>
     </AbsoluteFill>

@@ -4,6 +4,7 @@
 // As janelas da maquete acendem pelo status real de cada andar (sala/luzes-predio.js), mesmo com o HUD fechado:
 // fechado, busca /api/torre uma vez por minuto; aberto, a cada 5 s.
 import * as THREE from 'three';
+import { viajar } from '../ui/elevador.js';
 import { iluminarMaquete, niveisDosAndares } from './luzes-predio.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -95,7 +96,7 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
     if (ev.target.closest('[data-th="entrar"]')) {
       // a cobertura é esta própria sala; os outros andares têm cena própria (ex.: andar 10 → /andar10.html)
       const andar = dados?.andares?.find((x) => x.numero === escolhido);
-      if (andar?.cena && andar.cena !== location.pathname) { location.href = andar.cena; return; }
+      if (andar?.cena && andar.cena !== location.pathname) { viajar(andar.cena); return; } // vai de elevador
       fechar();
     }
     if (ev.target.closest('#fechar-torre')) fechar();

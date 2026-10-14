@@ -8,33 +8,23 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { criarEscritorio } from './sala/cena.js';
+import { criarHudTorre } from './sala/torre-hud.js';
 import { carregarBase, criarPersonagem } from './sala/personagens.js';
 import { movimentoReduzido } from './ui/conforto.js';
 import { montarShell } from './ui/shell.js';
+import { abrirElevador, ligarLinks } from './ui/elevador.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const A = '/assets/andar10';
 const calmo = movimentoReduzido();
-// tela de carregamento: o mascote desce o elevador enquanto o 3D monta (vídeo Remotion em /video). Modo calmo = só o texto.
-const tela = $('#carregando-a10'), video = $('#elevador'), pular = $('#elevador-pular');
-let pulou = false;
-pular.addEventListener('click', () => { pulou = true; tela.style.opacity = '0'; setTimeout(() => { tela.hidden = true; }, 400); video.pause(); });
-if (!calmo) { video.hidden = false; $('#elevador-texto').hidden = true; pular.hidden = false; video.play().catch(() => { video.hidden = true; $('#elevador-texto').hidden = false; }); }
-async function chegar() {
-  if (pulou) return;
-  if (!calmo && !video.hidden) {
-    video.loop = false; video.src = '/assets/video/elevador-11-10-chegada.mp4';
-    await video.play().catch(() => {});
-    await new Promise((r) => { video.onended = r; setTimeout(r, 2500); });
-  }
-  tela.style.opacity = '0'; setTimeout(() => { tela.hidden = true; }, 400);
-}
-// cada agente do andar 10 senta numa das estações da planta (mesma mesa/cadeira/PC/teclado de sempre)
-const ESTACAO = { hefesto: 'alva', iris: 'atlas', tales: 'nova', dedalo: 'maia', temis: 'leo' };
+// tela de carregamento = elevador (ui/elevador.js): cada etapa real abaixo vira uma linha rastreada
+const elevador = abrirElevador({ aqui: '10' });
+elevador.etapa('Montando a planta do andar');
+ligarLinks();
 
 // ------------------------------------------------------------ renderização
-const alvo = $('#cena-a10');
+const alvo = $('#cena');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
@@ -236,7 +226,9 @@ async function atualizarMurais() {
     return mural;
   } catch (e) { console.warn('mural:', e.message); return null; }
 }
+elevador.etapa('Lendo murais: calendário e memória');
 const mural = await atualizarMurais();
+elevador.etapa(`Memória: ${mural?.memoria?.grafo?.nos?.length ?? 0} nós de ${mural?.memoria?.fonte ? 'fichas da Íris' : 'nenhuma ficha'}`);
 setInterval(atualizarMurais, 60_000); // vira o dia sozinho à meia-noite (sem animação: só redesenha)
 
 // ------------------------------------------------------------ agentes do andar (sentados, ainda em construção)
@@ -248,7 +240,7 @@ const fora = [];
 cena.traverse((o) => { if (/^(bookcase|books)/i.test(o.name)) fora.push(o); });
 fora.forEach((o) => o.parent?.remove(o));
 try {
-  const base = await carregarBase(() => {});
+  const base = await carregarBase((f) => elevador.etapa('Carregando personagens', Math.min(1, f)));
   const teste = criarPersonagem(base, '#888'); teste.grupo.updateMatrixWorld(true);
   let quadril = null; teste.raiz.traverse((o) => { if (!quadril && o.isBone && /Hips$/.test(o.name)) quadril = o; });
   const offset = quadril ? 0.56 - quadril.getWorldPosition(new THREE.Vector3()).y : -0.4;
@@ -276,6 +268,7 @@ try {
     cena.add(p.grupo); pessoas.push(p);
   }
 } catch (e) { console.warn('agentes do andar 10:', e.message); }
+elevador.etapa('Colocando letreiros, cabos e luzes');
 await props;
 
 // (brilho do neon removido a pedido do Victor, 14/10: LED só no chão, nítido, sem halo)
@@ -285,8 +278,48 @@ function ajustar() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', ajustar); ajustar();
+
+// ------------------------------------------------------------ os mesmos controles do Paraíso
+// Ocultar textos: MESMA preferência da Sala (vale para todos os andares)
+const CHAVE_TEXTOS = 'prospector.sala.sem-textos';
+let textosOcultos = false;
+try { textosOcultos = localStorage.getItem(CHAVE_TEXTOS) === '1'; } catch { /* só nesta visita */ }
+const pintarTextos = () => { document.documentElement.dataset.semTextos = textosOcultos ? '1' : ''; const b = $('#btn-textos'); b.textContent = textosOcultos ? 'Mostrar textos' : 'Ocultar textos'; b.setAttribute('aria-pressed', String(textosOcultos)); };
+pintarTextos();
+$('#btn-textos').addEventListener('click', () => { textosOcultos = !textosOcultos; pintarTextos(); try { localStorage.setItem(CHAVE_TEXTOS, textosOcultos ? '1' : '0'); } catch { /* ok */ } });
+// Torre: o mesmo HUD da Sala, com a maquete deste andar
+const torre = criarHudTorre({ maquete: escritorio.maquete, painel: $('#torre-hud') });
+torre.ligarLuzes();
+$('#btn-torre').addEventListener('click', () => { if (torre.aberto()) { torre.fechar(); $('#btn-torre').setAttribute('aria-expanded', 'false'); } else { torre.abrir(); $('#btn-torre').setAttribute('aria-expanded', 'true'); } });
+// vistas: os mesmos pontos de vista da Sala (mesma planta); a mesa da Alva aqui é a do Hefesto
+const VISTAS = {
+  geral: { rotulo: 'Visão geral', alvo: [0, 0, 0], dir: [0.55, 0.78, 0.92], dist: 30 },
+  mesas: { rotulo: 'Mesas', alvo: [0, 0.8, -4.4], dir: [0, 1.05, 1.1], dist: 10 },
+  murais: { rotulo: 'Murais', alvo: [-12.5, 1.4, -1.2], dir: [1, 0.25, 0], dist: 9 },
+  reuniao: { rotulo: 'Reunião', alvo: [-10, 0.6, -6], dir: [0.7, 1.0, 0.9], dist: 7 },
+  lounge: { rotulo: 'Lounge', alvo: [-1, 0.5, 5.4], dir: [0.3, 1.0, 0.95], dist: 8 },
+  copa: { rotulo: 'Copa', alvo: [10, 0.8, 1], dir: [-1, 0.9, 0.35], dist: 7 },
+  espera: { rotulo: 'Espera', alvo: [10, 0.5, -6], dir: [-0.6, 1.0, 0.9], dist: 7 },
+  hefesto: { rotulo: 'Mesa do Hefesto', alvo: [9.4, 0.8, 6.6], dir: [-1, 0.95, -0.25], dist: 6 },
+};
+let voo = null;
+function irParaVista(nome) {
+  const v = VISTAS[nome], alvoV = new THREE.Vector3(...v.alvo);
+  const pos = alvoV.clone().addScaledVector(new THREE.Vector3(...v.dir).normalize(), v.dist);
+  voo = { deA: controles.target.clone(), deP: camera.position.clone(), paraA: alvoV, paraP: pos, t: calmo ? 1 : 0 };
+  for (const b of document.querySelectorAll('#vistas [data-vista]')) b.setAttribute('aria-pressed', String(b.dataset.vista === nome));
+}
+$('#vistas').innerHTML = Object.entries(VISTAS).map(([k, v]) => `<button class="btn" data-vista="${k}" aria-pressed="${k === 'geral'}">${esc(v.rotulo)}</button>`).join('');
+$('#vistas').addEventListener('click', (ev) => { const b = ev.target.closest('[data-vista]'); if (b) irParaVista(b.dataset.vista); });
+// linha de status (como a da Sala): só o que é verdade agora
+fetch('/api/saude').then((r) => r.json()).then((s) => {
+  const item = (cls, txt) => `<span class="estado-linha"><span class="ponto ${cls}"></span>${esc(txt)}</span>`; // mesmo formato da Sala
+  $('#chips').innerHTML = [item(s.ok ? 'ok' : 'erro', s.ok ? 'Servidor ligado' : 'Servidor com problema'), item('alerta', '5 agentes em construção'), item('ok', `${mural?.memoria?.grafo?.nos?.length ?? 0} nós de memória`)].join('');
+}).catch(() => { $('#chips').textContent = 'Sem resposta do servidor'; });
+elevador.etapa('Compilando os gráficos');
 try { await renderer.compileAsync(cena, camera); } catch {}
-chegar(); // a cena está pronta: o elevador chega e a tela some
+alvo.classList.add('pronta'); // sala.css deixa a cena invisível até aqui
+elevador.pronto(); // a cena está pronta: a caixa trava no nome do andar, o mascote acena e a tela some
 montarShell('sala', { fundoNeural: false });
 
 const relogio = new THREE.Clock();
@@ -295,6 +328,7 @@ window.__a10 = { cena, camera, controles, renderer, escritorio, pessoas, fps: nu
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, relogio.getDelta());
   for (const p of pessoas) p.mixer?.update(dt);
+  if (voo) { voo.t = Math.min(1, voo.t + dt / 0.9); const e = 1 - (1 - voo.t) ** 3; camera.position.lerpVectors(voo.deP, voo.paraP, e); controles.target.lerpVectors(voo.deA, voo.paraA, e); if (voo.t >= 1) voo = null; }
   controles.update();
   renderer.render(cena, camera);
   rotulos.render(cena, camera);

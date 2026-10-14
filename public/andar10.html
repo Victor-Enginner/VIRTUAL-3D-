@@ -15,32 +15,39 @@
 } }
 </script>
 <style>
-  .a10-topo { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; gap: 10px; align-items: center; z-index: 5; flex-wrap: wrap; }
-  .a10-topo h1 { font-size: 1.15rem; margin: 0 8px 0 0; color: #f8fafc; text-shadow: 0 0 12px #a3e63599; }
-  .a10-topo a, .a10-topo button { font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 999px; border: 1px solid #ffffff26; background: #0b0d14cc; color: #e2e8f0; text-decoration: none; cursor: pointer; }
-  .a10-fps { margin-left: auto; font-size: .75rem; color: #94a3b8; }
-  .rotulo-a10 { padding: 3px 9px; border-radius: 8px; background: #0b0d14d9; border: 1px solid var(--cor); color: #f8fafc; font-size: 12px; white-space: nowrap; box-shadow: 0 0 10px color-mix(in srgb, var(--cor) 45%, transparent); }
+  .rotulo-a10 { padding: 3px 9px; border-radius: 8px; background: #0b0d14d9; border: 1px solid var(--cor); color: #f8fafc; font-size: 12px; white-space: nowrap; }
   .rotulo-a10 small { display: block; color: #94a3b8; font-size: 10px; }
-  #carregando-a10 { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; z-index: 6; background: #05060a; transition: opacity .4s; }
-  #carregando-a10 video { width: min(100%, 1280px); max-height: 100%; object-fit: contain; grid-area: 1 / 1; }
-  #carregando-a10 #elevador-texto { grid-area: 1 / 1; }
-  #elevador-pular { position: absolute; right: 18px; bottom: 18px; font: inherit; padding: 6px 14px; border-radius: 999px; border: 1px solid #ffffff33; background: #0b0d14; color: #e2e8f0; cursor: pointer; }
+  html[data-sem-textos="1"] .rotulo-a10 { display: none; }
+  .a10-fps { font-size: .75rem; color: #94a3b8; }
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="lateral" id="lateral" aria-label="Navegação e equipe"></aside>
-  <main class="principal sala" style="position:relative">
-    <div class="a10-topo">
-      <h1>Andar 10 · Fábrica de Produtos</h1>
-      <a href="/sala.html">↑ Cobertura (Paraíso)</a>
-      <span class="a10-fps" id="a10-fps" aria-live="off"></span>
-    </div>
-    <div id="cena-a10" style="position:absolute; inset:0"></div>
-    <div id="carregando-a10">
-      <video id="elevador" muted playsinline loop preload="auto" src="/assets/video/elevador-11-10-descendo.mp4" hidden></video>
-      <span id="elevador-texto">Descendo para o andar 10…</span>
-      <button id="elevador-pular" type="button" hidden>Pular</button>
+
+  <!-- mesmo cabeçalho, mesmos botões e mesma barra de vistas do Paraíso (pedido do Victor: iguais em todos os andares) -->
+  <main class="principal sala">
+    <header class="cabecalho">
+      <button class="btn icone fantasma abrir-menu" data-abrir-menu aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="titulo"><h1>Fábrica de Produtos</h1><p id="chips" class="saude">Montando o andar…</p></div>
+      <div class="acoes">
+        <button class="btn" id="btn-torre" aria-expanded="false" aria-controls="torre-hud" title="A Torre: todos os andares de agentes">Torre</button>
+        <a class="btn" href="/sala.html" title="Sobe para a cobertura (Paraíso Artificial)">↑ Paraíso</a>
+        <button class="btn" id="btn-textos" aria-pressed="false" title="Esconde os nomes sobre os agentes, para ver só o ambiente">Ocultar textos</button>
+        <button class="btn" id="btn-tv" disabled title="A TV deste andar ainda não tem canal: fica para quando o andar rodar">TV</button>
+        <button class="btn" id="btn-som" disabled title="Os agentes deste andar ainda não trabalham, então não há som de digitação">Som desligado</button>
+        <button class="btn" id="btn-pausa" disabled title="Os agentes deste andar estão em construção: não há o que pausar ainda">Pausar agentes</button>
+      </div>
+    </header>
+
+    <div class="palco">
+      <div id="cena" class="cena" aria-label="Andar 10 em 3D: a Fábrica de Produtos. Calendário e memória estão na parede das estantes."></div>
+      <nav class="vistas" id="vistas" aria-label="Pontos de vista da câmera"></nav>
+      <p class="dica" id="dica">Arraste para andar · botão direito gira · role para aproximar · <span class="a10-fps" id="a10-fps"></span></p>
+      <aside class="ficha-agente torre-hud" id="torre-hud" hidden aria-label="A Torre: andares de agentes">
+        <button class="fechar-vidro" id="fechar-torre" aria-label="Fechar a Torre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div id="th-conteudo"><p class="th-vazio">Subindo o elevador…</p></div>
+      </aside>
     </div>
   </main>
 </div>
