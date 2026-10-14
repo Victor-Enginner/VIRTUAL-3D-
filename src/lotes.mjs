@@ -14,10 +14,18 @@ const EM = `(${ETAPAS_ABERTAS.map((e) => `'${e}'`).join(',')})`;
 
 export const ultimoLote = (db, varreduraId) => db.prepare('SELECT * FROM lotes WHERE varredura_id = ? ORDER BY numero DESC LIMIT 1').get(varreduraId) || null;
 
+// Lead parado no portão só por POLÍTICA (ex.: "só celular" e o telefone é fixo) não espera ninguém: nenhum agente
+// vai mudar o telefone dele. Contá-lo como aberto travava o lote para sempre (auditoria 14/10: 11 leads em Asunción).
+// Ele sai da conta, fica em `barrados` e volta sozinho se a política mudar (reavaliarBloqueados).
+const SO_POLITICA = `EXISTS (SELECT 1 FROM crencas c WHERE c.lead_id = leads.id AND c.bloqueio IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM json_each(c.bloqueio, '$.falta') f WHERE json_extract(f.value, '$.tipo') IS NOT 'politica'))`;
+
 export function pendenciasDoLote(db, loteId) {
-  const linhas = db.prepare(`SELECT etapa, COUNT(*) n FROM leads WHERE lote_id = ? AND etapa IN ${EM} GROUP BY etapa`).all(loteId);
+  const linhas = db.prepare(`SELECT etapa, COUNT(*) n FROM leads WHERE lote_id = ? AND etapa IN ${EM}
+    AND NOT (etapa = 'qualificado' AND ${SO_POLITICA}) GROUP BY etapa`).all(loteId);
   const porEtapa = Object.fromEntries(linhas.map((r) => [r.etapa, r.n]));
-  return { total: linhas.reduce((a, r) => a + r.n, 0), porEtapa };
+  const barrados = db.prepare(`SELECT COUNT(*) n FROM leads WHERE lote_id = ? AND etapa = 'qualificado' AND ${SO_POLITICA}`).get(loteId).n;
+  return { total: linhas.reduce((a, r) => a + r.n, 0), porEtapa, barrados };
 }
 
 // pode buscar mais empresas nesta varredura agora?

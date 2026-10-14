@@ -116,3 +116,19 @@ test('o coletor decide se a fonte acabou: total menor por causa de repetidos nã
   const l2 = abrirLote(l2db, 1, 20);
   assert.equal(concluirLote(l2db, l2.id, { coletados: 9, novos: 9, repetidos: 0, fim: true }).fim, 1); // todos os termos acabaram
 });
+
+test('lead barrado só por política ("só celular", telefone fixo) não trava o lote; falta de dado continua travando', async () => {
+  const { marcarBloqueio } = await import('../src/tocomas/crenca.mjs');
+  const db = banco();
+  const l = abrirLote(db, 1);
+  concluirLote(db, l.id, { coletados: 50, novos: 50, repetidos: 0 });
+  lead(db, 'fixo', 'qualificado', l.id);
+  lead(db, 'ok', 'descartado', l.id);
+  marcarBloqueio(db, 'fixo', 'redigir', [{ chave: 'telefone_celular', tipo: 'politica' }]);
+  const p = podeAbrirLote(db, 1);
+  assert.equal(p.ok, true);
+  assert.equal(cobertura(db)[0].lotes[0].pendentes, 0);
+  lead(db, 'semtel', 'qualificado', l.id);
+  marcarBloqueio(db, 'semtel', 'redigir', [{ chave: 'telefone', tipo: 'falta_dado' }]);
+  assert.equal(podeAbrirLote(db, 1).ok, false);
+});
