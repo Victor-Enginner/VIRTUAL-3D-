@@ -34,7 +34,7 @@ import { normalizarTelefoneDoPais } from './paises.mjs';
 import { aprender, caracteristicas, contribuicoes, lerCabecas, misturar } from './aprendizado.mjs';
 import { conferirHandoff, exigirHandoff, visao } from './tocomas/grafo.mjs';
 import { prontidao, zona } from './tocomas/zonas.mjs';
-import { estaPreso, fatosDaFonte, fecharCiclo, lerCrenca, limparBloqueio, marcarBloqueio, registrarFatos, semearDoLead, versaoDe } from './tocomas/crenca.mjs';
+import { estaPreso, fatosDaFonte, fecharCiclo, lerCrenca, limparBloqueio, marcarBloqueio, registrarFatos, resolverConflito, semearDoLead, versaoDe } from './tocomas/crenca.mjs';
 import { igual as igualTexto, registrarEdicao } from './tocomas/edicoes.mjs';
 import { abrirPlano, registrarFidelidade } from './tocomas/fidelidade.mjs';
 import { CONTROLADOS, criarControlador } from './tocomas/controlador.mjs';
@@ -148,6 +148,17 @@ export function salvarLead(db, item, v) {
   return 'novo';
 }
 
+// Se o lead não tem celular, o primeiro número publicado em link no site que É celular no país do lead.
+// Nada inventado: o número vem do site (fonte 'auditoria') e só entra se a regra do país o reconhece como móvel.
+export function celularDoSite(lead, candidatos = []) {
+  if (lead.telefone_tipo === 'celular') return null;
+  for (const c of candidatos || []) {
+    const n = normalizarTelefoneDoPais(c, lead.pais);
+    if (n.tipo === 'celular') return n.telefone;
+  }
+  return null;
+}
+
 async function auditar(db, job, ctx) {
   const lead = db.prepare('SELECT * FROM leads WHERE id = ?').get(job.ref);
   if (!lead) return;
@@ -167,11 +178,19 @@ async function auditar(db, job, ctx) {
   db.prepare("UPDATE leads SET situacao_site = ?, auditoria = ?, etapa = 'auditado', atualizado_em = ? WHERE id = ?")
     .run(situacao, json(aud ? { ...aud, sinais } : null), agora(), lead.id);
   registrar(db, 'atlas', 'auditoria', `${lead.nome}: ${SITUACOES[situacao]}${sinais.length ? ` · ${sinais.length} sinal(is) de atraso` : ''}`, { lead_id: lead.id });
+  const cel = aud?.erro ? null : celularDoSite(lead, aud?.telefones_site);
+  if (cel) {
+    db.prepare("UPDATE leads SET telefone = ?, telefone_tipo = 'celular', atualizado_em = ? WHERE id = ?").run(cel, agora(), lead.id);
+    registrar(db, 'atlas', 'auditoria', `${lead.nome}: o site publica um celular (${cel}); ${lead.telefone ? `o Maps só tinha o fixo ${lead.telefone}` : 'o Maps não tinha telefone'}`, { lead_id: lead.id, dados: { antes: lead.telefone, depois: cel } });
+    lead.telefone = cel;
+  }
   registrarFatos(db, lead.id, [
-    ...fatosDaFonte(lead),
+    ...fatosDaFonte(lead).map((f) => (cel && f.chave === 'telefone' ? { ...f, fonte: 'auditoria' } : f)),
     { chave: 'situacao_site', valor: situacao, fonte: 'auditoria' },
     { chave: 'sinais_atraso', valor: sinais, fonte: 'auditoria' },
   ]);
+  // não é contradição: o fixo do Maps e o celular do site são contatos diferentes, e a regra escolhe o celular
+  if (cel) resolverConflito(db, lead.id, 'telefone');
   passar(db, 'auditar', 'qualificar', lead.id);
 }
 

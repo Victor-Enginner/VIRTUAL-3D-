@@ -86,6 +86,15 @@ export async function buscarSeguro(endereco, { origem } = {}) {
   throw new Error('redirecionamentos demais');
 }
 
+// Números que o próprio site publica como LINK (wa.me, api.whatsapp.com, tel:). Só links: número solto no texto pode ser
+// CNPJ, data ou preço, e aí seria adivinhar. WhatsApp primeiro (é o canal que usamos). O país do lead decide se é celular.
+export function telefonesDoHtml(html) {
+  const h = html || '';
+  const wa = [...h.matchAll(/(?:wa\.me\/|api\.whatsapp\.com\/send\/?\?(?:[^"'\s>]*?&(?:amp;)?)?phone=)\+?(\d{8,15})/gi)].map((m) => m[1]);
+  const tel = [...h.matchAll(/href=["']tel:([+\d\s().-]{8,25})["']/gi)].map((m) => m[1].replace(/\D/g, ''));
+  return [...new Set([...wa, ...tel])].filter((d) => d.length >= 8).slice(0, 8);
+}
+
 // Extrai fatos do HTML. Função pura: testável com fixtures.
 export function analisarHtml(html, anoAtual = new Date().getFullYear()) {
   const h = html || '';
@@ -108,6 +117,7 @@ export function analisarHtml(html, anoAtual = new Date().getFullYear()) {
     jquery: h.match(/jquery[.-]?(\d+\.\d+(?:\.\d+)?)(?:\.min)?\.js/i)?.[1] || null,
     flash: /\.swf["'?]|application\/x-shockwave-flash/i.test(h),
     link_whatsapp: /wa\.me\/|api\.whatsapp\.com\/send/i.test(h),
+    telefones_site: telefonesDoHtml(h),
     formulario: /<form[\s>]/i.test(h),
     tecnologias,
     tamanho_kb: Math.round(Buffer.byteLength(h) / 1024),
