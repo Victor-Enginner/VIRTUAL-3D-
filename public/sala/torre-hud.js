@@ -56,12 +56,12 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
   const agenteHtml = (a) => `<li class="th-agente" style="--cor:${esc(a.cor || '#94a3b8')}">
       <b>${esc(a.nome || a.papel)}</b><span>${esc(a.nome ? a.papel : 'nome a definir')}</span>
       <em class="th-estado th-${esc(String(a.status).replace(/\s/g, '-'))}">${esc(ESTADO_AGENTE[a.status] || a.status)}</em>
-      ${a.tarefa ? `<small>${esc(typeof a.tarefa === 'object' ? JSON.stringify(a.tarefa) : a.tarefa)}</small>` : ''}${a.fila ? `<small>${a.fila} na fila</small>` : ''}</li>`;
+      ${a.epiteto ? `<small class="th-epiteto">${esc(a.epiteto)}</small>` : ''}${a.tarefa ? `<small>${esc(typeof a.tarefa === 'object' ? JSON.stringify(a.tarefa) : a.tarefa)}</small>` : ''}${a.fila ? `<small>${a.fila} na fila</small>` : ''}</li>`;
   function detalhe(a) {
     if (a.status === 'livre') return `<h3>${esc(a.rotulo)}</h3><p class="th-vazio">Andar livre: vaga para a próxima empresa de agentes.<br>Criar um andar = registrar <code>andares/&lt;id&gt;/andar.json</code> com 1 gerente + 4 agentes.</p>`;
     const r = a.resumo;
     return `<p class="th-sobre">${esc(a.rotulo)} · ${a.tipo === 'cliente' ? 'Cliente' : 'Pessoal'}</p>
-      <h3>${esc(a.nome)}</h3><p>${esc(a.missao)}</p>
+      <h3>${esc(a.nome)}</h3><p>${esc(a.missao)}</p>${a.cultura ? `<p class="th-sobre">${esc(a.cultura)}</p>` : ''}
       ${numeros(r)}
       <h4>Gerente</h4><ul class="th-agentes">${agenteHtml({ ...a.gerente, status: !a.gerente?.nome ? 'a definir' : a.gerente.status || (a.status === 'ativo' ? 'ativo' : 'em construção') })}</ul>
       <h4>Agentes</h4><ul class="th-agentes">${a.agentes.map(agenteHtml).join('')}</ul>

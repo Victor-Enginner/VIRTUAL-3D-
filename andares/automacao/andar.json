@@ -1,0 +1,54 @@
+{
+  "id": "automacao",
+  "numero": 7,
+  "rotulo": "Andar 7",
+  "nome": "Templates de Automação",
+  "tipo": "pessoal",
+  "status": "em_construcao",
+  "cena": null,
+  "missao": "Transformar os nichos validados pelo andar 10 em templates de automação prontos para vender, integrados só por API oficial.",
+  "cultura": "Astecas — calendários, ciclos e códices",
+  "gerente": {
+    "id": "quetzalcoatl",
+    "nome": "Quetzalcóatl",
+    "papel": "Gerente de automação",
+    "epiteto": "serpente emplumada do conhecimento: recebe o nicho do andar 10 e decide o template",
+    "cor": "#10b981"
+  },
+  "agentes": [
+    {
+      "id": "tezcatlipoca",
+      "nome": "Tezcatlipoca",
+      "papel": "Mapeamento de processo",
+      "epiteto": "espelho fumegante: enxerga o processo real do nicho antes de automatizar",
+      "cor": "#64748b"
+    },
+    {
+      "id": "xiuhtecuhtli",
+      "nome": "Xiuhtecuhtli",
+      "papel": "Montagem de fluxo",
+      "epiteto": "senhor do fogo e do tempo: monta ciclos, gatilhos e agendas",
+      "cor": "#ef4444"
+    },
+    {
+      "id": "xolotl",
+      "nome": "Xólotl",
+      "papel": "Integrações",
+      "epiteto": "guia entre mundos: conecta sistemas só por API oficial",
+      "cor": "#06b6d4"
+    },
+    {
+      "id": "tlazolteotl",
+      "nome": "Tlazoltéotl",
+      "papel": "QA da automação",
+      "epiteto": "a que purifica: roda o template de ponta a ponta e barra o que falha",
+      "cor": "#e2e8f0"
+    }
+  ],
+  "cor": "#10b981",
+  "licoes": [
+    "Template nasce de nicho com evidência do andar 10",
+    "Integração só por API oficial",
+    "Sem teste ponta a ponta, não vende"
+  ]
+}

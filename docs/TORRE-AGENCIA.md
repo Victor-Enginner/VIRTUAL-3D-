@@ -42,9 +42,9 @@ gateways de modelo e QA **não são andares**: são o backend que todos os andar
 | 11 · Cobertura | **Paraíso Artificial** — prospecção B2B local | achar empresas sem site/site fraco, auditar, decidir, preparar a abordagem (contato é só do Victor) | **ativo** |
 | Mezanino | **Deck do Etbaal** — segurança passiva dos leads | auditar sem atacar o site e o e-mail do domínio | **ativo** |
 | 10 | **Fábrica de Produtos Digitais** | achar oportunidades com evidência, construir, entregar pronto para o Victor | **ativo** |
-| 9 | **Fábrica de Canais Dark** | Reels, Shorts e vídeos longos; produção local, distribuição pelo Darkflix com aprovação | a construir |
-| 8 | **E-commerce e trabalhos freelance (scraping)** | lojas (Shopee/Shopify) e serviços de coleta de dados por encomenda | a construir |
-| 7 | **Templates de automação por nicho** | transformar os nichos que o andar 10 encontra em automações prontas para vender | a construir |
+| 9 | **Fábrica de Canais Dark** · Suméria/Mesopotâmia | Reels, Shorts e vídeos longos; produção local, distribuição pelo Darkflix com aprovação | em construção · Nabu (gerente) · Shamash (fatos) · Enheduanna (roteiro) · Inanna (visual) · Enki (edição) |
+| 8 | **E-commerce e Freelance (scraping)** · Incas | lojas (Shopee/Shopify) e coleta de dados por encomenda | em construção · Pachacuti (gerente) · Chasqui (coleta) · Kipu (catálogo) · Ekeko (preço) · Viracocha (entregas) |
+| 7 | **Templates de Automação** · Astecas | nichos validados no andar 10 viram automações prontas para vender | em construção · Quetzalcóatl (gerente) · Tezcatlipoca (processo) · Xiuhtecuhtli (fluxo) · Xólotl (integrações) · Tlazoltéotl (QA) |
 | 6 → 1 | nicho a definir pelo Victor | — | livre |
 
 ## Backend da Torre (não é andar)

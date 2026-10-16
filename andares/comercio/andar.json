@@ -1,0 +1,54 @@
+{
+  "id": "comercio",
+  "numero": 8,
+  "rotulo": "Andar 8",
+  "nome": "E-commerce e Freelance",
+  "tipo": "pessoal",
+  "status": "em_construcao",
+  "cena": null,
+  "missao": "Lojas (Shopee/Shopify) e trabalhos freelance de coleta de dados por encomenda, com fonte pública e respeito aos termos de cada site.",
+  "cultura": "Incas — estradas, mensageiros e registros em nós",
+  "gerente": {
+    "id": "pachacuti",
+    "nome": "Pachacuti",
+    "papel": "Gerente do comércio",
+    "epiteto": "o que reorganiza o mundo: fila de pedidos, prazos e entregas",
+    "cor": "#eab308"
+  },
+  "agentes": [
+    {
+      "id": "chasqui",
+      "nome": "Chasqui",
+      "papel": "Coleta (scraping)",
+      "epiteto": "mensageiro das estradas digitais: busca o dado público e volta com a fonte",
+      "cor": "#22c55e"
+    },
+    {
+      "id": "kipu",
+      "nome": "Kipu",
+      "papel": "Catálogo e registro",
+      "epiteto": "guarda o registro em nós: limpa, deduplica e organiza o que foi coletado",
+      "cor": "#14b8a6"
+    },
+    {
+      "id": "ekeko",
+      "nome": "Ekeko",
+      "papel": "Preço e mercado",
+      "epiteto": "espírito da abundância: mede preço, concorrência e margem com dado real",
+      "cor": "#f97316"
+    },
+    {
+      "id": "viracocha",
+      "nome": "Viracocha",
+      "papel": "Propostas e entregas freelance",
+      "epiteto": "criador que dá forma: transforma o pedido do cliente em entrega conferida",
+      "cor": "#a78bfa"
+    }
+  ],
+  "cor": "#22c55e",
+  "licoes": [
+    "Coleta só de dado público e permitido pelos termos",
+    "Dado pessoal não se vende (LGPD)",
+    "Preço só com dado medido"
+  ]
+}
