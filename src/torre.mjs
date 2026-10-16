@@ -30,6 +30,18 @@ export function lerEstadoAndar(dir, agora = Date.now()) {
   return { agentes, atualizado_em: e.atualizado_em ?? null, resumo: ciclo ? { ciclo: ciclo.id, ok: ciclo.ok, ...(ciclo.resumo || {}), erro: ciclo.erro ?? null } : null };
 }
 
+// Estado vivo de TODOS os andares com runtime próprio: cada andar.json declara runtime.estado (pasta, relativa à raiz do
+// VIRTUAL-3D). `sobrescrever` troca a pasta de um andar (ex.: FABRICA_DIR nos testes e em outra máquina).
+export function estadosVivos(andares, raiz, sobrescrever = {}) {
+  const vivo = {};
+  for (const a of andares) {
+    const dir = sobrescrever[a.id] || (a.runtime?.estado && path.resolve(raiz, a.runtime.estado));
+    const e = dir && lerEstadoAndar(dir);
+    if (e) vivo[a.id] = e;
+  }
+  return vivo;
+}
+
 // Frase da Alva sobre um andar com runtime próprio (resumo, nunca o detalhe: isolamento do andar, arXiv 2609.39146).
 export function resumoDoAndar(nome, vivo) {
   if (!vivo?.resumo) return `${nome}: nenhum ciclo rodado ainda.`;

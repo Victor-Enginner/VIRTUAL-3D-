@@ -51,5 +51,10 @@
     "Telefone nunca sai do Paraíso: só agregados",
     "Problema existir ≠ cliente pagar: medir conversão",
     "Nota pela força da evidência, não pela quantidade"
-  ]
+  ],
+  "runtime": {
+    "estado": "../andar-fabrica/data",
+    "laco": "../andar-fabrica/scripts/hefesto-24h.cmd",
+    "ciclo": "npm run hefesto (em andar-fabrica)"
+  }
 }

@@ -42,7 +42,7 @@ import { ARESTAS, NOS, REQUISITOS } from './tocomas/grafo.mjs';
 import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
-import { carregarAndares, lerEstadoAndar, montarTorre, resumoDoAndar } from './torre.mjs';
+import { carregarAndares, estadosVivos, montarTorre, resumoDoAndar } from './torre.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
@@ -93,6 +93,9 @@ const rota = (metodo, padrao, fn) => rotas.push({ metodo, re: new RegExp(`^${pad
 // Murais da parede de um andar: calendário real, tarefas da semana e memória (fichas da Íris, só agregados).
 // FABRICA_DIR aponta para andar-fabrica/data (repositório privado ao lado); sem ele o mural mostra memória vazia.
 const FABRICA_DIR = process.env.FABRICA_DIR || fileURLToPath(new URL('../../andar-fabrica/data', import.meta.url));
+const RAIZ_PROJETO = fileURLToPath(new URL('..', import.meta.url));
+const vivosDosAndares = () => estadosVivos(carregarAndares(), RAIZ_PROJETO, process.env.FABRICA_DIR ? { fabrica: FABRICA_DIR } : {});
+const resumoDosAndares = () => { const v = vivosDosAndares(); return carregarAndares().filter((a) => a.runtime).map((a) => resumoDoAndar(`${a.nome} (${a.rotulo})`, v[a.id])).join(' '); };
 rota('GET', '/api/andar/:id/mural', ({ params }) => {
   const m = muralDoAndar(params.id, { andaresDir: fileURLToPath(new URL('../andares', import.meta.url)),
     fichasDir: FABRICA_DIR });
@@ -108,8 +111,7 @@ rota('GET', '/api/torre', () => {
     agentes: Object.fromEntries(Object.entries(AGENTES).map(([k, a]) => [k, { ...a, ...orq.estado()[k] }])),
     resumo: { leads: b.leads, leads_total: db.prepare('SELECT COUNT(*) n FROM leads').get().n, para_aprovar: b.para_aprovar, enviados_hoje: b.enviados_hoje, limite: b.limite, responderam: b.responderam },
   } };
-  const fabrica = lerEstadoAndar(FABRICA_DIR); // estado do último ciclo do Hefesto (andar-fabrica: npm run hefesto)
-  if (fabrica) vivo.fabrica = fabrica;
+  Object.assign(vivo, vivosDosAndares()); // andares com runtime próprio (andar.json → runtime.estado)
   return {
     gerente_empresa: { id: 'alva', ...AGENTES.alva, cargo: 'Gerente da empresa', ve: 'o prédio inteiro, só em resumo' },
     andares: montarTorre(carregarAndares(), vivo),
@@ -459,7 +461,7 @@ rota('POST', '/api/comando', async ({ body }) => {
     }
   } else if (c.intencao === 'pausar') { orq.pausar(true); resposta = 'Agentes pausados.'; }
   else if (c.intencao === 'retomar') { orq.pausar(false); resposta = 'Agentes retomados.'; }
-  else if (c.intencao === 'resumo') { const b = briefing(db); resposta = `${b.leads} leads, ${b.para_aprovar} mensagens para aprovar, ${b.responderam} responderam, ${b.enviados_hoje} de ${b.limite} envios hoje. ${resumoDoAndar('Fábrica (andar 10)', lerEstadoAndar(FABRICA_DIR))}`; }
+  else if (c.intencao === 'resumo') { const b = briefing(db); resposta = `${b.leads} leads, ${b.para_aprovar} mensagens para aprovar, ${b.responderam} responderam, ${b.enviados_hoje} de ${b.limite} envios hoje. ${resumoDosAndares()}`; }
   else if (c.intencao === 'quentes') { const q = contarQuentes(db); resposta = `${q.quentes} lead(s) quente(s) (prioridade ${LIMITE_QUENTE}+), ${q.para_aprovar} esperando sua aprovação.`; }
   else if (c.intencao === 'aprovar_proximo' || c.intencao === 'descartar_proximo') {
     const l = proximoCartao(db);
