@@ -61,5 +61,9 @@
       "registrado_em": "2026-10-16",
       "fonte": "Victor"
     }
-  ]
+  ],
+  "runtime": {
+    "estado": "../andar-canais/data",
+    "ciclo": "npm run nabu -- <pauta.json> [--render] (em andar-canais)"
+  }
 }
