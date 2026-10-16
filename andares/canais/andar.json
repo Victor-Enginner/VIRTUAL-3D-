@@ -50,5 +50,16 @@
     "Cada cena corresponde a uma parte do roteiro",
     "Nada publica sem o Victor aprovar",
     "Qualidade antes de volume (política de conteúdo inautêntico)"
+  ],
+  "referencias": [
+    {
+      "nome": "clip.cafe",
+      "url": "https://clip.cafe/",
+      "o_que": "busca de trechos de filmes e séries por fala/cena",
+      "uso": "referência e pesquisa de roteiro (achar cena, fala, ideia)",
+      "risco": "trecho com direitos autorais: no vídeo final só com checagem do Shamash (uso permitido) e aprovação do Victor; Content ID/strike em canal monetizado",
+      "registrado_em": "2026-10-16",
+      "fonte": "Victor"
+    }
   ]
 }
