@@ -6,9 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { carregarAndares, lerEstadoAndar, montarTorre, resumoDoAndar } from '../src/torre.mjs';
 
-test('os andares registrados carregam de cima para baixo: cobertura = Paraíso, 10 = Fábrica, 9/8/7 = nichos do Victor', () => {
+test('os andares registrados carregam de cima para baixo: cobertura = Paraíso, 10 = Fábrica, 9/8/7/6 = nichos do Victor', () => {
   const a = carregarAndares();
-  assert.deepEqual(a.map((x) => x.id), ['paraiso', 'fabrica', 'canais', 'comercio', 'automacao']);
+  assert.deepEqual(a.map((x) => x.id), ['paraiso', 'fabrica', 'canais', 'comercio', 'automacao', 'freelance']);
   assert.equal(a[0].rotulo, 'Cobertura');
   assert.equal(a[0].mezanino.nome, 'Deck do Etbaal', 'o Etbaal é mezanino da cobertura, não um andar');
 });
@@ -25,7 +25,7 @@ test('a torre tem 11 andares (medidos no modelo); os sem registro aparecem como 
   assert.equal(t.length, 11);
   assert.equal(t[0].id, 'paraiso');
   assert.equal(t.find((x) => x.numero === 10).id, 'fabrica');
-  assert.equal(t.filter((x) => x.status === 'livre').length, 6);
+  assert.equal(t.filter((x) => x.status === 'livre').length, 5);
 });
 
 test('o Paraíso mostra o estado vivo de cada agente; pausado vale para todos', () => {

@@ -1,0 +1,55 @@
+{
+  "id": "freelance",
+  "numero": 6,
+  "rotulo": "Andar 6",
+  "nome": "Trabalhos Freelance",
+  "tipo": "pessoal",
+  "status": "em_construcao",
+  "cena": null,
+  "missao": "Encontrar vagas freelance que casam com o que a Torre sabe fazer (automação, n8n, WhatsApp, APIs, agentes de IA), triar, preparar a proposta e entregar o trabalho conferido.",
+  "cultura": "Maias — códices, mercadores e os heróis gêmeos do Popol Vuh",
+  "base": "Pages Freelances/MAPA PROFUNDO DE TRABALHO/dashboard (mapa semântico: skills × plataformas × etapa)",
+  "gerente": {
+    "id": "itzamna",
+    "nome": "Itzamná",
+    "papel": "Gerente dos freelas",
+    "epiteto": "senhor dos códices: escolhe quais vagas valem o tempo e acompanha cada entrega",
+    "cor": "#0ea5e9"
+  },
+  "agentes": [
+    {
+      "id": "ekchuah",
+      "nome": "Ek Chuah",
+      "papel": "Coleta de vagas (scraping)",
+      "epiteto": "deus dos mercadores viajantes: percorre 99Freelas, Workana, Upwork e Freelancer.com e volta com a vaga e a fonte",
+      "cor": "#22c55e"
+    },
+    {
+      "id": "ixchel",
+      "nome": "Ixchel",
+      "papel": "Triagem da vaga",
+      "epiteto": "lua que separa: confere se a vaga casa com as skills, o prazo e o preço antes de qualquer proposta",
+      "cor": "#e2e8f0"
+    },
+    {
+      "id": "hunahpu",
+      "nome": "Hunahpu",
+      "papel": "Proposta",
+      "epiteto": "o gêmeo que convence: escreve a proposta com o que já foi entregue de verdade",
+      "cor": "#f472b6"
+    },
+    {
+      "id": "xbalanque",
+      "nome": "Xbalanqué",
+      "papel": "Entrega e QA",
+      "epiteto": "o gêmeo que executa: monta a entrega, testa de ponta a ponta e só então entrega",
+      "cor": "#f97316"
+    }
+  ],
+  "cor": "#0ea5e9",
+  "licoes": [
+    "Coleta respeita os termos de cada plataforma",
+    "Proposta só cita trabalho que existe",
+    "O Victor aprova cada proposta antes de enviar"
+  ]
+}

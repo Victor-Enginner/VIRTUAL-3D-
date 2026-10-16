@@ -2,53 +2,55 @@
   "id": "comercio",
   "numero": 8,
   "rotulo": "Andar 8",
-  "nome": "E-commerce e Freelance",
+  "nome": "E-commerce de Produtos Virais",
   "tipo": "pessoal",
   "status": "em_construcao",
   "cena": null,
-  "missao": "Lojas (Shopee/Shopify) e trabalhos freelance de coleta de dados por encomenda, com fonte pública e respeito aos termos de cada site.",
-  "cultura": "Incas — estradas, mensageiros e registros em nós",
+  "missao": "Caçar produtos virais e novidades (gadgets, brinquedos, achadinhos) e vender no TikTok Shop, Shopee e Shopify de forma autônoma; o Victor só revisa o que vai ao ar.",
+  "cultura": "Incas — estradas, abundância e registros em nós",
   "gerente": {
     "id": "pachacuti",
     "nome": "Pachacuti",
-    "papel": "Gerente do comércio",
-    "epiteto": "o que reorganiza o mundo: fila de pedidos, prazos e entregas",
+    "papel": "Gerente da loja",
+    "epiteto": "o que reorganiza o mundo: decide o que entra na vitrine e manda para a revisão do Victor",
     "cor": "#eab308"
   },
   "agentes": [
     {
-      "id": "chasqui",
-      "nome": "Chasqui",
-      "papel": "Coleta (scraping)",
-      "epiteto": "mensageiro das estradas digitais: busca o dado público e volta com a fonte",
-      "cor": "#22c55e"
+      "id": "inti",
+      "nome": "Inti",
+      "papel": "Caçador de produtos virais",
+      "epiteto": "sol que vê tudo: acha o que está bombando no TikTok e nos marketplaces, com a prova da tendência",
+      "cor": "#f59e0b"
     },
     {
       "id": "kipu",
       "nome": "Kipu",
-      "papel": "Catálogo e registro",
-      "epiteto": "guarda o registro em nós: limpa, deduplica e organiza o que foi coletado",
+      "papel": "Catálogo e fornecedores",
+      "epiteto": "guarda o registro em nós: fornecedor confiável, ficha do produto, importação para a loja",
       "cor": "#14b8a6"
     },
     {
       "id": "ekeko",
       "nome": "Ekeko",
-      "papel": "Preço e mercado",
-      "epiteto": "espírito da abundância: mede preço, concorrência e margem com dado real",
+      "papel": "Preço e margem",
+      "epiteto": "espírito da abundância: imposto, frete, taxa da plataforma e margem com número real",
       "cor": "#f97316"
     },
     {
-      "id": "viracocha",
-      "nome": "Viracocha",
-      "papel": "Propostas e entregas freelance",
-      "epiteto": "criador que dá forma: transforma o pedido do cliente em entrega conferida",
+      "id": "illapa",
+      "nome": "Illapa",
+      "papel": "Criativos e anúncios",
+      "epiteto": "trovão que chama atenção: vídeo, título e anúncio de cada produto, sem spam de IA",
       "cor": "#a78bfa"
     }
   ],
   "cor": "#22c55e",
   "licoes": [
-    "Coleta só de dado público e permitido pelos termos",
-    "Dado pessoal não se vende (LGPD)",
-    "Preço só com dado medido"
-  ]
+    "Produto só entra com prova de tendência e fornecedor conferido (Reclame Aqui + pedido-teste)",
+    "Preço com imposto e frete reais (ICMS 17-20%; acima de US$ 50, 60%)",
+    "TikTok Shop exige CNPJ; conteúdo repetido de IA derruba a conta",
+    "Nada vai ao ar sem a revisão do Victor"
+  ],
+  "base": "Pages Freelances/pesquisa_mercado.md (ShopOnSP: posicionamento, impostos, canais, fornecedores) e Pages Freelances/entregas/ (triagem, calculadora de preço, importação Shopify)"
 }
