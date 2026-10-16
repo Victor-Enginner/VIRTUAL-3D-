@@ -42,7 +42,7 @@ import { ARESTAS, NOS, REQUISITOS } from './tocomas/grafo.mjs';
 import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
-import { carregarAndares, lerEstadoAndar, montarTorre } from './torre.mjs';
+import { carregarAndares, lerEstadoAndar, montarTorre, resumoDoAndar } from './torre.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
@@ -459,7 +459,7 @@ rota('POST', '/api/comando', async ({ body }) => {
     }
   } else if (c.intencao === 'pausar') { orq.pausar(true); resposta = 'Agentes pausados.'; }
   else if (c.intencao === 'retomar') { orq.pausar(false); resposta = 'Agentes retomados.'; }
-  else if (c.intencao === 'resumo') { const b = briefing(db); resposta = `${b.leads} leads, ${b.para_aprovar} mensagens para aprovar, ${b.responderam} responderam, ${b.enviados_hoje} de ${b.limite} envios hoje.`; }
+  else if (c.intencao === 'resumo') { const b = briefing(db); resposta = `${b.leads} leads, ${b.para_aprovar} mensagens para aprovar, ${b.responderam} responderam, ${b.enviados_hoje} de ${b.limite} envios hoje. ${resumoDoAndar('Fábrica (andar 10)', lerEstadoAndar(FABRICA_DIR))}`; }
   else if (c.intencao === 'quentes') { const q = contarQuentes(db); resposta = `${q.quentes} lead(s) quente(s) (prioridade ${LIMITE_QUENTE}+), ${q.para_aprovar} esperando sua aprovação.`; }
   else if (c.intencao === 'aprovar_proximo' || c.intencao === 'descartar_proximo') {
     const l = proximoCartao(db);

@@ -46,7 +46,7 @@ base: agency-agents/security/security-application-security-engineer.md + testing
   "nome": "Etbaal",
   "papel": "Cibersegurança",
   "funcao": "Audita, sem atacar, o site e o e-mail do domínio de cada lead e transforma cada falha em evidência verificável",
-  "andar": 2,
+  "andar": 11,
   "identidade": {
     "cor": "#ff2a3d",
     "retrato": null,

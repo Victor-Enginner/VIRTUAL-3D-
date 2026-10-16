@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { carregarAndares, lerEstadoAndar, montarTorre } from '../src/torre.mjs';
+import { carregarAndares, lerEstadoAndar, montarTorre, resumoDoAndar } from '../src/torre.mjs';
 
 test('os andares registrados carregam de cima para baixo: cobertura = Paraíso, andar 2 = Fábrica', () => {
   const a = carregarAndares();
@@ -68,4 +68,11 @@ test('Fábrica com ciclo rodado: cada agente e o gerente mostram o status do est
 
 test('Fábrica sem estado.json: lerEstadoAndar devolve null e os agentes seguem "em construção"', () => {
   assert.equal(lerEstadoAndar(fs.mkdtempSync(path.join(os.tmpdir(), 'torre-vazia-'))), null);
+});
+
+test('Alva resume o andar 10 só com o que o ciclo mediu; sem ciclo ou com falha, diz isso', () => {
+  assert.equal(resumoDoAndar('Fábrica', null), 'Fábrica: nenhum ciclo rodado ainda.');
+  assert.equal(resumoDoAndar('Fábrica', { resumo: { ok: false, erro: 'íris: no such table' } }), 'Fábrica: o último ciclo falhou (íris: no such table).');
+  const r = resumoDoAndar('Fábrica', { resumo: { ok: true, fichas: 18, construir: 11, produtos: { pronto_para_victor: 4 }, parados: [{}, {}] } });
+  assert.equal(r, 'Fábrica: 18 fichas, 11 para construir, 4 pronto(s) para você aprovar, 2 parado(s) com motivo.');
 });

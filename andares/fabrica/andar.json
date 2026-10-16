@@ -4,7 +4,7 @@
   "rotulo": "Andar 10",
   "nome": "Fábrica de Produtos",
   "tipo": "pessoal",
-  "status": "em_construcao",
+  "status": "ativo",
   "cena": "/andar10.html",
   "missao": "Agentes que procuram produtos digitais vendáveis (landing pages, serviços, dados reais), constroem e deixam prontos para o Victor aprovar.",
   "gerente": {

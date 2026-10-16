@@ -30,6 +30,15 @@ export function lerEstadoAndar(dir, agora = Date.now()) {
   return { agentes, atualizado_em: e.atualizado_em ?? null, resumo: ciclo ? { ciclo: ciclo.id, ok: ciclo.ok, ...(ciclo.resumo || {}), erro: ciclo.erro ?? null } : null };
 }
 
+// Frase da Alva sobre um andar com runtime próprio (resumo, nunca o detalhe: isolamento do andar, arXiv 2609.39146).
+export function resumoDoAndar(nome, vivo) {
+  if (!vivo?.resumo) return `${nome}: nenhum ciclo rodado ainda.`;
+  const r = vivo.resumo;
+  if (!r.ok) return `${nome}: o último ciclo falhou (${r.erro || 'sem motivo registrado'}).`;
+  const prontos = r.produtos?.pronto_para_victor ?? 0, parados = r.parados?.length ?? 0;
+  return `${nome}: ${r.fichas ?? 0} fichas, ${r.construir ?? 0} para construir, ${prontos} pronto(s) para você aprovar${parados ? `, ${parados} parado(s) com motivo` : ''}.`;
+}
+
 // Monta o prédio inteiro, de cima para baixo. `vivo` = estado real dos andares que já rodam ({ paraiso: {...} }).
 // Andar sem registro aparece como "livre": é vaga para a próxima empresa de agentes.
 export function montarTorre(andares, vivo = {}, total = ANDARES_DO_PREDIO) {
