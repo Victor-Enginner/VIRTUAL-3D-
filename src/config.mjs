@@ -33,6 +33,9 @@ export const CONFIG = {
   dataDir: path.resolve(ROOT, env('DATA_DIR', './data')),
   ollamaUrl: env('OLLAMA_URL', 'http://127.0.0.1:11434').replace(/\/$/, ''),
   decideBackend: env('DECIDE_BACKEND', 'local'),
+  // Laya (ConvAI Innovations, Apache-2.0): encoder System One em contêiner local (laya-serve, porta 41050). Entra por papel
+  // ("backend": "laya" em modelos.json) ou para tudo (DECIDE_BACKEND=laya), e só depois de vencer a bancada.
+  layaUrl: env('LAYA_URL', 'http://127.0.0.1:41050').replace(/\/$/, ''),
   modelos: MODELOS,
   decideModel: MODELOS.decisao.modelo,
   decideTemplate: MODELOS.decisao.template,

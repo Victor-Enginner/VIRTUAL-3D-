@@ -149,11 +149,14 @@ async function decidirSemMedir({ state, questions, papel = 'decisao', perfil = n
   const erro = validarPerguntas(questions);
   if (erro) throw new Error(erro);
   perfil = perfil || CONFIG.modelos[papel];
-  if (CONFIG.decideBackend !== 'jev' && !perfil?.modelo) throw new Error(`o LLM do papel "${papel}" está desligado em modelos.json`);
+  const backend = perfil?.backend || CONFIG.decideBackend; // por papel (modelos.json) ou global (DECIDE_BACKEND)
+  if (!['jev', 'laya'].includes(backend) && !perfil?.modelo) throw new Error(`o LLM do papel "${papel}" está desligado em modelos.json`);
   const t0 = performance.now();
   let answers;
-  if (CONFIG.decideBackend === 'jev') {
+  if (backend === 'jev') {
     answers = await decidirJev(state, questions);
+  } else if (backend === 'laya') {
+    answers = await decidirLaya(state, questions, { modelo: perfil?.laya_modelo || null });
   } else {
     answers = {};
     // o Ollama atende uma requisição por vez neste hardware; sequencial evita fila escondida
@@ -161,10 +164,31 @@ async function decidirSemMedir({ state, questions, papel = 'decisao', perfil = n
   }
   return {
     answers,
-    backend: CONFIG.decideBackend === 'jev' ? 'jev' : 'local',
-    model: CONFIG.decideBackend === 'jev' ? 'typesafe/jev-1.13' : perfil.modelo,
+    backend: ['jev', 'laya'].includes(backend) ? backend : 'local',
+    model: backend === 'jev' ? 'typesafe/jev-1.13' : backend === 'laya' ? `laya:${perfil?.laya_modelo || 'multilingual'}` : perfil.modelo,
     latency_ms: Math.round(performance.now() - t0),
   };
+}
+
+// Laya (arXiv 2609.33401; pesos abertos convaiinnovations/laya-*): mesma interface do Jev, respondida por um encoder
+// local num único passe. A resposta é normalizada para o MESMO formato do backend local (montarResposta), então quem
+// consome a decisão não sabe qual motor respondeu. Probabilidade que não soma ~1 é erro, não chute.
+export function respostaDoLaya(q, a) {
+  const ops = opcoes(q);
+  let probs;
+  if (a?.probabilities && typeof a.probabilities === 'object') probs = ops.map(([k]) => Number(a.probabilities[k] ?? a.probabilities[k === 'true' ? 'yes' : k === 'false' ? 'no' : k] ?? NaN));
+  else if (q.type === 'noul' && typeof a?.noul === 'number') probs = [a.noul, 1 - a.noul];
+  if (!probs || probs.some((p) => !Number.isFinite(p))) throw new Error(`Laya: resposta sem probabilidades para "${q.instructions.slice(0, 40)}"`);
+  const soma = probs.reduce((x, y) => x + y, 0);
+  if (Math.abs(soma - 1) > 0.02) throw new Error(`Laya: probabilidades somam ${soma.toFixed(3)}`);
+  return { ...montarResposta(q, probs.map((p) => p / soma), 1), motor: 'laya' };
+}
+export async function decidirLaya(state, questions, { url = CONFIG.layaUrl, modelo = null, buscar = fetch } = {}) {
+  const r = await buscar(`${url}/v1/systemone`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ state: typeof state === 'string' ? state : JSON.stringify(state), questions, ...(modelo ? { model: modelo } : {}) }), signal: AbortSignal.timeout(30_000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Laya ${r.status}: ${JSON.stringify(j.detail ?? j.error ?? j).slice(0, 160)}`);
+  return Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, respostaDoLaya(q, j.answers?.[id])]));
 }
 
 // B14 (gateway do JEV Showcase): custo e latência por papel/modelo, em memória (zera ao reiniciar). /api/decide/stats
