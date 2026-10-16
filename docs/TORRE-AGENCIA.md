@@ -33,6 +33,28 @@ travas no código e teste obrigatório** (formato `agente/1`, `src/especificacao
 3. Escrever o teste que o contrato aponta. Sem teste, ele não entra.
 4. `npm run verificar`.
 
+## Padrão do agente da Torre — o que o andar da Alva (Paraíso) tem e os outros vão herdar
+Levantado do código em 16/10/2026. "Genérica" = serve para qualquer andar sem mudar; "presa" = hoje só funciona com leads.
+
+| Peça | Arquivo | Base (arXiv) | O que garante | Genérica? | Andar 10 | Andares 9/8/7 |
+|---|---|---|---|---|---|---|
+| Decisão por probabilidade sobre opções fechadas (nunca texto livre) | `src/decide/index.mjs` | LLM2Jev 2610.02076 | modelo pequeno escolhe; código executa | sim | não usa (Tales é só regra) | usar |
+| Funciona com o modelo desligado (regra assume) | `src/agentes.mjs` (qualificar/redigir) | — | prédio não para sem GPU | padrão | sim (tudo regra) | obrigatório |
+| 3 zonas: só age sozinho nos extremos; o meio é do Victor | `src/tocomas/zonas.mjs` | System One 2609.33401 | autonomia limitada | função `zona` sim | não | usar |
+| Calibração (70% acerta ~70%?) | `src/tocomas/calibracao.mjs` | 2609.33401, 2610.02076 | probabilidade confiável antes de dar autonomia | `metricas` sim | não | usar quando houver decisões do Victor |
+| Aprende com o Victor (aprovar/descartar) | `src/aprendizado.mjs` | regressão logística online | prioridade melhora com o uso | `prever`/`treinarPasso` sim; características não | não | sim, por andar |
+| Grafo de tarefas: dono, ferramentas, arestas, memória | `src/tocomas/grafo.mjs` | TOCOMAS 2609.37953 | coordenação por estrutura | conceito sim | sim (`runtime-andar`) | sim (`runtime-andar`) |
+| Fidelidade ao plano (ferramenta fora da lista = desvio) | `src/tocomas/fidelidade.mjs` | Planning-as-Routing 2609.38108 | agente não improvisa ferramenta | sim | não | usar |
+| Crença por item + detecção de "preso" | `src/tocomas/crenca.mjs` | PoS 2610.01415 | não fica girando sem progresso | `diagnosticar` sim; tabela não | não | usar no item do andar |
+| Cadeia de causa | `src/tocomas/causa.mjs` | ideia do semantica | "por que isso aconteceu?" com fato | presa a lead | `passa_para` | `passa_para` |
+| Controlador de orçamento (vale a pena trabalhar mais?) | `src/tocomas/controlador.mjs` | Meta-Reasoning 2609.38147 | não produz o que não vai ser usado | presa ao envio | orçamento de GPU (só no contrato) | usar |
+| Meta-habilidades (motivo repetido do Victor vira regra proposta) | `src/tocomas/habilidades.mjs` | 2609.38143 | o Victor ensina sem programar | presa a lead | não | usar |
+| Edição do Victor vira dado de treino | `src/tocomas/edicoes.mjs` | — | correção não se perde | presa a mensagem | não | usar em roteiro/texto |
+| Contrato validado + teste obrigatório | `src/agente-md.mjs`, `src/especificacao.mjs` | harness H5 2608.28027 | agente sem teste não entra | sim | sim | obrigatório |
+
+Ordem para dar vida a um agente novo: contrato → regra que funciona sem modelo → decisão fechada (`decide`) com zona →
+evento no runtime do andar → aprovação do Victor alimentando o aprendizado → calibração antes de qualquer autonomia.
+
 ## Mapa da Torre (16/10/2026) — definido pelo Victor
 Regra: **cada andar é um nicho de negócio** (uma "empresa" de agentes: 1 gerente + 4 agentes). Orquestração, estado, memória,
 gateways de modelo e QA **não são andares**: são o backend que todos os andares usam (seção abaixo).

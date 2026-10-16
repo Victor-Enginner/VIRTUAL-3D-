@@ -65,9 +65,32 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
       ${numeros(r)}
       <h4>Gerente</h4><ul class="th-agentes">${agenteHtml({ ...a.gerente, status: !a.gerente?.nome ? 'a definir' : a.gerente.status || (a.status === 'ativo' ? 'ativo' : 'em construção') })}</ul>
       <h4>Agentes</h4><ul class="th-agentes">${a.agentes.map(agenteHtml).join('')}</ul>
+      ${a.runtime ? `<h4>Produtos para você</h4><div id="th-produtos" data-andar-id="${esc(a.id)}">${produtosCache[a.id] ?? '<p class="th-vazio">Lendo os produtos…</p>'}</div>` : ''}
       <div class="th-acoes">${a.cena ? `<button class="btn" data-th="entrar">Entrar no andar</button>` : `<span class="th-vazio">Em construção${a.repositorio ? ` · ${esc(a.repositorio)}` : ''}</span>`}
       ${a.mezanino ? `<a class="btn" href="${esc(a.mezanino.cena)}">↑ ${esc(a.mezanino.nome)}</a>` : ''}</div>`;
   }
+  // ---------- produtos do andar (vídeo + Aprovar/Recusar). Só relê ao trocar de andar ou depois de uma decisão.
+  const produtosCache = {};
+  const ROTULO_PRODUTO = { pronto_para_victor: 'Pronto para você', aprovado_victor: 'Aprovado por você', recusado_victor: 'Recusado por você' };
+  async function preencherProdutos(id) {
+    let lista = [];
+    try { lista = (await (await fetch(`/api/andar/${encodeURIComponent(id)}/produtos`)).json()).produtos || []; } catch { produtosCache[id] = '<p class="th-vazio">Sem resposta do servidor.</p>'; return; }
+    const prontos = lista.filter((p) => p.status === 'pronto_para_victor'), decididos = lista.filter((p) => ROTULO_PRODUTO[p.status] && p.status !== 'pronto_para_victor');
+    const parados = lista.filter((p) => !ROTULO_PRODUTO[p.status]).length;
+    const cartao = (p) => `<li class="th-produto"><b>${esc(p.id)}</b><span>nota ${esc(String(p.nota ?? '—'))}</span>
+      ${p.video ? `<video controls preload="metadata" src="/api/andar/${encodeURIComponent(id)}/produtos/${encodeURIComponent(p.id)}/video"></video>` : ''}
+      ${p.decisao_pendente ? `<p class="th-vazio">Você ${p.decisao_pendente.decisao === 'aprovar' ? 'aprovou' : 'recusou'}: o gerente aplica no próximo ciclo.</p>`
+        : `<input class="th-motivo" data-motivo="${esc(p.id)}" maxlength="300" placeholder="Motivo (opcional, ensina o analista)">
+        <div class="th-acoes"><button class="btn" data-decidir="aprovar" data-pid="${esc(p.id)}">Aprovar</button><button class="btn" data-decidir="recusar" data-pid="${esc(p.id)}">Recusar</button></div>`}</li>`;
+    produtosCache[id] = (prontos.length ? `<ul class="th-produtos">${prontos.map(cartao).join('')}</ul>` : '<p class="th-vazio">Nada esperando você agora.</p>')
+      + (decididos.length ? `<p class="th-vazio">${decididos.map((p) => `${esc(p.id)}: ${ROTULO_PRODUTO[p.status]}`).join(' · ')}</p>` : '')
+      + (parados ? `<p class="th-vazio">${parados} produto(s) parados ou em andamento, com o motivo no andar.</p>` : '');
+    const alvo = painel.querySelector(`#th-produtos[data-andar-id="${id}"]`);
+    if (alvo) alvo.innerHTML = produtosCache[id];
+  }
+  // enquanto você vê um vídeo ou escreve um motivo, o redesenho automático espera
+  const emUso = () => [...painel.querySelectorAll('#th-produtos video')].some((v) => !v.paused) || painel.querySelector('#th-produtos')?.contains(document.activeElement);
+
   function desenhar() {
     if (!dados) return;
     const atual = dados.andares.find((a) => a.numero === escolhido) || dados.andares[0];
@@ -82,6 +105,7 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
         <section class="th-detalhe" aria-live="polite">${detalhe(atual)}</section>
       </div>`;
     acender(atual);
+    if (atual.runtime && !(atual.id in produtosCache)) preencherProdutos(atual.id);
   }
   // acende as janelas da maquete pelo status de cada andar (ativo / em construção / livre)
   let ultimoStatus = '';
@@ -93,7 +117,7 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
     if (iluminarMaquete(maquete, status)) ultimoStatus = chave;
   }
   async function carregar() {
-    try { dados = await (await fetch('/api/torre')).json(); iluminar(); if (!painel.hidden) desenhar(); } catch { /* servidor fora: mantém o último */ }
+    try { dados = await (await fetch('/api/torre')).json(); iluminar(); if (!painel.hidden && !emUso()) desenhar(); } catch { /* servidor fora: mantém o último */ }
   }
   // com o HUD fechado, só as luzes precisam do status: 1 vez por minuto basta
   let timerLuzes = null;
@@ -102,6 +126,16 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
   painel.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-andar]');
     if (b) { escolhido = +b.dataset.andar; desenhar(); return; }
+    const dec = ev.target.closest('[data-decidir]');
+    if (dec) {
+      const id = painel.querySelector('#th-produtos')?.dataset.andarId, pid = dec.dataset.pid;
+      const motivo = painel.querySelector(`[data-motivo="${CSS.escape(pid)}"]`)?.value || null;
+      dec.disabled = true;
+      fetch(`/api/andar/${encodeURIComponent(id)}/produtos/${encodeURIComponent(pid)}/decisao`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decisao: dec.dataset.decidir, motivo }) })
+        .then(async (r) => { if (!r.ok) throw new Error((await r.json()).erro); }).catch((e) => { dec.disabled = false; dec.textContent = `Erro: ${e.message}`; })
+        .finally(() => preencherProdutos(id));
+      return;
+    }
     if (ev.target.closest('[data-th="entrar"]')) {
       // a cobertura é esta própria sala; os outros andares têm cena própria (ex.: andar 10 → /andar10.html)
       const andar = dados?.andares?.find((x) => x.numero === escolhido);

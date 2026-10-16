@@ -44,6 +44,7 @@ import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } fr
 import { permitido, mascarar } from './espectador.mjs';
 import { carregarAndares, estadosVivos, montarTorre, resumoDoAndar } from './torre.mjs';
 import { MEMORIA_MS, eventosDoParaiso, eventosDoRuntime, montarCerebro } from './cerebro.mjs';
+import { lerDecisoes, registrarDecisaoHumana } from './runtime-andar.mjs';
 import { carregarAgentesMd } from './agente-md.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
@@ -96,6 +97,8 @@ const rota = (metodo, padrao, fn) => rotas.push({ metodo, re: new RegExp(`^${pad
 // FABRICA_DIR aponta para andar-fabrica/data (repositório privado ao lado); sem ele o mural mostra memória vazia.
 const FABRICA_DIR = process.env.FABRICA_DIR || fileURLToPath(new URL('../../andar-fabrica/data', import.meta.url));
 const RAIZ_PROJETO = fileURLToPath(new URL('..', import.meta.url));
+// pasta onde o runtime de um andar grava (andar.json → runtime.estado); FABRICA_DIR troca a do andar 10
+const dirDoAndar = (a) => (a?.runtime ? (a.id === 'fabrica' && process.env.FABRICA_DIR ? FABRICA_DIR : path.resolve(RAIZ_PROJETO, a.runtime.estado)) : null);
 const vivosDosAndares = () => estadosVivos(carregarAndares(), RAIZ_PROJETO, process.env.FABRICA_DIR ? { fabrica: FABRICA_DIR } : {});
 const resumoDosAndares = () => { const v = vivosDosAndares(); return carregarAndares().filter((a) => a.runtime).map((a) => resumoDoAndar(`${a.nome} (${a.rotulo})`, v[a.id])).join(' '); };
 rota('GET', '/api/andar/:id/mural', ({ params }) => {
@@ -347,11 +350,44 @@ rota('GET', '/api/agente/:id/cerebro', ({ params }) => {
     || (['alva', 'etbaal'].includes(id) ? andares.find((a) => a.id === 'paraiso') : null);
   if (!andar) throw new HttpError(404, 'agente desconhecido');
   const desde = new Date(Date.now() - MEMORIA_MS).toISOString();
-  const dir = andar.runtime ? (andar.id === 'fabrica' && process.env.FABRICA_DIR ? FABRICA_DIR : path.resolve(RAIZ_PROJETO, andar.runtime.estado)) : null;
+  const dir = dirDoAndar(andar);
   const eventos = andar.id === 'paraiso' ? eventosDoParaiso(db, id, desde) : dir ? eventosDoRuntime(dir, id, desde) : [];
   const md = carregarAgentesMd(fileURLToPath(new URL('../andares', import.meta.url))).find((m) => m.cabecalho?.id === id);
   return { andar: andar.id, fonte: andar.id === 'paraiso' ? 'eventos (banco do Paraíso)' : dir ? `${andar.runtime.estado}/eventos.jsonl` : 'nenhuma: agente ainda sem runtime',
     ...montarCerebro({ id, eventos, habilidades: md?.contrato?.habilidades || [] }) };
+});
+
+// Produtos de um andar com runtime (ex.: vídeos do andar 10) e a decisão do Victor sobre cada um.
+// A decisão vai para <runtime>/decisoes.jsonl; o gerente do andar aplica no próximo ciclo e ensina o analista.
+function produtosDoAndar(id) {
+  const andar = carregarAndares().find((a) => a.id === id);
+  const dir = dirDoAndar(andar);
+  if (!dir) throw new HttpError(404, 'andar sem runtime');
+  let estado = {}; try { estado = JSON.parse(fs.readFileSync(path.join(dir, 'estado.json'), 'utf8')); } catch { /* sem ciclo ainda */ }
+  const pendentes = Object.fromEntries(lerDecisoes(dir).filter((d) => d.seq >= (estado.decisoes_aplicadas ?? 0)).map((d) => [d.produto, d]));
+  const produtos = Object.entries(estado.produtos || {}).map(([pid, p]) => ({ id: pid, status: p.status, nota: p.nota ?? null, motivo: p.motivo ?? null, em: p.em ?? null,
+    video: Boolean(p.mp4), decisao_pendente: pendentes[pid] ? { decisao: pendentes[pid].decisao, motivo: pendentes[pid].motivo, em: pendentes[pid].em } : null }));
+  return { andar, dir, estado, produtos };
+}
+rota('GET', '/api/andar/:id/produtos', ({ params }) => ({ produtos: produtosDoAndar(params.id).produtos }));
+rota('POST', '/api/andar/:id/produtos/:pid/decisao', ({ params, body }) => {
+  const { dir, estado } = produtosDoAndar(params.id);
+  const p = estado.produtos?.[params.pid];
+  if (!p) throw new HttpError(404, 'produto não encontrado');
+  if (p.status !== 'pronto_para_victor') throw new HttpError(409, `só produto pronto para você pode ser decidido (este está "${p.status}")`);
+  let d; try { d = registrarDecisaoHumana(dir, { produto: params.pid, decisao: body?.decisao, motivo: body?.motivo }); } catch (e) { throw new HttpError(400, e.message); }
+  registrar(db, 'alva', 'decisao_produto', `Você ${d.decisao === 'aprovar' ? 'aprovou' : 'recusou'} ${params.pid} (${params.id}); o gerente do andar aplica no próximo ciclo`);
+  return { ok: true, decisao: d, aviso: 'registrada; o gerente do andar aplica no próximo ciclo' };
+});
+rota('GET', '/api/andar/:id/produtos/:pid/video', ({ params, res }) => {
+  const { dir, estado } = produtosDoAndar(params.id);
+  const p = estado.produtos?.[params.pid];
+  const raiz = path.dirname(dir); // o repositório do andar (runtime.estado é <repo>/data)
+  const f = p?.mp4 ? path.resolve(raiz, p.mp4) : '';
+  if (!f || !f.startsWith(raiz + path.sep) || path.extname(f) !== '.mp4' || !fs.existsSync(f)) throw new HttpError(404, 'vídeo não encontrado');
+  res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': fs.statSync(f).size, 'Cache-Control': 'no-cache' });
+  fs.createReadStream(f).pipe(res);
+  return SEM_RESPOSTA;
 });
 
 // grafo de tarefas (TOCOMAS): quem é dono de cada nó, ferramentas, arestas e o que cada nó exige

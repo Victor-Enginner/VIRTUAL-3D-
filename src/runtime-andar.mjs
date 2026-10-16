@@ -43,3 +43,20 @@ export function criarRegistroAndar(dir, { andar, agentes, arestas, relogio = () 
     fecharCiclo(resumo) { estado.ciclos = [...estado.ciclos, resumo].slice(-MAX_CICLOS); salvar(); },
   };
 }
+
+// Decisão do Victor sobre um produto do andar (aprovar / recusar, com motivo). Arquivo só de acréscimo
+// (<dir>/decisoes.jsonl): o servidor escreve, o gerente do andar aplica no próximo ciclo. Nunca disputam o estado.json.
+export const DECISOES = ['aprovar', 'recusar'];
+export function registrarDecisaoHumana(dir, { produto, decisao, motivo = null, quem = 'victor', relogio = () => new Date() }) {
+  if (!produto || !/^[a-z0-9-]+$/.test(produto)) throw new Error('produto inválido');
+  if (!DECISOES.includes(decisao)) throw new Error('decisão: aprovar ou recusar');
+  const d = { em: relogio().toISOString(), produto, decisao, motivo: motivo ? String(motivo).slice(0, 300) : null, quem };
+  fs.mkdirSync(dir, { recursive: true });
+  fs.appendFileSync(path.join(dir, 'decisoes.jsonl'), JSON.stringify(d) + '\n');
+  return d;
+}
+export function lerDecisoes(dir) {
+  let linhas = [];
+  try { linhas = fs.readFileSync(path.join(dir, 'decisoes.jsonl'), 'utf8').trim().split('\n'); } catch { return []; }
+  return linhas.flatMap((l, seq) => { try { const d = JSON.parse(l); return DECISOES.includes(d.decisao) ? [{ ...d, seq }] : []; } catch { return []; } });
+}

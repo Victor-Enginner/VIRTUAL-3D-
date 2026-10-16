@@ -55,7 +55,7 @@ export function caracteristicas(lead) {
 const sigmoide = (z) => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
 const dot = (w, x) => { let s = 0; for (let i = 0; i < x.length; i++) s += w[i] * x[i]; return s; };
 
-export function novaCabeca() { return { w: new Array(DIM).fill(0), n: 0, positivos: 0 }; }
+export function novaCabeca(dim = DIM) { return { w: new Array(dim).fill(0), n: 0, positivos: 0 }; } // dim: outros andares têm outras características
 
 export function prever(cabeca, x) { return sigmoide(dot(cabeca.w, x)); }
 
