@@ -56,7 +56,7 @@ export const CONFIG = {
 // Ajustes que o operador muda pela tela; ficam no banco (tabela config).
 export const AJUSTES_PADRAO = {
   remetente_nome: 'Victor',
-  remetente_oferta: 'crio sites e landing pages modernas para negócios locais',
+  remetente_oferta: 'faço site, Google e agentes de IA sob medida para empresas',
   remetente_portfolio: '',
   envio: {
     limite_diario: 10,

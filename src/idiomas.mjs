@@ -25,20 +25,32 @@ const PT_BR = {
     ser_encontrado: /google|encontr|procura|busca/, independencia: /depend|propri|rede social|instagram|plataforma|agendamento|cardapio/,
     modernizar: /celular|https|segur|atualiz|desatualiz|lent/, reputacao: /nota|avalia|estrela/, recuperar: /abr|funcion|endereco/,
   },
+  // 16/10/2026 (Victor): a mensagem antiga soava de 2020 e só vendia "site e Google". Agora: 1 fato real medido
+  // (site/Google), depois o pacote inteiro — site, Google, agentes de IA sob medida e automação, com o sistema sendo
+  // da empresa (sem porcentagem nem mensalidade de plataforma) — e uma pergunta aberta sobre o dia a dia deles.
   aberturas: [
-    (a, l) => `Olá! Aqui é o ${a.nome}, ${a.oferta} em ${l.cidade}.`,
-    (a) => `Oi, tudo bem? Meu nome é ${a.nome}, ${a.oferta}.`,
-    (a, l) => `Boa tarde! Sou o ${a.nome}, aqui de ${l.cidade}; ${a.oferta}.`,
+    (a) => `Oi, tudo bem? Aqui é o ${a.nome}.`,
+    (a) => `Opa, tudo certo? Sou o ${a.nome}.`,
+    (a) => `Oi! ${a.nome} aqui.`,
   ],
-  fechos: ['Posso te mostrar em 5 minutos como ficaria?', 'Faz sentido eu te mandar uma ideia de como ficaria?', 'Topa ver um exemplo rápido, sem compromisso?'],
-  vi: 'Vi que',
+  fechos: [
+    'Eu faço site, Google e agentes de IA sob medida: atendem no WhatsApp, agendam, fazem orçamento e tiram o trabalho repetitivo da equipe. E fica tudo de vocês, sem pagar porcentagem nem mensalidade pra plataforma. Hoje, qual tarefa mais toma o tempo de vocês?',
+    'Trabalho com site, Google e sistemas com agentes de IA feitos pro negócio: respondem cliente, organizam agenda e pedidos sozinhos, e o sistema é de vocês, sem porcentagem pra ninguém. Se desse pra tirar uma tarefa chata do dia de vocês, qual seria?',
+    'Eu monto o site, arrumo o Google e crio agentes de IA personalizados que cuidam do atendimento e das tarefas repetitivas, num sistema próprio, sem mensalidade de plataforma. Faz sentido eu te mostrar em 5 minutos como ficaria aí?',
+  ],
+  vi: 'Dei uma olhada em vocês e vi que',
+  // clichê de mensagem automática: se aparecer, o texto do modelo é trocado pelo modelo fixo (regra, não pedido)
+  cliches: /solu[cç](ão|ões) (inovador|completa|personalizada)|alavanc|transforma[cç][aã]o digital|potencializ|eleve seu neg|presen[cç]a digital|no mundo digital|parceria de sucesso|venho por meio/i,
   prompt: (a, l, obs) => ({
-    sistema: `Você escreve a primeira mensagem de WhatsApp de ${a.nome}, que ${a.oferta}, para um negócio local.
-Regras: português do Brasil, tom humano e direto, de 2 a 4 frases curtas, no máximo 1 emoji, sem links.
-Comece cumprimentando e se apresentando como ${a.nome}. Cite o nome do negócio.
-Use a OBSERVAÇÃO dada e nenhum outro fato. Não invente números, notas, prazos, problemas ou trabalhos já feitos.
-Termine com uma pergunta simples, sem pressão. Não escreva assinatura nem aspas.`,
-    usuario: `NEGÓCIO: ${l.nome} (${l.categoria}, ${l.cidade})\nOBSERVAÇÃO: ${obs}\n\nEscreva só a mensagem.`,
+    sistema: `Primeira mensagem de WhatsApp de ${a.nome} para um negócio local, como gente de verdade escreve.
+${a.nome} faz site, Google e agentes de IA sob medida (atendimento, agenda, tarefas repetitivas), num sistema da empresa, sem porcentagem nem mensalidade de plataforma.
+Regras: português do Brasil falado, 3 ou 4 frases curtas, até 1 emoji, sem links, sem clichê de agência.
+Abra com um oi e se apresente como ${a.nome}. Cite o negócio. O único fato sobre eles é a OBSERVAÇÃO; não invente números, resultados nem trabalhos feitos.
+Feche com uma pergunta aberta sobre o dia a dia deles. Sem assinatura.`,
+    usuario: `NEGÓCIO: ${l.nome} (${l.categoria}, ${l.cidade})
+OBSERVAÇÃO: ${obs}
+
+Escreva só a mensagem.`,
   }),
 };
 

@@ -406,6 +406,7 @@ export function validarMensagem(texto, ajustes, idioma = IDIOMAS['pt-BR']) {
   const problemas = [];
   if (t.length > 700) problemas.push('longa demais');
   if (idioma.promessa.test(t)) problemas.push('promete algo que não foi feito');
+  if (idioma.cliches?.test(t)) problemas.push('clichê de mensagem automática');
   return { texto: t, problemas };
 }
 
