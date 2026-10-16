@@ -161,3 +161,6 @@ html[data-sem-textos="1"] .rotulo, html[data-sem-textos="1"] #trilha { display: 
 .th-vazio { font-size: 13px; color: rgb(255 255 255 / .55); }
 .th-vazio code { font-size: 12px; }
 @media (max-width: 640px) { .th-corpo { grid-template-columns: 1fr; } .th-numeros, .th-agentes { grid-template-columns: repeat(2, 1fr); } }
+
+/* cérebro do agente (ui/cerebro.js): só eventos reais acendem neurônios */
+.ficha-agente .cerebro canvas { width: 100%; height: auto; display: block; border-radius: 12px; background: rgb(0 0 0 / .35); }

@@ -20,6 +20,7 @@ import { montarTV, diagnosticoTVs } from './sala/tv.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { montarShell, atualizarShell } from './ui/shell.js';
 import { abrirElevador, ligarLinks } from './ui/elevador.js';
+import { ligarCerebro, pararCerebro } from './ui/cerebro.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -641,12 +642,14 @@ async function abrirFicha(id, rolar = true) {
       <p class="nota-agenda">Trabalho real passa na frente do plano: se chegar um lead, ${esc(info.nome)} volta para a mesa.</p></section>` : ''}
     ${id === 'operador' && estado.funil.mensagem ? `<a class="btn primario" href="/">Abrir ${estado.funil.mensagem} mensagem(ns) para aprovar</a>` : ''}
     ${extra}
+    ${id === 'operador' ? '' : `<section class="vidro cerebro"><h3>Cérebro</h3><canvas id="cerebro" width="320" height="240" role="img" aria-label="Grafo do que o agente fez de verdade"></canvas><p class="nota-agenda" id="cerebro-legenda">Lendo a atividade real…</p></section>`}
     <section class="vidro"><h3>Últimos eventos</h3><ol class="feed">${meus.map((e) => `<li><time>${esc(hora(e.ts))}</time><span>${esc(e.msg)}</span></li>`).join('') || '<li><span>Nada ainda.</span></li>'}</ol></section>`;
   $('#ficha').hidden = false;
+  if (id !== 'operador') ligarCerebro(id); else pararCerebro();
   if (rolar) $('#ficha').scrollTop = 0;
   if (a && rolar) controles.target.lerp(a.p.grupo.position.clone().setY(0.8), 0.6);
 }
-$('#fechar-ficha').addEventListener('click', () => { fichaAberta = null; $('#ficha').hidden = true; });
+$('#fechar-ficha').addEventListener('click', () => { fichaAberta = null; pararCerebro(); $('#ficha').hidden = true; });
 
 const raio = new THREE.Raycaster(), ponteiro = new THREE.Vector2();
 let arrasto = 0;

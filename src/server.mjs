@@ -43,6 +43,8 @@ import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
 import { carregarAndares, estadosVivos, montarTorre, resumoDoAndar } from './torre.mjs';
+import { MEMORIA_MS, eventosDoParaiso, eventosDoRuntime, montarCerebro } from './cerebro.mjs';
+import { carregarAgentesMd } from './agente-md.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
@@ -333,6 +335,23 @@ rota('GET', '/api/eventos', ({ url }) => {
   if (lead) { where.push('lead_id = ?'); args.push(texto(lead, 40)); }
   const limite = Math.min(300, Math.max(1, Number(url.searchParams.get('limite')) || 120));
   return { eventos: db.prepare(`SELECT * FROM eventos WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT ${limite}`).all(...args) };
+});
+
+// Cérebro do agente (src/cerebro.mjs): grafo do que ele fez de verdade + pulsos dos eventos dos últimos minutos.
+// Fonte por origem: Paraíso = tabela eventos; andar com runtime próprio = <runtime.estado>/eventos.jsonl; sem runtime = vazio.
+rota('GET', '/api/agente/:id/cerebro', ({ params }) => {
+  const id = texto(params.id, 40);
+  const andares = carregarAndares();
+  const idDe = (g) => (typeof g === 'object' ? g?.id : g);
+  const andar = andares.find((a) => idDe(a.gerente) === id || a.agentes.some((g) => idDe(g) === id))
+    || (['alva', 'etbaal'].includes(id) ? andares.find((a) => a.id === 'paraiso') : null);
+  if (!andar) throw new HttpError(404, 'agente desconhecido');
+  const desde = new Date(Date.now() - MEMORIA_MS).toISOString();
+  const dir = andar.runtime ? (andar.id === 'fabrica' && process.env.FABRICA_DIR ? FABRICA_DIR : path.resolve(RAIZ_PROJETO, andar.runtime.estado)) : null;
+  const eventos = andar.id === 'paraiso' ? eventosDoParaiso(db, id, desde) : dir ? eventosDoRuntime(dir, id, desde) : [];
+  const md = carregarAgentesMd(fileURLToPath(new URL('../andares', import.meta.url))).find((m) => m.cabecalho?.id === id);
+  return { andar: andar.id, fonte: andar.id === 'paraiso' ? 'eventos (banco do Paraíso)' : dir ? `${andar.runtime.estado}/eventos.jsonl` : 'nenhuma: agente ainda sem runtime',
+    ...montarCerebro({ id, eventos, habilidades: md?.contrato?.habilidades || [] }) };
 });
 
 // grafo de tarefas (TOCOMAS): quem é dono de cada nó, ferramentas, arestas e o que cada nó exige
