@@ -233,7 +233,13 @@ const mural = await atualizarMurais();
 elevador.etapa(`Memória: ${mural?.memoria?.grafo?.nos?.length ?? 0} nós de ${mural?.memoria?.fonte ? 'fichas da Íris' : 'nenhuma ficha'}`);
 setInterval(atualizarMurais, 60_000); // vira o dia sozinho à meia-noite (sem animação: só redesenha)
 
-// ------------------------------------------------------------ agentes do andar (sentados, ainda em construção)
+// ------------------------------------------------------------ agentes do andar (sentados; status REAL do último ciclo do Hefesto)
+// /api/torre lê andar-fabrica/data/estado.json. Sem ciclo rodado, o agente continua "em construção" (verdade, não enfeite).
+const STATUS_A10 = { ocioso: 'aguardando o próximo ciclo', trabalhando: 'trabalhando', bloqueado: 'bloqueado', falhou: 'falhou', sem_sinal: 'sem sinal (ciclo parou no meio)', 'em construção': 'em construção' };
+let fabricaViva = null;
+try { fabricaViva = (await (await fetch('/api/torre')).json()).andares.find((a) => a.id === 'fabrica'); } catch { /* sem servidor: tudo "em construção" */ }
+const estadoDe = (id) => { const g = fabricaViva?.gerente?.id === id ? fabricaViva.gerente : fabricaViva?.agentes?.find((a) => a.id === id); return g?.status ? g : { status: 'em construção' }; };
+const rotuloStatus = (e) => `${STATUS_A10[e.status] || e.status}${e.status === 'trabalhando' && e.tarefa ? `: ${e.tarefa}` : ''}`;
 const pessoas = [];
 await escritorio.pronto;
 placaDeCircuito(escritorio.postos);
@@ -259,13 +265,13 @@ try {
       const x = c.getContext('2d'); x.fillStyle = '#05060a'; x.fillRect(0, 0, 512, 288);
       x.strokeStyle = ag.cor; x.lineWidth = 8; x.strokeRect(4, 4, 504, 280);
       x.fillStyle = ag.cor; x.font = 'bold 54px system-ui'; x.fillText(ag.nome, 32, 120);
-      x.fillStyle = '#94a3b8'; x.font = '28px system-ui'; x.fillText(`${ag.papel}`, 32, 175); x.fillText('em construção', 32, 220);
+      x.fillStyle = '#94a3b8'; x.font = '28px system-ui'; x.fillText(`${ag.papel}`, 32, 175); x.fillText(rotuloStatus(estadoDe(ag.id)).slice(0, 34), 32, 220);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       posto.tela.material = new THREE.MeshBasicMaterial({ map: t, toneMapped: true });
     }
     const el = document.createElement('div');
     el.className = 'rotulo-a10'; el.style.setProperty('--cor', ag.cor);
-    el.innerHTML = `${esc(ag.nome)}<small>${esc(ag.papel)} · em construção</small>`;
+    el.innerHTML = `${esc(ag.nome)}<small>${esc(ag.papel)} · ${esc(rotuloStatus(estadoDe(ag.id)))}</small>`;
     const r = new CSS2DObject(el); r.position.set(0, 2.1 - offset, 0); p.grupo.add(r);
     cena.add(p.grupo); pessoas.push(p);
   }
@@ -316,7 +322,7 @@ $('#vistas').addEventListener('click', (ev) => { const b = ev.target.closest('[d
 // linha de status (como a da Sala): só o que é verdade agora
 fetch('/api/saude').then((r) => r.json()).then((s) => {
   const item = (cls, txt) => `<span class="estado-linha"><span class="ponto ${cls}"></span>${esc(txt)}</span>`; // mesmo formato da Sala
-  $('#chips').innerHTML = [item(s.ok ? 'ok' : 'erro', s.ok ? 'Servidor ligado' : 'Servidor com problema'), item('alerta', '5 agentes em construção'), item('ok', `${mural?.memoria?.grafo?.nos?.length ?? 0} nós de memória`)].join('');
+  $('#chips').innerHTML = [item(s.ok ? 'ok' : 'erro', s.ok ? 'Servidor ligado' : 'Servidor com problema'), item(fabricaViva?.resumo ? (fabricaViva.resumo.ok ? 'ok' : 'erro') : 'alerta', fabricaViva?.resumo ? `Último ciclo: ${fabricaViva.resumo.fichas ?? 0} fichas · ${fabricaViva.resumo.construir ?? 0} para construir${fabricaViva.resumo.ok ? '' : ' · falhou'}` : '5 agentes em construção (nenhum ciclo rodado)'), item('ok', `${mural?.memoria?.grafo?.nos?.length ?? 0} nós de memória`)].join('');
 }).catch(() => { $('#chips').textContent = 'Sem resposta do servidor'; });
 elevador.etapa('Compilando os gráficos');
 try { await renderer.compileAsync(cena, camera); } catch {}

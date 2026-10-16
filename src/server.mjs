@@ -42,7 +42,7 @@ import { ARESTAS, NOS, REQUISITOS } from './tocomas/grafo.mjs';
 import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
-import { carregarAndares, montarTorre } from './torre.mjs';
+import { carregarAndares, lerEstadoAndar, montarTorre } from './torre.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
@@ -92,9 +92,10 @@ const rota = (metodo, padrao, fn) => rotas.push({ metodo, re: new RegExp(`^${pad
 
 // Murais da parede de um andar: calendário real, tarefas da semana e memória (fichas da Íris, só agregados).
 // FABRICA_DIR aponta para andar-fabrica/data (repositório privado ao lado); sem ele o mural mostra memória vazia.
+const FABRICA_DIR = process.env.FABRICA_DIR || fileURLToPath(new URL('../../andar-fabrica/data', import.meta.url));
 rota('GET', '/api/andar/:id/mural', ({ params }) => {
   const m = muralDoAndar(params.id, { andaresDir: fileURLToPath(new URL('../andares', import.meta.url)),
-    fichasDir: process.env.FABRICA_DIR || fileURLToPath(new URL('../../andar-fabrica/data', import.meta.url)) });
+    fichasDir: FABRICA_DIR });
   if (!m) throw new HttpError(404, 'andar não encontrado');
   return m;
 });
@@ -107,6 +108,8 @@ rota('GET', '/api/torre', () => {
     agentes: Object.fromEntries(Object.entries(AGENTES).map(([k, a]) => [k, { ...a, ...orq.estado()[k] }])),
     resumo: { leads: b.leads, leads_total: db.prepare('SELECT COUNT(*) n FROM leads').get().n, para_aprovar: b.para_aprovar, enviados_hoje: b.enviados_hoje, limite: b.limite, responderam: b.responderam },
   } };
+  const fabrica = lerEstadoAndar(FABRICA_DIR); // estado do último ciclo do Hefesto (andar-fabrica: npm run hefesto)
+  if (fabrica) vivo.fabrica = fabrica;
   return {
     gerente_empresa: { id: 'alva', ...AGENTES.alva, cargo: 'Gerente da empresa', ve: 'o prédio inteiro, só em resumo' },
     andares: montarTorre(carregarAndares(), vivo),

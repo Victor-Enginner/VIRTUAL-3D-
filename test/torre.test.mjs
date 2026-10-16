@@ -1,7 +1,10 @@
 // A Torre: registro de andares + resumo vivo (docs/estudos/22-torre-de-agentes.md)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { carregarAndares, montarTorre } from '../src/torre.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { carregarAndares, lerEstadoAndar, montarTorre } from '../src/torre.mjs';
 
 test('os andares registrados carregam de cima para baixo: cobertura = Paraíso, andar 2 = Fábrica', () => {
   const a = carregarAndares();
@@ -40,4 +43,29 @@ test('agentes da Fábrica têm os nomes escolhidos pelo Victor e aparecem "em co
   assert.deepEqual(f.agentes.map((g) => g.nome), ['Íris', 'Tales', 'Dédalo', 'Têmis']);
   assert.ok(f.agentes.every((g) => g.status === 'em construção'));
   assert.deepEqual(f.agentes.map((g) => g.papel), ['Caçador de oportunidades', 'Analista de viabilidade', 'Construtor', 'QA / Vendas']);
+});
+
+// Andar 10 com runtime próprio (andar-fabrica: Hefesto grava data/estado.json): a Torre mostra o estado REAL.
+test('Fábrica com ciclo rodado: cada agente e o gerente mostram o status do estado.json, não "em construção"', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'torre-fabrica-'));
+  const agora = Date.parse('2026-10-16T12:00:00Z');
+  const ag = (status, desde = '2026-10-16T11:59:00Z') => ({ status, tarefa: status === 'trabalhando' ? 'pontuando 18 fichas' : null, desde, ultimo: null });
+  fs.writeFileSync(path.join(dir, 'estado.json'), JSON.stringify({
+    atualizado_em: '2026-10-16T11:59:00Z',
+    agentes: { hefesto: ag('ocioso'), iris: ag('ocioso'), tales: ag('trabalhando'), dedalo: ag('falhou'), temis: ag('trabalhando', '2026-10-16T11:00:00Z') },
+    ciclos: [{ id: '2026-10-16T11:58:00Z', ok: true, resumo: { fichas: 18, construir: 11 } }],
+  }));
+  const vivo = lerEstadoAndar(dir, agora);
+  assert.equal(vivo.agentes.temis.status, 'sem_sinal', '"trabalhando" há 1 h: o processo morreu, não está trabalhando');
+  assert.equal(vivo.resumo.fichas, 18);
+  const f = montarTorre(carregarAndares(), { fabrica: vivo }).find((x) => x.id === 'fabrica');
+  const st = Object.fromEntries(f.agentes.map((g) => [g.id, g.status]));
+  assert.deepEqual(st, { iris: 'ocioso', tales: 'trabalhando', dedalo: 'falhou', temis: 'sem_sinal' });
+  assert.equal(f.agentes.find((g) => g.id === 'tales').tarefa, 'pontuando 18 fichas');
+  assert.equal(f.gerente.status, 'ocioso');
+  assert.equal(f.resumo.construir, 11);
+});
+
+test('Fábrica sem estado.json: lerEstadoAndar devolve null e os agentes seguem "em construção"', () => {
+  assert.equal(lerEstadoAndar(fs.mkdtempSync(path.join(os.tmpdir(), 'torre-vazia-'))), null);
 });
