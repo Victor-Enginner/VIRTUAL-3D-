@@ -681,7 +681,7 @@ export function criarOrquestrador(db) {
   // uma tarefa por laço (o Atlas tem dois: varrer e auditar), para um não apagar o status do outro
   const tarefas = {};
   // a equipe SEMPRE começa em espera quando VOCÊ liga: só trabalha depois de um comando de prospecção (ou Retomar).
-  // Exceção: o servidor religado depois de uma queda (RELIGANDO=1, scripts/servidor-com-religar.cmd) volta como
+  // Exceção: o servidor religado depois de uma queda (RELIGANDO=1, scripts/religar.mjs) volta como
   // estava — uma queda não pode deixar a equipe parada sem você saber (14/10/2026).
   let pausado = process.env.RELIGANDO === '1' ? lerFlag(db, 'pausado', true) !== false : true;
   salvarFlag(db, 'pausado', pausado);

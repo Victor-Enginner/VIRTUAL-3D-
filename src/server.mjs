@@ -48,7 +48,7 @@ import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, cr
 
 // Caixa-preta: se o servidor cair, o motivo fica em data/servidor.log (em 14/10/2026 ele caiu e a janela fechou
 // levando o erro junto). Erro solto de promessa é registrado e o servidor SEGUE; exceção não tratada registra e
-// sai com código 1 — o iniciar-escritorio.bat religa sozinho.
+// sai com código 1 — o supervisor (scripts/religar.mjs) religa sozinho.
 const LOG_QUEDAS = path.join(CONFIG.dataDir, 'servidor.log');
 function registrarQueda(tipo, erro) {
   try { fs.mkdirSync(CONFIG.dataDir, { recursive: true }); fs.appendFileSync(LOG_QUEDAS, `${new Date().toISOString()} ${tipo}: ${erro?.stack || erro}\n`); } catch { /* sem disco: só o console */ }
@@ -139,7 +139,7 @@ rota('GET', '/api/estado', async () => {
 // leve e sem rede: serve para o atalho, o monitor e o teste saberem se o processo e o banco estão de pé
 rota('GET', '/api/saude', () => {
   const ultimo = fs.existsSync(path.join(CONFIG.dataDir, 'backups')) ? fs.readdirSync(path.join(CONFIG.dataDir, 'backups')).filter((f) => f.startsWith('diario-')).sort().at(-1) || null : null;
-  return { ok: true, banco: versaoDoBanco(db), leads: db.prepare('SELECT COUNT(*) n FROM leads').get().n, pausado: orq.pausado, demo: CONFIG.demo, ultimo_backup: ultimo, uptime_s: Math.round(process.uptime()) };
+  return { ok: true, banco: versaoDoBanco(db), leads: db.prepare('SELECT COUNT(*) n FROM leads').get().n, pausado: orq.pausado, demo: CONFIG.demo, ultimo_backup: ultimo, uptime_s: Math.round(process.uptime()), pid: process.pid };
 });
 
 rota('GET', '/api/leads', ({ url }) => {
