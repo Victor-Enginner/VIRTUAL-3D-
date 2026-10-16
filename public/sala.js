@@ -874,7 +874,7 @@ painelTv.addEventListener('submit', async (ev) => {
 montarShell('sala', { fundoNeural: false }); // a cena 3D já é o fundo
 window.__sala = { THREE, cena, camera, controles, agentes, escritorio, renderer, comemorar, irParaVista, voar, tv, multidao, get vagas() { return vagas; } }; // inspeção pelo console do navegador
 const carregando = $('#carregando');
-// elevador (ui/elevador.js): as MESMAS mensagens de carregamento viram linhas rastreadas; links para outros andares vão de elevador
+// elevador (ui/elevador.js): as MESMAS mensagens de carregamento aparecem na tela parada; links para outros andares vão de elevador
 const elevador = abrirElevador({ aqui: '11' });
 ligarLinks();
 const avisar = (t, f) => { carregando.textContent = t; elevador.etapa(t.replace(/….*$/, ''), f); };

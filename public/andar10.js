@@ -20,7 +20,7 @@ const A = '/assets/andar10';
 const calmo = movimentoReduzido();
 // cada agente do andar 10 senta numa das estações da planta (mesma mesa/cadeira/PC/teclado de sempre)
 const ESTACAO = { hefesto: 'alva', iris: 'atlas', tales: 'nova', dedalo: 'maia', temis: 'leo' };
-// tela de carregamento = elevador (ui/elevador.js): cada etapa real abaixo vira uma linha rastreada
+// tela de carregamento (ui/elevador.js): mostra a etapa real atual, parada, e some quando a cena fica pronta
 const elevador = abrirElevador({ aqui: '10' });
 elevador.etapa('Montando a planta do andar');
 ligarLinks();
@@ -321,7 +321,7 @@ fetch('/api/saude').then((r) => r.json()).then((s) => {
 elevador.etapa('Compilando os gráficos');
 try { await renderer.compileAsync(cena, camera); } catch {}
 alvo.classList.add('pronta'); // sala.css deixa a cena invisível até aqui
-elevador.pronto(); // a cena está pronta: a caixa trava no nome do andar, o mascote acena e a tela some
+elevador.pronto(); // a cena está pronta: a tela de carregamento some na hora
 montarShell('sala', { fundoNeural: false });
 
 const relogio = new THREE.Clock();
