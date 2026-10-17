@@ -6,7 +6,7 @@ export const ANDARES = {
   '11': { url: '/sala.html', nome: 'Paraíso Artificial', rotulo: 'Cobertura', ordem: 11 },
   'DECK': { url: '/andar2.html', nome: 'Deck do Etbaal', rotulo: 'Mezanino', ordem: 11.5 },
   '10': { url: '/andar10.html', nome: 'Fábrica de Produtos', rotulo: 'Andar 10', ordem: 10 },
-  '9': { url: '/andar9.html', nome: 'Fábrica de Canais', rotulo: 'Andar 9', ordem: 9 },
+  '9': { url: '/andar9.html', nome: 'Fábrica de Canais Dark', rotulo: 'Andar 9', ordem: 9 },
 };
 const CHAVE = 'prospector.elevador';
 const armazem = (() => { try { return window.sessionStorage; } catch { return null; } })();

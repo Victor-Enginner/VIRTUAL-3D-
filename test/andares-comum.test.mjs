@@ -67,3 +67,17 @@ test('texto do estado: o nome sobre o agente diz o que ele faz agora, com o stat
   assert.equal(textoDoEstado({ estado: 'apresentando', bloco: { atividade: 'reuniao' } }), 'Conduz a reunião diária');
   assert.equal(textoDoEstado({ estado: 'na_mesa' }, 'falhou'), 'falhou');
 });
+
+test('todo andar com sala 3D no andar.json tem a página, a entrada do elevador e o mesmo nome (uma fonte de verdade, sem divergir)', async () => {
+  const { ANDARES } = await import('../public/ui/elevador.js');
+  const raiz = fileURLToPath(new URL('../andares/', import.meta.url));
+  const comCena = fs.readdirSync(raiz, { withFileTypes: true }).filter((d) => d.isDirectory())
+    .map((d) => JSON.parse(fs.readFileSync(`${raiz}${d.name}/andar.json`, 'utf8'))).filter((a) => a.cena);
+  assert.ok(comCena.length >= 3, 'esperava Paraíso, andar 10 e andar 9');
+  for (const a of comCena) {
+    assert.ok(fs.existsSync(fileURLToPath(new URL(`../public${a.cena}`, import.meta.url))), `${a.cena} não existe em public/`);
+    const e = Object.values(ANDARES).find((x) => x.url === a.cena);
+    assert.ok(e, `${a.nome}: falta a entrada em ui/elevador.js (ANDARES)`);
+    assert.equal(e.nome, a.nome, `${a.cena}: o nome no elevador difere do andar.json`);
+  }
+});

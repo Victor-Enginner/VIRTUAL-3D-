@@ -38,7 +38,7 @@ test('sem rosa: tapete é todo grupo baixo no chão e vira azul-lápis; a paleta
 test('o andar 9 abre pela Torre e pelo elevador, e o Paraíso/andar 10 continuam como estavam', () => {
   const andar = JSON.parse(ler('andares/canais/andar.json'));
   assert.equal(andar.cena, '/andar9.html');
-  assert.deepEqual(ANDARES['9'], { url: '/andar9.html', nome: 'Fábrica de Canais', rotulo: 'Andar 9', ordem: 9 });
+  assert.deepEqual(ANDARES['9'], { url: '/andar9.html', nome: 'Fábrica de Canais Dark', rotulo: 'Andar 9', ordem: 9 });
   assert.equal(ANDARES['10'].url, '/andar10.html');
   assert.equal(ANDARES['11'].url, '/sala.html');
   assert.ok(fs.existsSync(fileURLToPath(new URL('../public/andar9.html', import.meta.url))));
