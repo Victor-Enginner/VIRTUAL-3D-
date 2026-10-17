@@ -504,6 +504,31 @@
           "minimum": 0
         }
       }
+    },
+    "grafo": {
+      "type": "object",
+      "required": ["id", "nos", "arestas"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "nos": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "dono", "ferramentas"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "dono": { "type": "string" },
+              "dominio": { "type": "string" },
+              "memoria": { "enum": ["privada", "compartilhada"] },
+              "ferramentas": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "arestas": { "type": "array", "items": { "type": "array", "minItems": 2, "items": { "type": "string" } } }
+      }
     }
   }
 }

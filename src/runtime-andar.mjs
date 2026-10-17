@@ -4,6 +4,7 @@
 // A Torre lê esse estado.json (src/torre.mjs → lerEstadoAndar), apontado pelo campo runtime.estado do andar.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { exigirAresta, grafoDeAndar } from './tocomas/grafo-comum.mjs';
 
 export const STATUS = ['ocioso', 'trabalhando', 'bloqueado', 'falhou'];
 const MAX_CICLOS = 30;
@@ -11,6 +12,7 @@ const MAX_CICLOS = 30;
 export function criarRegistroAndar(dir, { andar, agentes, arestas, relogio = () => new Date() }) {
   if (!andar || !agentes?.length) throw new Error('runtime de andar: falta andar ou agentes');
   for (const [a, b] of arestas || []) if (!agentes.includes(a) || !agentes.includes(b)) throw new Error(`aresta com agente fora do andar: ${a} → ${b}`);
+  const grafo = grafoDeAndar(andar, agentes, arestas || []); // mesmo contrato e mesma validação do Paraíso (tocomas/grafo-comum.mjs)
   const arq = path.join(dir, 'estado.json'), log = path.join(dir, 'eventos.jsonl');
   fs.mkdirSync(dir, { recursive: true });
   const vazio = () => ({ andar, atualizado_em: null, agentes: Object.fromEntries(agentes.map((a) => [a, { status: 'ocioso', tarefa: null, desde: null, ultimo: null }])), produtos: {}, ciclos: [] });
@@ -36,7 +38,7 @@ export function criarRegistroAndar(dir, { andar, agentes, arestas, relogio = () 
     },
     // só uma aresta do grafo pode passar trabalho; qualquer outra é erro de estrutura, não de modelo
     passar(de, para, o) {
-      if (!arestas.some(([a, b]) => a === de && b === para)) throw new Error(`sem aresta ${de} → ${para}`);
+      try { exigirAresta(grafo, de, para); } catch { throw new Error(`sem aresta ${de} → ${para}`); }
       evento({ agente: de, passa_para: para, o });
     },
     produto(id, dados) { estado.produtos[id] = { ...estado.produtos[id], ...dados, em: agora() }; evento({ agente: agentes[0], produto: id, ...dados }); salvar(); },

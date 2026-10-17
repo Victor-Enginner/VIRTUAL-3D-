@@ -1,6 +1,7 @@
 // Grafo de tarefas do Prospector (TOCOMAS, arXiv 2609.37953): o grafo define de uma vez quem é
 // dono de cada nó, quais ferramentas pode usar, com quem passa trabalho e que memória enxerga.
 import { parse } from '../db.mjs';
+import { grafoDoParaiso, podePassar } from './grafo-comum.mjs';
 
 export const NOS = {
   T1_varrer: { dominio: 'coleta', dono: 'atlas', job: 'varrer', ferramentas: ['coletor_maps', 'overpass'] },
@@ -21,8 +22,11 @@ export const ARESTAS = [
 
 export const noDoJob = (tipo) => Object.keys(NOS).find((n) => NOS[n].job === tipo) || null;
 
+// o Paraíso descrito no formato comum dos grafos (src/tocomas/grafo-comum.mjs); validado ao carregar o módulo
+export const GRAFO = grafoDoParaiso(NOS, ARESTAS);
+
 export function podeHandoff(de, para) {
-  return ARESTAS.some(([a, b]) => a === de && b === para);
+  return podePassar(GRAFO, de, para);
 }
 
 export class HandoffInvalido extends Error {}
