@@ -23,8 +23,11 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const STATUS = { ocioso: 'aguardando a próxima tarefa', trabalhando: 'trabalhando', bloqueado: 'bloqueado', falhou: 'falhou', sem_sinal: 'sem sinal (ciclo parou no meio)', 'em construção': 'em construção' };
 const ROTULO_PRODUTO = { aprovado_victor: 'aprovado por você', recusado_victor: 'recusado por você', pronto_para_victor: 'pronto para você', barrado_qualidade: 'barrado pelo QA', processo_invalido: 'processo inválido', integracao_barrada: 'integração barrada', parado: 'parado' };
 
-// tema: { piso: { cor, junta, rugosidade, veios: [escuro, claro] }, tapete: 0xRRGGBB, ceu: [céu, chão], sol: 0xRRGGBB, fundo: 0xRRGGBB }
-export async function montarAndar({ id, numero, tema }) {
+// tema: { piso: { cor, junta, rugosidade, veios: [escuro, claro] }, tapete: 0xRRGGBB, fundo: 0xRRGGBB, ceu: [céu, chão], sol: 0xRRGGBB, horaFachada,
+//         opcionais: luz: { hemi: [céu, chão, intensidade], sol: [cor, intensidade, [x, y, z]] }, hdr: { url, intensidade }, exposicao,
+//         pisoMaterial: (THREE) => material, fachadaAnimada, parede (EXCEÇÃO histórica do andar 10: os outros andares usam as paredes do Paraíso) }
+// extras: async ({ THREE, cena, escritorio, elevador, quadro }) => ({ vistas }) — o que é só deste andar (props, murais, trilhas no chão)
+export async function montarAndar({ id, numero, tema, extras = null }) {
   const calmo = movimentoReduzido();
   const elevador = abrirElevador({ aqui: String(numero) });
   elevador.etapa('Montando a planta do andar');
@@ -42,23 +45,27 @@ export async function montarAndar({ id, numero, tema }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.debug.checkShaderErrors = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = tema.exposicao ?? 1.0; renderer.debug.checkShaderErrors = false;
   alvo.appendChild(renderer.domElement);
   const rotulos = new CSS2DRenderer();
   Object.assign(rotulos.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none', zIndex: '1' });
   alvo.appendChild(rotulos.domElement);
   const cena = new THREE.Scene();
-  cena.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  cena.environmentIntensity = 0.34;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  if (tema.hdr) { // reflexos por HDRI (ex.: andar 10, noturno); o fundo continua o mundo lá fora da fachada
+    const { RGBELoader } = await import('three/addons/loaders/RGBELoader.js');
+    new RGBELoader().load(tema.hdr.url, (hdr) => { cena.environment = pmrem.fromEquirectangular(hdr).texture; cena.environmentIntensity = tema.hdr.intensidade ?? 0.6; hdr.dispose(); });
+  } else { cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; cena.environmentIntensity = 0.34; }
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
   camera.position.copy(new THREE.Vector3(0.55, 0.78, 0.92).normalize().multiplyScalar(30));
   const controles = new MapControls(camera, renderer.domElement);
   Object.assign(controles, { enableDamping: true, screenSpacePanning: false, zoomToCursor: true, maxPolarAngle: Math.PI * 0.45, minDistance: 2.2 });
   controles.target.set(0, 0.6, -0.5);
-  const sol = new THREE.DirectionalLight(tema.sol ?? 0xffe2b8, 2.0);
-  sol.position.set(-9, 13, 11); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0004;
+  const [corSol, intSol, posSol] = tema.luz?.sol ?? [tema.sol ?? 0xffe2b8, 2.0, [-9, 13, 11]];
+  const sol = new THREE.DirectionalLight(corSol, intSol);
+  sol.position.set(...posSol); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0004;
   Object.assign(sol.shadow.camera, { left: -15, right: 15, top: 11, bottom: -11, near: 1, far: 60 });
-  cena.add(new THREE.HemisphereLight(tema.ceu?.[0] ?? 0xfff3e2, tema.ceu?.[1] ?? 0x8a7a68, 1.25), sol, sol.target);
+  cena.add(new THREE.HemisphereLight(...(tema.luz?.hemi ?? [tema.ceu?.[0] ?? 0xfff3e2, tema.ceu?.[1] ?? 0x8a7a68, 1.25])), sol, sol.target);
   cena.background = new THREE.Color(tema.fundo ?? 0xdfe9f2);
 
   // ---------------------------------------------------------- piso do tema (textura desenhada, sem download)
@@ -86,9 +93,10 @@ export async function montarAndar({ id, numero, tema }) {
   const fundoUrl = (await existe('/assets/fundo/paraiso-artificial.jpg')) ? '/assets/fundo/paraiso-artificial.jpg' : null;
   const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
   // paredes IGUAIS às do Paraíso (0xe9e3d8 no tema claro, 0xd8d2c6 no escuro): nunca mudam entre andares
-  const escritorio = criarEscritorio(cena, { piso: tema.piso.cor, parede: escuro ? 0xd8d2c6 : 0xe9e3d8,
-    pisoMaterial: new THREE.MeshStandardMaterial({ map: texturaLaje(tema.piso), roughness: tema.piso.rugosidade, metalness: 0 }), fundoUrl, chuvaUrl: null, animar: false });
-  escritorio.fachada?.aplicarHora?.(0.8);
+  const escritorio = criarEscritorio(cena, { piso: tema.piso.cor, parede: tema.parede ?? (escuro ? 0xd8d2c6 : 0xe9e3d8),
+    pisoMaterial: tema.pisoMaterial ? tema.pisoMaterial(THREE) : new THREE.MeshStandardMaterial({ map: texturaLaje(tema.piso), roughness: tema.piso.rugosidade, metalness: 0 }),
+    fundoUrl, chuvaUrl: null, animar: Boolean(tema.fachadaAnimada) && !calmo });
+  escritorio.fachada?.aplicarHora?.(tema.horaFachada ?? 0.8);
 
   // uma estação por agente: gerente na cabeceira, os outros na ordem; da 6ª em diante, mesa extra na 2ª fileira
   const estacaoDe = (ag, i) => estacaoDoAgente(i, ag.id);
@@ -157,6 +165,7 @@ export async function montarAndar({ id, numero, tema }) {
   elevador.etapa('Lendo a fila de produtos');
   await atualizarFila();
   setInterval(atualizarFila, 60_000); // só redesenha: sem animação
+  const extra = extras ? await extras({ THREE, cena, escritorio, elevador, quadro }) : null; // o que é só deste andar
 
   // ---------------------------------------------------------- agentes com vida
   const pessoas = [];
@@ -228,6 +237,7 @@ export async function montarAndar({ id, numero, tema }) {
     mesas: { rotulo: 'Mesas', alvo: [0, 0.8, -4.4], dir: [0, 1.05, 1.1], dist: 10 },
     reuniao: { rotulo: 'Reunião', alvo: [-10, 0.6, -6], dir: [0.7, 1.0, 0.9], dist: 7 },
     fila: { rotulo: 'Fila de produtos', alvo: [-12.5, 1.4, -6.2], dir: [1, 0.2, 0], dist: 6 },
+    ...(extra?.vistas || {}),
     lounge: { rotulo: 'Lounge', alvo: [-1, 0.5, 5.4], dir: [0.3, 1.0, 0.95], dist: 8 },
     copa: { rotulo: 'Copa', alvo: [10, 0.8, 1], dir: [-1, 0.9, 0.35], dist: 7 },
     gerente: { rotulo: `Mesa de ${gerente}`, alvo: [9.4, 0.8, 6.6], dir: [-1, 0.95, -0.25], dist: 6 },

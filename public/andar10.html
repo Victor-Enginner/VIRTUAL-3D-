@@ -15,14 +15,14 @@
 } }
 </script>
 <style>
-  .rotulo-a10 { padding: 3px 9px; border-radius: 8px; background: #0b0d14d9; border: 1px solid var(--cor); color: #f8fafc; font-size: 12px; white-space: nowrap; }
-  .rotulo-a10 { pointer-events: auto; cursor: pointer; }
-  .rotulo-a10:focus-visible { outline: 2px solid #b7ff00; outline-offset: 2px; }
+  .rotulo-andar { padding: 3px 9px; border-radius: 8px; background: #0b0d14d9; border: 1px solid var(--cor); color: #f8fafc; font-size: 12px; white-space: nowrap; }
+  .rotulo-andar { pointer-events: auto; cursor: pointer; }
+  .rotulo-andar:focus-visible { outline: 2px solid #b7ff00; outline-offset: 2px; }
   .ficha-agente ul.lista { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #f5f5f7c4; }
   .ficha-agente .proibido { font-size: 12.5px; color: #f5f5f7a6; margin: 0; }
-  .rotulo-a10 small { display: block; color: #94a3b8; font-size: 10px; }
-  html[data-sem-textos="1"] .rotulo-a10 { display: none; }
-  .a10-fps { font-size: .75rem; color: #94a3b8; }
+  .rotulo-andar small { display: block; color: #94a3b8; font-size: 10px; }
+  html[data-sem-textos="1"] .rotulo-andar { display: none; }
+  .andar-fps { font-size: .75rem; color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -47,7 +47,7 @@
     <div class="palco">
       <div id="cena" class="cena" aria-label="Andar 10 em 3D: a Fábrica de Produtos. Calendário e memória estão na parede das estantes."></div>
       <nav class="vistas" id="vistas" aria-label="Pontos de vista da câmera"></nav>
-      <p class="dica" id="dica">Arraste para andar · botão direito gira · role para aproximar · <span class="a10-fps" id="a10-fps"></span></p>
+      <p class="dica" id="dica">Arraste para andar · botão direito gira · role para aproximar · <span class="andar-fps" id="andar-fps"></span></p>
       <aside class="ficha-agente" id="ficha" hidden aria-live="polite">
         <button class="fechar-vidro" id="fechar-ficha" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div id="ficha-conteudo"></div>

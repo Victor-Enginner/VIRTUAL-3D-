@@ -4,24 +4,29 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALTURA_MAX_TAPETE, AZUL_LAPIS, PEDRA, ehRosado, ehTapete, pegadaDeTapete } from '../public/andar9-visual.js';
+import { TEMAS } from '../public/andar-tema.js';
 import { ANDARES } from '../public/ui/elevador.js';
 
 const ler = (rel) => fs.readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), 'utf8');
 
-test('as paredes do andar 9 são as do Paraíso: as duas cores vêm da mesma linha de código da Sala', () => {
-  const sala = ler('public/sala.js'), andar9 = ler('public/andar9.js');
+test('as paredes do andar 9 são as do Paraíso: o montador usa as duas cores da Sala e o tema do 9 não escolhe parede', async () => {
+  const { TEMAS } = await import('../public/andar-tema.js');
+  const sala = ler('public/sala.js'), montador = ler('public/sala/montar-andar.js');
   for (const cor of ['0xe9e3d8', '0xd8d2c6']) {
     assert.ok(sala.includes(`parede: ${cor}`), `a Sala não usa mais parede ${cor}`);
-    assert.ok(andar9.includes(`${cor}`), `o andar 9 não usa a parede ${cor} da Sala`);
+    assert.ok(montador.includes(cor), `o montador não usa a parede ${cor} da Sala`);
   }
-  assert.match(andar9, /criarEscritorio\(cena, \{[^}]*parede: escuro \? 0xd8d2c6 : 0xe9e3d8/);
+  assert.equal(TEMAS.canais.parede, undefined);
+  assert.match(ler('public/andar9.js'), /montarAndar\(\{ id: 'canais', numero: 9, tema: TEMAS\.canais \}\)/);
 });
 
-test('a estação é a mesma do Paraíso: o andar usa criarEscritorio e não redefine mesa, cadeira, monitor nem teclado', () => {
-  const a = ler('public/andar9.js');
-  assert.match(a, /import \{ criarEscritorio \} from '\.\/sala\/cena\.js'/);
+test('a estação é a mesma do Paraíso: o montador usa criarEscritorio e não redefine mesa, cadeira, monitor nem teclado', async () => {
+  const a = ler('public/sala/montar-andar.js');
+  const { estacaoDoAgente } = await import('../public/andar-tema.js');
+  assert.match(a, /import \{ criarEscritorio \} from '\.\/cena\.js'/);
   assert.doesNotMatch(a, /mesa-moderna|cadeira-gamer|monitor-iiyama|teclado-/);
-  assert.match(a, /const ESTACAO = \{[^}]*nabu: 'alva'[^}]*nisaba: null/); // 5 estações da planta + 1 vaga extra para a Nisaba
+  // nabu na cabeceira, os quatro primeiros nas estações da planta e a Nisaba (6ª pessoa) numa mesa extra com o próprio id
+  assert.deepEqual(['nabu', 'shamash', 'enheduanna', 'inanna', 'enki', 'nisaba'].map((id, i) => estacaoDoAgente(i, id)), ['alva', 'atlas', 'nova', 'maia', 'leo', 'nisaba']);
 });
 
 test('sem rosa: tapete é todo grupo baixo no chão e vira azul-lápis; a paleta do andar não tem tom rosado', () => {
@@ -32,7 +37,9 @@ test('sem rosa: tapete é todo grupo baixo no chão e vira azul-lápis; a paleta
   assert.equal(ehRosado(0xf4b8c8), true); // o rosa do kit antigo é detectado
   assert.equal(ehRosado(AZUL_LAPIS.cor), false);
   assert.equal(ehRosado(PEDRA.cor), false);
-  assert.match(ler('public/andar9.js'), /m\.material = tapeteMat/);
+  assert.match(ler('public/sala/montar-andar.js'), /m\.material = tapeteMat/);
+  assert.equal(ehRosado(TEMAS.canais.tapete), false);
+  assert.equal(ehRosado(TEMAS.fabrica.tapete), false); // o andar 10 também trocou o rosa do kit antigo por grafite
 });
 
 test('o andar 9 abre pela Torre e pelo elevador, e o Paraíso/andar 10 continuam como estavam', () => {
@@ -44,11 +51,11 @@ test('o andar 9 abre pela Torre e pelo elevador, e o Paraíso/andar 10 continuam
   assert.ok(fs.existsSync(fileURLToPath(new URL('../public/andar9.html', import.meta.url))));
 });
 
-test('conforto: o andar 9 não tem som, voz, autoplay nem animação de luz; a fila só é redesenhada, nunca anima', () => {
-  const a = ler('public/andar9.js') + ler('public/andar9.html');
+test('conforto: as salas montadas não têm som, voz, autoplay nem luz pontual; a fachada só anima se o tema pedir e o modo calmo desligar', () => {
+  const a = ler('public/sala/montar-andar.js') + ler('public/andar9.html') + ler('public/andar10-extras.js');
   assert.doesNotMatch(a, /speechSynthesis|SpeechSynthesisUtterance|\.speak\(|AudioContext|autoplay/i);
-  assert.match(ler('public/andar9.js'), /animar: false/);
-  assert.doesNotMatch(ler('public/andar9.js'), /PointLight|SpotLight/); // sem luz pontual (RX 580: compilação lenta)
+  assert.match(ler('public/sala/montar-andar.js'), /animar: Boolean\(tema\.fachadaAnimada\) && !calmo/);
+  assert.doesNotMatch(ler('public/sala/montar-andar.js'), /PointLight|SpotLight/); // sem luz pontual (RX 580: compilação lenta)
 });
 
 test('os 6 agentes do andar 9 têm .md agente/2 válido e batem com o andar.json (nome e cor), para a ficha da sala', async () => {

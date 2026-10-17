@@ -26,11 +26,18 @@ test('mural do andar 10 lê o registro real (5 agentes com cor) e devolve null p
 });
 
 test('andar 10: todo agente do andar.json tem mesa na cena (sem isso ninguém aparece — bug de 14/10)', async () => {
+  // desde 17/10 a mesa de cada agente vem do montador comum (sala/montar-andar.js + andar-tema.js): o gerente na cabeceira, os 4 seguintes
+  // nas outras estações da planta e, da 6ª pessoa em diante, uma mesa extra com o id do próprio agente (adicionarPosto)
   const fs = await import('node:fs');
-  const js = fs.readFileSync('public/andar10.js', 'utf8');
-  const m = js.match(/const ESTACAO = (\{[^}]+\})/);
-  assert.ok(m, 'andar10.js perdeu o mapa ESTACAO');
-  const mapa = Function(`return ${m[1]}`)();
-  const andar = JSON.parse(fs.readFileSync('andares/fabrica/andar.json', 'utf8'));
-  for (const ag of [andar.gerente, ...andar.agentes]) assert.ok(mapa[ag.id], `${ag.nome} sem mesa`);
+  const { ESTACOES, estacaoDoAgente } = await import('../public/andar-tema.js');
+  const montador = fs.readFileSync('public/sala/montar-andar.js', 'utf8');
+  assert.match(montador, /todos\(\)\.forEach\(\(ag, i\) => \{ if \(estacaoDe\(ag, i\) === ag\.id\) escritorio\.adicionarPosto\(ag\.id\); \}\)/);
+  for (const pasta of ['fabrica', 'canais', 'automacao']) {
+    const andar = JSON.parse(fs.readFileSync(`andares/${pasta}/andar.json`, 'utf8'));
+    [andar.gerente, ...andar.agentes].forEach((ag, i) => {
+      const est = estacaoDoAgente(i, ag.id);
+      assert.ok(est, `${ag.nome} sem mesa`);
+      assert.ok(i < ESTACOES.length ? est === ESTACOES[i] : est === ag.id, `${ag.nome}: estação inesperada (${est})`);
+    });
+  }
 });

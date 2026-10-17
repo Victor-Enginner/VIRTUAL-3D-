@@ -11,22 +11,26 @@ import { PERSONALIDADE, proximoEstado } from '../public/sala/comportamento.js';
 const ler = (rel) => fs.readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), 'utf8');
 const ANDARES = { andar9: 'public/andar9.js', andar10: 'public/andar10.js' };
 
-test('andar 9 e andar 10 usam a mesma ficha, os mesmos cliques (agente e maquete da Torre) e o mesmo botão da Torre', () => {
-  for (const [nome, arq] of Object.entries(ANDARES)) {
+test('andares 7, 9 e 10 são páginas pequenas que chamam o MESMO montador; o que é só do andar 10 vive em extras', () => {
+  const paginas = { 'public/andar7.js': ["id: 'automacao'", 'numero: 7'], 'public/andar9.js': ["id: 'canais'", 'numero: 9'], 'public/andar10.js': ["id: 'fabrica'", 'numero: 10'] };
+  for (const [arq, marcas] of Object.entries(paginas)) {
     const js = ler(arq);
-    assert.match(js, /from '\.\/sala\/ficha-andar\.js'/, `${nome} não importa ficha-andar.js`);
-    assert.match(js, /ligarCliques\(\{[^}]*maquete: escritorio\.maquete[^}]*torre[^}]*ficha/, `${nome} não liga o clique na maquete da Torre`);
-    assert.match(js, /ligarBotaoTorre\(/, nome);
-    assert.match(js, /montarFicha\(\{/, nome);
-    assert.match(js, /p\.grupo\.userData\.id = ag\.id/, `${nome}: o corpo do agente precisa de id para o clique`);
-    assert.match(js, /ficha\.abrir\(ag\.id\)/, `${nome}: o nome sobre o agente também abre a ficha`);
-    assert.match(js, /criarVida\(\{/, `${nome}: agentes sem vida`);
-    assert.doesNotMatch(js, /for \(const p of pessoas\) p\.mixer\?\.update/, `${nome}: o mixer é da vida, não do laço`);
+    assert.match(js, /import \{ montarAndar \} from '\.\/sala\/montar-andar\.js'/, `${arq} não usa o montador`);
+    for (const m of marcas) assert.ok(js.includes(m), `${arq} sem ${m}`);
+    assert.ok(js.split('\n').length <= 12, `${arq} voltou a ter lógica própria: mova para o montador, o tema ou extras`);
     const html = ler(arq.replace('.js', '.html'));
-    assert.match(html, /id="ficha"/);
-    assert.match(html, /id="fechar-ficha"/);
-    assert.match(html, /id="ficha-conteudo"/);
+    for (const id of ['cena', 'vistas', 'chips', 'btn-torre', 'torre-hud', 'ficha', 'ficha-conteudo', 'fechar-ficha', 'btn-textos', 'andar-fps']) assert.ok(html.includes(`id="${id}"`), `${arq.replace('.js', '.html')} sem #${id}`);
+    assert.doesNotMatch(html, /rotulo-a9|rotulo-a10|a9-fps|a10-fps/);
   }
+  assert.match(ler('public/andar10.js'), /extras: extrasAndar10/);
+  const montador = ler('public/sala/montar-andar.js');
+  assert.match(montador, /ligarCliques\(\{[^}]*maquete: escritorio\.maquete[^}]*torre[^}]*ficha/, 'o clique na maquete da Torre é do montador, igual em todo andar');
+  assert.match(montador, /ligarBotaoTorre\(/);
+  assert.match(montador, /montarFicha\(\{/);
+  assert.match(montador, /criarVida\(\{/);
+  assert.match(montador, /p\.grupo\.userData\.id = ag\.id/);
+  assert.match(montador, /ficha\.abrir\(ag\.id\)/);
+  assert.doesNotMatch(montador, /for \(const p of pessoas\) p\.mixer\?\.update/);
 });
 
 test('sala/ficha-andar.js: a ficha lê /api/agente/:id/ficha, o clique usa a maquete e arrastar a câmera não conta como clique', () => {
@@ -90,9 +94,10 @@ test('andar 7: a sala vem do montador comum (mesmas paredes do Paraíso, ficha, 
   assert.match(m, /ligarCliques\(\{[^}]*maquete: escritorio\.maquete[^}]*torre[^}]*ficha/);
   assert.match(m, /montarFicha\(\{/);
   assert.match(m, /criarVida\(\{/);
-  assert.match(m, /animar: false/);
+  assert.match(m, /animar: Boolean\(tema\.fachadaAnimada\) && !calmo/);
   assert.doesNotMatch(m, /PointLight|SpotLight|speechSynthesis|AudioContext|autoplay/i);
-  assert.doesNotMatch(m, /parede: tema/); // o tema nunca escolhe a parede
+  // o tema não escolhe a parede: a ÚNICA exceção é a lanhouse do andar 10 (parede escura desde 14/10, a confirmar com o Victor)
+  assert.deepEqual(Object.entries(TEMAS).filter(([, t]) => t.parede !== undefined).map(([k]) => k), ['fabrica']);
   const t = TEMAS.automacao;
   assert.equal(ehRosado(t.piso.cor), false);
   assert.equal(ehRosado(t.tapete), false);
