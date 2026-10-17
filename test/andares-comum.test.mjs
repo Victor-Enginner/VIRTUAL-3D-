@@ -96,7 +96,7 @@ test('andar 7: a sala vem do montador comum (mesmas paredes do Paraíso, ficha, 
   assert.match(m, /criarVida\(\{/);
   assert.match(m, /animar: Boolean\(tema\.fachadaAnimada\) && !calmo/);
   assert.doesNotMatch(m, /PointLight|SpotLight|speechSynthesis|AudioContext|autoplay/i);
-  // o tema não escolhe a parede: a ÚNICA exceção é a lanhouse do andar 10 (parede escura desde 14/10, a confirmar com o Victor)
+  // o tema não escolhe a parede: a ÚNICA exceção é a lanhouse do andar 10 (parede escura desde 14/10, confirmada pelo Victor em 17/10)
   assert.deepEqual(Object.entries(TEMAS).filter(([, t]) => t.parede !== undefined).map(([k]) => k), ['fabrica']);
   const t = TEMAS.automacao;
   assert.equal(ehRosado(t.piso.cor), false);
