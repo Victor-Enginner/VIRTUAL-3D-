@@ -18,7 +18,7 @@ também melhoram o próprio sistema. Estrutura do início ao fim, um sprint por 
 | # | Fase | Entrega | Pronto quando |
 |---|---|---|---|
 | 1 | **Estação padrão** | 1 GLB otimizado (mesa, cadeira, 2 monitores, teclado, PC) + agente; escolha de assets no Sketchfab com o Victor; créditos | carrega < 2 MB, licença registrada, teste de créditos |
-| 2 | **Gerador de andar** | `andar.html?id=<andar>`: monta a sala a partir do `andar.json` (N estações em grade, gerente na cabeceira, cor do andar); substitui páginas por andar | os 6 andares abrem; nº de estações = nº de agentes; teste de medição espacial (nada sobreposto) |
+| 2 | **Gerador de andar** | `andar.html?id=<andar>`: monta a sala a partir do `andar.json` (N estações em grade, gerente na cabeceira, cor do andar); substitui páginas por andar | os 6 andares abrem; nº de estações = nº de agentes; teste de medição espacial (nada sobreposto) | · **feito em parte (17/10):** `public/sala/montar-andar.js` + `andar-tema.js` montam a sala de um andar a partir do `andar.json` e do runtime (andar 7 já usa); falta o 8, o 6 e migrar o 9 e o 10 para ele.
 | 3 | **Estado ao vivo** | monitor de cada estação mostra status/tarefa do `estado.json` do runtime do andar (fixo, sem animação) | Torre e sala mostram o mesmo estado; teste de conforto |
 | 4 | **Andar 9 completo** | sala do andar 9 com Nabu + 5 agentes; fila de produtos na parede (aprovar/recusar como no HUD) | 1ª pauta real de cada canal visível na sala |
 | 5 | **Andares 8, 7, 6** | agentes com runtime próprio (mesmo `runtime-andar.mjs`) | cada andar com 1 ciclo real e resumo na Torre |

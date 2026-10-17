@@ -5,7 +5,7 @@
   "nome": "Templates de Automação",
   "tipo": "pessoal",
   "status": "ativo",
-  "cena": null,
+  "cena": "/andar7.html",
   "missao": "Transformar os nichos validados pelo andar 10 em templates de automação (fluxo n8n + guia) para vender no Notion e no site Systèmes, integrados só por API oficial. O preço e o teste ponta a ponta são do Victor; nada é publicado sem ele.",
   "cultura": "Astecas — calendários, ciclos e códices",
   "gerente": {

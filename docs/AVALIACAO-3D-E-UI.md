@@ -27,7 +27,8 @@ Páginas medidas: `index`, `inicio`, `producao`, `agentes`, `nichos`, `engine`, 
 Limites desta avaliação: não medi contraste de cor, leitor de tela real, nem navegação inteira só por teclado nas cenas 3D.
 
 ## 2. Mundos 3D: o que cada cena tem (verificado no código)
-| Capacidade | Paraíso (`sala.js`) | Andar 10 | Andar 9 | Deck Etbaal (`andar2.js`) |
+| Capacidade | Paraíso (`sala.js`) | Andar 10 | Andar 9 | Deck Etbaal (`andar2.js`) |  
+<!-- o andar 7 (andar7.js) nasce já pelo montador comum e tem tudo que o andar 9 tem -->
 |---|---|---|---|---|
 | Clique no agente → ficha | sim (própria) | **não** → ✅ sim | ✅ sim | não |
 | Clique na maquete da Torre (sala de reunião) → trocar de andar | sim | **não** → ✅ sim | **não** → ✅ sim | sem maquete (o Deck não tem sala de reunião) |
@@ -49,6 +50,6 @@ Limites desta avaliação: não medi contraste de cor, leitor de tela real, nem 
 
 ## 3. Dívida técnica que continua (honesta)
 - **O Paraíso ainda tem a lógica própria** (`sala.js`). Ela faz conversa em roda e olhar para quem fala, que `vida.js` ainda não faz. Migrar o Paraíso para `vida.js` (e levar conversa e olhar para lá) é o passo que acaba com as duas versões da mesma lógica; não foi feito porque mexe na parte mais frágil do projeto e não há teste automatizado de comportamento na cena. Recomendo fazer com gravação de referência (vistas + estado de cada agente) antes e depois.
-- **Andares 8, 7 e 6 não têm sala 3D**; o andar 7 já tem agentes e runtime, falta a sala. O plano é `docs/PLANO-ANDARES-3D.md` (fase 2, gerador de andar a partir do `andar.json`): como `andar9.js` e `andar10.js` agora compartilham ficha, cliques e vida, o gerador fica bem menor do que seria antes.
-- **`andar9.js` e `andar10.js` repetem ~150 linhas** (renderizador, vistas, controles). A próxima extração natural é um `montar-andar.js`.
+- **Andares 8 e 6 não têm sala 3D.** O andar 7 ganhou a dele em 17/10/2026 já pelo **montador comum** (`public/sala/montar-andar.js` + `andar-tema.js`): uma página de ~5 linhas (`andar7.js`) escolhe o id do `andar.json`, o número do elevador e o tema (piso, tapete, luz); paredes, planta, ficha, cliques na Torre, vida e fila de produtos vêm do montador. É a fase 2 do `docs/PLANO-ANDARES-3D.md` em versão enxuta. Para o 8 e o 6 falta só ter agentes com runtime e declarar um tema.
+- **`andar9.js` e `andar10.js` ainda repetem ~150 linhas** que o `montar-andar.js` já tem (renderizador, vistas, controles). Migrar os dois para o montador é simples no 9; no 10 há murais e a placa de circuito do andar, que viram "extras" do tema.
 - **Sem teste visual automático das cenas.** Os testes cobrem regras puras e que o código está ligado (`test/andares-comum.test.mjs`); o comportamento no 3D foi conferido por script de navegador, que não está no repositório.

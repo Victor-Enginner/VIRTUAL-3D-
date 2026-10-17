@@ -81,3 +81,27 @@ test('todo andar com sala 3D no andar.json tem a página, a entrada do elevador 
     assert.equal(e.nome, a.nome, `${a.cena}: o nome no elevador difere do andar.json`);
   }
 });
+
+test('andar 7: a sala vem do montador comum (mesmas paredes do Paraíso, ficha, cliques e vida) e o tema não tem rosa', async () => {
+  const { TEMAS, ESTACOES, estacaoDoAgente, ehRosado } = await import('../public/andar-tema.js');
+  const m = ler('public/sala/montar-andar.js'), a7 = ler('public/andar7.js'), sala = ler('public/sala.js');
+  assert.match(a7, /montarAndar\(\{ id: 'automacao', numero: 7, tema: TEMAS\.automacao \}\)/);
+  for (const cor of ['0xe9e3d8', '0xd8d2c6']) { assert.ok(sala.includes(`parede: ${cor}`)); assert.ok(m.includes(cor), `o montador não usa a parede ${cor} do Paraíso`); }
+  assert.match(m, /ligarCliques\(\{[^}]*maquete: escritorio\.maquete[^}]*torre[^}]*ficha/);
+  assert.match(m, /montarFicha\(\{/);
+  assert.match(m, /criarVida\(\{/);
+  assert.match(m, /animar: false/);
+  assert.doesNotMatch(m, /PointLight|SpotLight|speechSynthesis|AudioContext|autoplay/i);
+  assert.doesNotMatch(m, /parede: tema/); // o tema nunca escolhe a parede
+  const t = TEMAS.automacao;
+  assert.equal(ehRosado(t.piso.cor), false);
+  assert.equal(ehRosado(t.tapete), false);
+  assert.deepEqual(ESTACOES, ['alva', 'atlas', 'nova', 'maia', 'leo']);
+  assert.equal(estacaoDoAgente(0, 'quetzalcoatl'), 'alva');   // o gerente na cabeceira
+  assert.equal(estacaoDoAgente(4, 'tlazolteotl'), 'leo');
+  assert.equal(estacaoDoAgente(5, 'nisaba'), 'nisaba');       // da 6ª pessoa em diante, mesa extra identificada pelo próprio id
+  const html = ler('public/andar7.html');
+  for (const id of ['cena', 'vistas', 'chips', 'btn-torre', 'torre-hud', 'ficha', 'ficha-conteudo', 'fechar-ficha', 'btn-textos', 'andar-fps']) assert.ok(html.includes(`id="${id}"`), `andar7.html sem #${id}`);
+  assert.ok(html.includes('/andar7.js'));
+  assert.doesNotMatch(html, /a9|Andar 9 em 3D/);
+});
