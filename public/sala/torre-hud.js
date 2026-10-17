@@ -1,5 +1,5 @@
 // HUD da Torre (docs/estudos/22-torre-de-agentes.md): clicar na maquete da mesa de reunião abre o prédio.
-// Esquerda: o elevador (11 andares, cobertura no topo). Direita: o andar escolhido — gerente, 4 agentes, o que fazem.
+// Esquerda: o elevador (11 andares, cobertura no topo). Direita: o andar escolhido — gerente, os agentes (quantos a função pedir), o que fazem.
 // O andar escolhido acende na própria maquete (faixa fixa, sem piscar: conforto sensorial, docs/ACESSIBILIDADE.md).
 // As janelas da maquete acendem pelo status real de cada andar (sala/luzes-predio.js), mesmo com o HUD fechado:
 // fechado, busca /api/torre uma vez por minuto; aberto, a cada 5 s.
@@ -58,7 +58,7 @@ export function criarHudTorre({ maquete, painel, total = 11 }) {
       <em class="th-estado th-${esc(String(a.status).replace(/\s/g, '-'))}">${esc(ESTADO_AGENTE[a.status] || a.status)}</em>
       ${a.epiteto ? `<small class="th-epiteto">${esc(a.epiteto)}</small>` : ''}${a.tarefa ? `<small>${esc(typeof a.tarefa === 'object' ? JSON.stringify(a.tarefa) : a.tarefa)}</small>` : ''}${a.fila ? `<small>${a.fila} na fila</small>` : ''}</li>`;
   function detalhe(a) {
-    if (a.status === 'livre') return `<h3>${esc(a.rotulo)}</h3><p class="th-vazio">Andar livre: vaga para a próxima empresa de agentes.<br>Criar um andar = registrar <code>andares/&lt;id&gt;/andar.json</code> com 1 gerente + 4 agentes.</p>`;
+    if (a.status === 'livre') return `<h3>${esc(a.rotulo)}</h3><p class="th-vazio">Andar livre: vaga para a próxima empresa de agentes.<br>Criar um andar = registrar <code>andares/&lt;id&gt;/andar.json</code> com 1 gerente e os agentes que a função pedir.</p>`;
     const r = a.resumo;
     return `<p class="th-sobre">${esc(a.rotulo)} · ${a.tipo === 'cliente' ? 'Cliente' : 'Pessoal'}</p>
       <h3>${esc(a.nome)}</h3><p>${esc(a.missao)}</p>${a.cultura ? `<p class="th-sobre">${esc(a.cultura)}</p>` : ''}

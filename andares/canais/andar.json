@@ -43,6 +43,13 @@
       "papel": "Edição e montagem",
       "epiteto": "artesão das águas profundas: corta, legenda e renderiza no FFmpeg",
       "cor": "#38bdf8"
+    },
+    {
+      "id": "nisaba",
+      "nome": "Nisaba",
+      "papel": "Qualidade",
+      "epiteto": "deusa dos escribas e das contas: confere cada tábua por regra antes de você (fonte, licença, legenda, formato)",
+      "cor": "#34d399"
     }
   ],
   "cor": "#f59e0b",

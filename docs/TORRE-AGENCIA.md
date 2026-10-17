@@ -56,7 +56,7 @@ Ordem para dar vida a um agente novo: contrato → regra que funciona sem modelo
 evento no runtime do andar → aprovação do Victor alimentando o aprendizado → calibração antes de qualquer autonomia.
 
 ## Mapa da Torre (16/10/2026) — definido pelo Victor
-Regra: **cada andar é um nicho de negócio** (uma "empresa" de agentes: 1 gerente + 4 agentes). Orquestração, estado, memória,
+Regra: **cada andar é um nicho de negócio** (uma "empresa" de agentes: 1 gerente + quantos agentes a função pedir — limite de 4 retirado pelo Victor em 17/10/2026). Orquestração, estado, memória,
 gateways de modelo e QA **não são andares**: são o backend que todos os andares usam (seção abaixo).
 
 | Andar | Nicho | Missão | Situação |

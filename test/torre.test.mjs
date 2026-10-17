@@ -13,10 +13,12 @@ test('os andares registrados carregam de cima para baixo: cobertura = Paraíso, 
   assert.equal(a[0].mezanino.nome, 'Deck do Etbaal', 'o Etbaal é mezanino da cobertura, não um andar');
 });
 
-test('cada andar tem 1 gerente + 4 agentes (decisão de 12/10)', () => {
+// 12/10: 1 gerente + 4 agentes. 17/10 (Victor): sem limite — cada andar tem quantos agentes a função pedir.
+test('cada andar tem 1 gerente e pelo menos 1 agente, sem limite de agentes (decisão de 17/10)', () => {
   for (const a of carregarAndares()) {
     assert.ok(a.gerente, `${a.id} sem gerente`);
-    assert.equal(a.agentes.length, 4, `${a.id} deveria ter 4 agentes`);
+    assert.ok(a.agentes.length >= 1, `${a.id} sem agentes`);
+    assert.equal(new Set(a.agentes.map((g) => g.id ?? g)).size, a.agentes.length, `${a.id} com agente repetido`);
   }
 });
 
