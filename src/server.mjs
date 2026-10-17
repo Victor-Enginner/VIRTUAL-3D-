@@ -366,6 +366,28 @@ rota('GET', '/api/agente/:id/cerebro', ({ params }) => {
     ...montarCerebro({ id, eventos, habilidades: md?.contrato?.habilidades || [] }) };
 });
 
+// Ficha do agente de um andar (clique no agente na sala 3D): quem ele é, como funciona (o .md agente/2 do andar) e o que fez por último.
+// Nada inventado: texto do andar.json e do andares/<andar>/agentes/<id>.md; eventos do <runtime>/eventos.jsonl.
+const linhasDe = (t) => String(t || '').split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-*]|\d+\.)\s+/, '').trim()).filter(Boolean);
+rota('GET', '/api/agente/:id/ficha', ({ params }) => {
+  const id = texto(params.id, 40);
+  const andares = carregarAndares();
+  const idDe = (g) => (typeof g === 'object' ? g?.id : g);
+  const andar = andares.find((a) => idDe(a.gerente) === id || a.agentes.some((g) => idDe(g) === id));
+  if (!andar) throw new HttpError(404, 'agente desconhecido');
+  const info = idDe(andar.gerente) === id ? andar.gerente : andar.agentes.find((g) => idDe(g) === id);
+  const md = carregarAgentesMd(fileURLToPath(new URL('../andares', import.meta.url))).find((m) => m.cabecalho?.id === id);
+  const dir = dirDoAndar(andar);
+  const desde = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const eventos = dir ? eventosDoRuntime(dir, id, desde).slice(-8).reverse().map((e) => ({ ts: e.ts, msg: String(e.msg).slice(0, 160) })) : [];
+  const S = md?.secoes || {};
+  return { andar: andar.id, andar_nome: andar.nome, id, nome: info.nome, papel: info.papel, epiteto: info.epiteto || null, cor: info.cor || null, gerente: idDe(andar.gerente) === id,
+    como_funciona: md ? { descricao: md.cabecalho.description, vibe: md.cabecalho.vibe, identidade: linhasDe(S['Identidade e memória']), missao: linhasDe(S['Missão']), regras: linhasDe(S['Regras inegociáveis']),
+      processo: linhasDe(S['Processo']), entregaveis: linhasDe(S['Entregáveis']), metricas: linhasDe(S['Métricas de sucesso']), habilidades: (md.contrato?.habilidades || []).map((h) => ({ id: h.id, descricao: h.descricao, efeito: h.efeito })),
+      proibido: md.contrato?.permissoes?.proibido || [] } : null,
+    eventos };
+});
+
 // Produtos de um andar com runtime (ex.: vídeos do andar 10) e a decisão do Victor sobre cada um.
 // A decisão vai para <runtime>/decisoes.jsonl; o gerente do andar aplica no próximo ciclo e ensina o analista.
 function produtosDoAndar(id) {

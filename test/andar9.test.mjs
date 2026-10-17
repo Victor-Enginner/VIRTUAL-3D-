@@ -50,3 +50,28 @@ test('conforto: o andar 9 não tem som, voz, autoplay nem animação de luz; a f
   assert.match(ler('public/andar9.js'), /animar: false/);
   assert.doesNotMatch(ler('public/andar9.js'), /PointLight|SpotLight/); // sem luz pontual (RX 580: compilação lenta)
 });
+
+test('os 6 agentes do andar 9 têm .md agente/2 válido e batem com o andar.json (nome e cor), para a ficha da sala', async () => {
+  const { carregarAgentesMd } = await import('../src/agente-md.mjs');
+  const andar = JSON.parse(ler('andares/canais/andar.json'));
+  const md = Object.fromEntries(carregarAgentesMd('andares').filter((a) => a.andar === 'canais').map((a) => [a.cabecalho.id, a]));
+  for (const ag of [andar.gerente, ...andar.agentes]) {
+    assert.ok(md[ag.id], `${ag.nome} sem .md`);
+    assert.deepEqual(md[ag.id].erros, [], ag.id);
+    assert.equal(md[ag.id].cabecalho.name, ag.nome);
+    assert.equal(md[ag.id].cabecalho.color, ag.cor);
+    assert.equal(md[ag.id].contrato.avaliacao.testes.length > 0, true);
+  }
+  assert.equal(Object.keys(md).length, 6);
+});
+
+test('clicar no agente (corpo ou nome) abre a ficha: a sala chama /api/agente/:id/ficha e o servidor responde com como_funciona e eventos', () => {
+  const js = ler('public/andar9.js'), html = ler('public/andar9.html'), srv = ler('src/server.mjs');
+  assert.match(js, /fetch\(`\/api\/agente\/\$\{encodeURIComponent\(id\)\}\/ficha`\)/);
+  assert.match(js, /raio\.intersectObjects\(\[\.\.\.pessoas\.map/);
+  assert.match(js, /p\.grupo\.userData\.id = ag\.id/);
+  assert.match(js, /el\.addEventListener\('click', \(\) => abrirFicha\(ag\.id\)\)/);
+  assert.match(html, /id="ficha"/);
+  assert.match(srv, /rota\('GET', '\/api\/agente\/:id\/ficha'/);
+  assert.match(srv, /como_funciona:/);
+});
