@@ -4,9 +4,9 @@
   "rotulo": "Andar 9",
   "nome": "Fábrica de Canais Dark",
   "tipo": "pessoal",
-  "status": "em_construcao",
+  "status": "ativo",
   "cena": null,
-  "missao": "Reels, Shorts e vídeos longos com roteiro verificado: produção local, imagens do ChatGPT/Flow importadas pelo Victor, distribuição pelo Darkflix só com aprovação.",
+  "missao": "Shorts e vídeos longos com roteiro verificado (fonte e data por afirmação) e imagem real com licença. Canais ativos: Mistérios Sombrios (@misterios.sombriosbr) e Engenheiro Ai (gravações do OBS). Nada publica sem a sua aprovação; distribuição pelo Darkflix.",
   "cultura": "Suméria e Mesopotâmia — a origem da escrita e da narrativa",
   "gerente": {
     "id": "nabu",
@@ -34,7 +34,7 @@
       "id": "inanna",
       "nome": "Inanna",
       "papel": "Direção visual",
-      "epiteto": "vê o mundo em camadas: storyboard e prompts para ChatGPT/Flow, recebe as imagens",
+      "epiteto": "vê o mundo em camadas: storyboard por cena, cataloga cada imagem real (fonte, licença, cor) e liga à cena",
       "cor": "#f472b6"
     },
     {
@@ -64,6 +64,6 @@
   ],
   "runtime": {
     "estado": "../andar-canais/data",
-    "ciclo": "npm run nabu -- <pauta.json> [--render] (em andar-canais)"
+    "ciclo": "npm run nabu -- <pauta.json> [--render] | npm run nabu -- --conferir (em andar-canais)"
   }
 }
