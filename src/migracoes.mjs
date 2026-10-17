@@ -54,6 +54,7 @@ export const MIGRACOES = [
       db.prepare('UPDATE envios SET hash_aprovado = ? WHERE id = ?').run(hashDaAprovacao({ leadId: e.lead_id, telefone: e.telefone, texto: e.texto }), e.id);
     }
   } },
+  { v: 15, nome: 'followups: follow-up único de 72 h, só com aprovação (src/funil.mjs); a tabela vem do SCHEMA', up() {} },
 ];
 export const VERSAO_ATUAL = MIGRACOES.at(-1).v;
 

@@ -160,6 +160,15 @@ CREATE TABLE IF NOT EXISTS demonstracoes (
   em TEXT NOT NULL
 );
 
+-- follow-up único de 72 h (src/funil.mjs): nasce 'proposto', só o Victor aprova; nada entra na fila de envio sozinho
+CREATE TABLE IF NOT EXISTS followups (
+  lead_id TEXT PRIMARY KEY REFERENCES leads(id),
+  texto TEXT NOT NULL,
+  status TEXT NOT NULL,       -- proposto | aprovado | descartado | enviado
+  criado_em TEXT NOT NULL,
+  decidido_em TEXT
+);
+
 -- campanhas de território (src/territorio.mjs): um ramo num estado inteiro; o bandit escolhe a próxima cidade
 CREATE TABLE IF NOT EXISTS campanhas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

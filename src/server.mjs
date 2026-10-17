@@ -46,6 +46,7 @@ import { permitido, mascarar } from './espectador.mjs';
 import { carregarAndares, estadosVivos, montarTorre, resumoDoAndar } from './torre.mjs';
 import { MEMORIA_MS, eventosDoParaiso, eventosDoRuntime, montarCerebro } from './cerebro.mjs';
 import { lerDecisoes, registrarDecisaoHumana } from './runtime-andar.mjs';
+import { classificarERegistrar, decidirFollowup, listarFollowups, proporFollowups } from './funil.mjs';
 import { carregarAgentesMd } from './agente-md.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
@@ -65,6 +66,7 @@ process.on('uncaughtException', (e) => { registrarQueda('exceção não tratada 
 const db = abrirBanco(CONFIG.demo ? ':memory:' : CONFIG.dataDir);
 if (CONFIG.demo) semearDemo(db);
 const orq = CONFIG.demo ? criarSimulador(db) : criarOrquestrador(db);
+setInterval(() => { try { proporFollowups(db); } catch { /* o próximo ciclo tenta de novo */ } }, 3600_000).unref();
 if (!sessaoId()) definirSessao(lerFlag(db, 'openwa_sessao', null)); // sessão conectada pelo Painel
 const PUBLIC = path.join(ROOT, 'public');
 
@@ -220,6 +222,12 @@ rota('POST', '/api/habilidades/:id/:acao', ({ params }) => {
     registrar(db, 'alva', 'habilidade', `Regra ${{ ativa: 'aceita', descartada: 'recusada', revisada: 'desativada' }[h.estado] || h.estado}: quando ${h.quando}`, { dados: { habilidade: h.id } });
     return { habilidade: h };
   } catch (e) { throw new HttpError(409, e.message); }
+});
+
+// Follow-up único de 72 h (src/funil.mjs): a proposta nasce sozinha, mas só vale depois que você aprova; o envio é à mão.
+rota('GET', '/api/followups', ({ url }) => { proporFollowups(db); return { followups: listarFollowups(db, url.searchParams.get('status')) }; });
+rota('POST', '/api/leads/:id/followup/:acao', ({ params, body }) => {
+  try { return { followup: decidirFollowup(db, params.id, params.acao, { texto: body?.texto ? texto(body.texto, 1000) : null }) }; } catch (e) { throw new HttpError(409, e.message); }
 });
 
 rota('POST', '/api/leads/:id/enviado-manual', ({ params }) => {
@@ -600,6 +608,8 @@ rota('POST', '/webhooks/openwa', ({ url, body }) => {
   if (e.tipo === 'recibo') { return { ok: true, resultado: avancarEstado(db, e.waId, e.recibo, e.erro) }; }
   if (e.tipo === 'mensagem') {
     const lead = receberMensagem(db, e);
+    // a classe da resposta é sugestão para você (decide() só escolhe entre opções); não bloqueia o webhook
+    if (lead && !e.deMim) classificarERegistrar(db, lead, e.texto).catch((x) => registrar(db, 'leo', 'aviso', `não classifiquei a resposta: ${x.message}`, { lead_id: lead }));
     if (!lead && e.telefone && !e.deMim) registrar(db, 'leo', 'webhook', `Evento ${e.evento || '?'} de número fora da base`, { dados: { evento: e.evento } });
   }
   return { ok: true };

@@ -145,8 +145,8 @@ Conjunto fixo de leads de teste, métricas de calibração das decisões (`[R:62
 85. Variação de mensagem com bloco de abertura/fecho maior `[C]`
 86. Prévia exata da mensagem como aparece no WhatsApp `[C]`
 87. Edição da mensagem antes de aprovar, com recheck de contradição `[C]`
-88. Follow-up único após 72 h, só com aprovação `[C]`
-89. Classificar resposta (interessado/dúvida/não) por `decide()` `[P:2610.02076]`
+88. ✅ Follow-up único após 72 h, só com aprovação `[C]` · prova: `test/funil.test.mjs` (`src/funil.mjs`, rotas `/api/followups`; falta a tela no Painel)
+89. ✅ Classificar resposta (interessado/dúvida/agora não/recusa; abstém com confiança baixa) por `decide()` `[P:2610.02076]` · prova: `test/funil.test.mjs`
 90. Sugerir resposta para "quanto custa?" a partir do seu catálogo `[C]`
 91. Catálogo de serviços e preços seus (fonte única para a Maia) `[C]`
 92. Link para portfólio (victor-ai-enginner.vercel.app) com rastreio de clique `[C]`
