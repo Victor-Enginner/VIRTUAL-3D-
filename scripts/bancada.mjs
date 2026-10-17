@@ -1,6 +1,6 @@
 // npm run bancada — nota comparável para qualquer modelo do Ollama, com casos FIXOS e respostas óbvias.
 //   node scripts/bancada.mjs                       testa os modelos de modelos.json
-//   node scripts/bancada.mjs --modelo NOME [--template qwen3|chatml|llama3|gemma]
+//   node scripts/bancada.mjs --modelo NOME [--template qwen3|chatml|llama3|gemma] [--cpu]   (--cpu: sem GPU; a latência deixa de ser comparável)
 //   node scripts/bancada.mjs --so decisao|escrita  (um papel só)
 // Precisa do Ollama ligado. Não toca no banco. Grava data/bancada/<modelo>.json para comparar modelos depois.
 //
@@ -19,7 +19,7 @@ import { AJUSTES_PADRAO } from '../src/config.mjs';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const soPapel = arg('--so');
 const alvos = arg('--modelo')
-  ? [{ modelo: arg('--modelo'), template: arg('--template') || 'qwen3' }]
+  ? [{ modelo: arg('--modelo'), template: arg('--template') || 'qwen3', ...(process.argv.includes('--cpu') ? { num_gpu: 0 } : {}) }]
   : [...new Map(Object.values(CONFIG.modelos).filter((m) => m.modelo).map((m) => [m.modelo, m])).values()];
 
 const media = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);

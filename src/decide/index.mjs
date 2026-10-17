@@ -93,7 +93,7 @@ async function lerUmaOrdem(state, q, ordem, perfil) {
     body: JSON.stringify({
       model: perfil.modelo, raw: true, stream: false,
       prompt: promptLocal(state, q, ordem, perfil.template),
-      options: { num_predict: 1, temperature: 0 },
+      options: { num_predict: 1, temperature: 0, ...(perfil.num_gpu != null ? { num_gpu: perfil.num_gpu } : {}) }, // num_gpu: 0 = só CPU (OneJev1.5/qwen35 trava no Vulkan da RX 580, estudo 25)
       logprobs: true, top_logprobs: 20,
     }),
   });
