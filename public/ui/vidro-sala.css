@@ -82,4 +82,4 @@
 .ferramenta.no-ar:active { transform: scale(.95); }
 .ferramenta.desligada { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .flutuante .acoes .btn, .ferramentas-botao, .ferramenta { transition: none; } .flutuante .acoes .btn:hover, .flutuante .acoes .btn:active, .ferramentas-botao:hover, .ferramenta:hover { transform: none; } }
-@media (max-width: 640px) { .flutuante .cabecalho { inset: 8px 8px auto 8px; } .ferramentas { right: 8px; } }
+@media (max-width: 640px) { .flutuante .cabecalho { inset: 8px 8px auto 8px; gap: 6px; } .flutuante .titulo { padding: 6px 14px; } .flutuante .titulo .saude { display: none; } .flutuante .acoes { border-radius: 22px; } .ferramentas { right: 8px; } }
