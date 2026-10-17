@@ -74,4 +74,6 @@ export const AJUSTES_PADRAO = {
     so_escuta: true,
   },
   varredura: { limite_por_execucao: 50, refazer_apos_h: 24 },
+  // Mini-site de demonstração (Repass), uma ferramenta da Maia. Desligado por padrão; nada é enviado, só vira um arquivo.
+  demonstracao: { ativa: false, pack: 'victor' },
 };

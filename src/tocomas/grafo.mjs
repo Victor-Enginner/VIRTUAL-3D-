@@ -6,7 +6,7 @@ export const NOS = {
   T1_varrer: { dominio: 'coleta', dono: 'atlas', job: 'varrer', ferramentas: ['coletor_maps', 'overpass'] },
   T2_auditar: { dominio: 'coleta', dono: 'atlas', job: 'auditar', ferramentas: ['buscar_seguro'] },
   T3_qualificar: { dominio: 'juizo', dono: 'nova', job: 'qualificar', ferramentas: ['regras', 'decide'] },
-  T4_redigir: { dominio: 'escrita', dono: 'maia', job: 'redigir', ferramentas: ['gerar_texto', 'checar_contradicao', 'texto_fixo'] },
+  T4_redigir: { dominio: 'escrita', dono: 'maia', job: 'redigir', ferramentas: ['gerar_texto', 'checar_contradicao', 'texto_fixo', 'repass'] },
   T5_aprovar: { dominio: 'decisao_humana', dono: 'operador', job: null, ferramentas: [] },
   T6_despachar: { dominio: 'envio', dono: 'leo', job: 'despachar', ferramentas: ['openwa'] },
   T7_acompanhar: { dominio: 'envio', dono: 'leo', job: null, ferramentas: ['webhook'] },

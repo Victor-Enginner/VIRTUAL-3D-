@@ -160,7 +160,7 @@ Conjunto fixo de leads de teste, métricas de calibração das decisões (`[R:62
       mas exige número dedicado, conta Meta Business e modelo aprovado (pago) para a 1ª mensagem a quem nunca falou com você.
 99. Caixa de entrada única por lead `[R:123]` pizza-bot (estudo de UX)
 100. Proposta em PDF gerada a partir do lead `[C]`
-101. Mini-site de demonstração gerado para o lead (mostrar antes de vender) `[C]`
+101. Mini-site de demonstração gerado para o lead (mostrar antes de vender) `[C]` · **feito** (17/10/2026): `src/repass.mjs` chama o MCP do Repass e `src/demonstracao.mjs` liga ao T4 como etapa opcional (Ajustes, desligada por padrão, só Brasil, uma vez por lead, nunca bloqueia a mensagem) · prova: `test/repass.test.mjs`, `test/demonstracao.test.mjs`
 102. Medir tempo até a primeira resposta `[C]`
 103. Funil por ângulo de mensagem `[C]`
 104. Botão "marcar como fechado" com valor do contrato `[C]`

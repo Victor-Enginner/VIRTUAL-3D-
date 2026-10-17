@@ -51,7 +51,7 @@ Domínios de responsabilidade (agrupando nós com a mesma família de ferramenta
 |---|---|---|---|---|
 | Coleta | Atlas | T1, T2 | coletor Maps, Overpass, `buscarSeguro` | HTML bruto, páginas do Maps |
 | Juízo | Nova | T3 | `decide()`, regras de oportunidade | leituras de probabilidade por rotação |
-| Escrita | Maia | T4 | `gerarTexto`, `contradicoes`, fallback | rascunhos recusados |
+| Escrita | Maia | T4 | `gerarTexto`, `contradicoes`, fallback, `repass` (mini-site opcional) | rascunhos recusados |
 | Decisão humana | Victor | T5 | Painel, Base do Mestre | — |
 | Envio | Leo | T6, T7 | OpenWA, política de envio | ids de mensagem, webhooks |
 | Controle | Alva | — (meta) | controlador, briefing | estado do expediente |

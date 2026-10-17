@@ -149,6 +149,17 @@ CREATE TABLE IF NOT EXISTS seguranca (
   em TEXT NOT NULL
 );
 
+-- mini-site de demonstração do Repass, um por lead (src/demonstracao.mjs): pronta | falhou | nao_se_aplica
+CREATE TABLE IF NOT EXISTS demonstracoes (
+  lead_id TEXT PRIMARY KEY REFERENCES leads(id),
+  status TEXT NOT NULL,
+  arquivo TEXT,
+  template TEXT,
+  pack TEXT,
+  motivo TEXT,
+  em TEXT NOT NULL
+);
+
 -- campanhas de território (src/territorio.mjs): um ramo num estado inteiro; o bandit escolhe a próxima cidade
 CREATE TABLE IF NOT EXISTS campanhas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -300,7 +311,7 @@ export const parse = (s, d = null) => { if (s == null) return d; try { return JS
 export function lerAjustes(db) {
   const row = db.prepare("SELECT v FROM config WHERE k = 'ajustes'").get();
   const salvo = parse(row?.v, {});
-  return { ...AJUSTES_PADRAO, ...salvo, envio: { ...AJUSTES_PADRAO.envio, ...(salvo.envio || {}) }, varredura: { ...AJUSTES_PADRAO.varredura, ...(salvo.varredura || {}) } };
+  return { ...AJUSTES_PADRAO, ...salvo, envio: { ...AJUSTES_PADRAO.envio, ...(salvo.envio || {}) }, varredura: { ...AJUSTES_PADRAO.varredura, ...(salvo.varredura || {}) }, demonstracao: { ...AJUSTES_PADRAO.demonstracao, ...(salvo.demonstracao || {}) } };
 }
 
 export function salvarAjustes(db, ajustes) {

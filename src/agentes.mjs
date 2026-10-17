@@ -40,6 +40,7 @@ import { abrirPlano, registrarFidelidade } from './tocomas/fidelidade.mjs';
 import { CONTROLADOS, criarControlador } from './tocomas/controlador.mjs';
 import { aplicar as aplicarHabilidades } from './tocomas/habilidades.mjs';
 import { idSessaoAtiva } from './sessoes.mjs';
+import { gerarDemonstracao } from './demonstracao.mjs';
 
 export const AGENTES = {
   alva: { nome: 'Alva', papel: 'Assistente executiva', funcao: 'Abre o expediente, reabre varreduras e resume o dia', cor: '#d9468f' },
@@ -454,6 +455,8 @@ export async function redigir(db, job, ctx) {
   if (!ajustes.envio.exigir_aprovacao) {
     try { aprovarEnvio(db, lead.id, texto, 'auto'); } catch (e) { registrar(db, 'leo', 'aviso', `${lead.nome}: não entrou na fila (${e.message})`, { lead_id: lead.id }); }
   }
+  // item 101: mini-site de demonstração (opcional, desligado por padrão). Vem por último e nunca derruba a mensagem.
+  await gerarDemonstracao(db, lead.id, ctx);
 }
 
 // ------------------------------------------------------------------ Leo

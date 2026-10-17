@@ -317,7 +317,7 @@ function blocoCrencaGaveta(c, l) {
 // Tudo o que aconteceu com o lead, em ordem: achado → auditoria → decisão → mensagem → você → envio.
 // Cada passo com a cor do agente; marcos (sua decisão, envio, resposta) em destaque.
 const MARCO_TIPO = { aprovado: 'voce', descartado: 'voce', enviado: 'envio', resposta: 'resposta', opt_out: 'sair', handoff_bloqueado: 'portao', preso: 'portao', zona_baixa: 'portao' };
-const ROTULO_TIPO = { auditoria: 'auditou o site', decisao: 'decidiu', mensagem: 'escreveu a mensagem', aprovado: 'você aprovou', descartado: 'você descartou', enviado: 'enviou',
+const ROTULO_TIPO = { demonstracao: 'montou o mini-site', auditoria: 'auditou o site', decisao: 'decidiu', mensagem: 'escreveu a mensagem', aprovado: 'você aprovou', descartado: 'você descartou', enviado: 'enviou',
   resposta: 'o negócio respondeu', opt_out: 'pediu para sair', handoff_bloqueado: 'parou no portão', preso: 'tirou da fila', aprendizado: 'aprendeu', habilidade_aplicada: 'aplicou uma regra sua',
   zona_baixa: 'descartou sozinha', aviso: 'aviso', erro: 'erro', reavaliacao: 'reavaliou' };
 // Cadeia de causa (B5): cada passo aponta para o que o causou. Tudo vem de fatos gravados, nada de modelo.
@@ -328,6 +328,17 @@ function detalheDaCausa(p) {
   if (p.tipo === 'mensagem' && d.observacao) return `escrita a partir do fato: «${d.observacao}»`;
   return '';
 }
+// Mini-site de demonstração (Repass). Só texto: o painel roda em http e não abre file://, então o caminho do arquivo é mostrado
+// para você abrir no navegador. Sem animação (conforto sensorial).
+function blocoDemonstracao(d) {
+  if (!d) return '';
+  const rotulo = { pronta: 'pronto', falhou: 'não saiu', nao_se_aplica: 'não se aplica' }[d.status] || d.status;
+  const corpo = d.status === 'pronta'
+    ? `<p class="sub">Um site de exemplo com os dados deste lead (modelo ${esc(d.template)}, estilo ${esc(d.pack)}). Abra no navegador pelo caminho:</p><p><code>${esc(d.arquivo)}</code></p>`
+    : `<p class="sub">${esc(d.motivo || '')}</p>`;
+  return `<details class="g-detalhe"${d.status === 'pronta' ? ' open' : ''}><summary>Mini-site de demonstração <span class="meta">${esc(rotulo)}</span></summary>${corpo}</details>`;
+}
+
 function blocoCausa(causa) {
   if (!causa.length) return '<p class="sub">Ainda não há uma cadeia de causa para este lead (ela começa na próxima auditoria).</p>';
   return `<ol class="causa">${causa.map((p, i) => `<li>${i ? '<span class="seta" aria-hidden="true">↳ por causa disso:</span> ' : ''}<b>${esc(NOME_CURTO[p.agente] || p.agente)}</b> ${esc(p.msg)}${detalheDaCausa(p) ? `<small>${esc(detalheDaCausa(p))}</small>` : ''}</li>`).join('')}</ol>`;
@@ -369,7 +380,7 @@ function vizinho(id, passo) {
 
 async function abrirLead(id) {
   leadAberto = id;
-  const { lead: l, eventos, envios, conversa = [], crenca, causa = [] } = await api(`/api/leads/${encodeURIComponent(id)}`);
+  const { lead: l, eventos, envios, conversa = [], crenca, causa = [], demonstracao = null } = await api(`/api/leads/${encodeURIComponent(id)}`);
   const podeAprovar = l.telefone && l.mensagem && ['mensagem', 'qualificado'].includes(l.etapa);
   const naFila = envios.find((e) => e.status === 'aprovado');
   const podeDescartar = !['descartado', 'nao_contatar'].includes(l.etapa);
@@ -411,6 +422,7 @@ async function abrirLead(id) {
     </section>
 
     <details class="g-detalhe"${conversa.length ? ' open' : ''}><summary>Conversa <span class="meta">${conversa.length} mensagem(ns)</span></summary>${blocoConversa(conversa)}</details>
+    ${blocoDemonstracao(demonstracao)}
     <details class="g-detalhe"><summary>O que os agentes sabem <span class="meta">versão ${crenca?.versao ?? 0}</span></summary>${blocoCrencaGaveta(crenca, l)}</details>
     <details class="g-detalhe"><summary>O que o Atlas mediu no site</summary>${blocoAuditoria(l)}</details>
     <details class="g-detalhe"><summary>Como a Nova decidiu</summary>${blocoDecisao(l.decisao)}</details>
@@ -560,6 +572,7 @@ function abrirAjustes() {
   f.intervalo_min_m.value = Math.round(a.envio.intervalo_min_s / 60); f.intervalo_max_m.value = Math.round(a.envio.intervalo_max_s / 60);
   f.janela_inicio_h.value = a.envio.janela_inicio_h; f.janela_fim_h.value = a.envio.janela_fim_h;
   f.exigir_aprovacao.checked = a.envio.exigir_aprovacao; f.so_celular.checked = a.envio.so_celular; f.so_escuta.checked = a.envio.so_escuta !== false;
+  f.demo_site.checked = Boolean(a.demonstracao?.ativa);
   $('#dlg-ajustes').showModal();
 }
 
@@ -573,6 +586,7 @@ async function salvarAjustes(ev) {
       janela_inicio_h: Number(f.janela_inicio_h.value), janela_fim_h: Number(f.janela_fim_h.value),
       exigir_aprovacao: f.exigir_aprovacao.checked, so_celular: f.so_celular.checked, so_escuta: f.so_escuta.checked,
     },
+    demonstracao: { ativa: f.demo_site.checked },
   });
   $('#dlg-ajustes').close();
   await atualizarTudo();

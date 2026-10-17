@@ -10,6 +10,7 @@ import { abrirBanco, agora, enfileirar, lerAjustes, lerFlag, parse, salvarAjuste
 import { estatisticasDecide } from './decide/index.mjs';
 import { resumoRejeicoes } from './rejeicoes.mjs';
 import { canal, lerEvento } from './envio/canal.mjs';
+import { lerDemonstracao } from './demonstracao.mjs';
 import { avancarEstado, conversaDoLead, registrarMensagem, envioPausadoPelaConexao, registrarConexao, resumoDeEntrega } from './conversa.mjs';
 import { calcularCapacidade, fraseDaCapacidade } from './capacidade.mjs';
 import { abrirLote, cobertura, META_MAXIMA, META_PADRAO, podeAbrirLote } from './lotes.mjs';
@@ -172,7 +173,7 @@ rota('GET', '/api/leads/:id', ({ params }) => {
   const eventos = db.prepare('SELECT * FROM eventos WHERE lead_id = ? ORDER BY id DESC LIMIT 50').all(l.id);
   const envios = db.prepare('SELECT * FROM envios WHERE lead_id = ? ORDER BY id DESC').all(l.id);
   const doCaminho = db.prepare(`SELECT * FROM eventos WHERE lead_id = ? AND tipo IN (${TIPOS_DA_CADEIA.map(() => '?').join(',')}) ORDER BY id`).all(l.id, ...TIPOS_DA_CADEIA);
-  return { lead: leadPublico(l), eventos, envios, conversa: conversaDoLead(db, l.id), crenca: lerCrenca(db, l.id, l.etapa), causa: cadeia(doCaminho) };
+  return { lead: leadPublico(l), demonstracao: lerDemonstracao(db, l.id), eventos, envios, conversa: conversaDoLead(db, l.id), crenca: lerCrenca(db, l.id, l.etapa), causa: cadeia(doCaminho) };
 });
 
 rota('POST', '/api/leads/:id/mensagem', async ({ params, body }) => {
@@ -480,6 +481,10 @@ rota('POST', '/api/ajustes', ({ body }) => {
       exigir_aprovacao: Boolean(e.exigir_aprovacao),
       so_celular: Boolean(e.so_celular),
       so_escuta: Boolean(e.so_escuta),
+    },
+    demonstracao: {
+      ativa: Boolean(body.demonstracao?.ativa ?? atual.demonstracao.ativa),
+      pack: /^[a-z0-9-]{1,30}$/.test(String(body.demonstracao?.pack ?? '')) ? body.demonstracao.pack : atual.demonstracao.pack,
     },
   };
   salvarAjustes(db, novo);
