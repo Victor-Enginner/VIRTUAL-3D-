@@ -60,9 +60,22 @@ um rótulo generoso para o andar 10 por enquanto.
 
 | Andar | Estado real |
 |---|---|
-| 9 Canais (Nabu, Shamash, Enheduanna, Inanna, Enki) | **parcial**: `andar.json` declara `runtime.estado = ../andar-canais/data`; existe `estado.json` com a pauta `future-signal-01` em "pronto_para_victor". Roda **sob demanda** (`npm run nabu -- <pauta>`), não há laço 24/7 ligado pelo `iniciar-alethe.bat`. Não é prospecção. |
+| 9 Canais (Nabu, Shamash, Enheduanna, Inanna, Enki + Nisaba no runtime) | **funcional sob demanda** (atualizado 17/10, detalhe em 1.3.1): `andar.json` declara `runtime.estado = ../andar-canais/data`; `future-signal-01` em "pronto_para_victor" com laudo da Nisaba sem falhas. Roda por comando (`npm run nabu`, `radar`, `painel`), não há laço 24/7. Não é prospecção. |
 | 8 Comércio, 7 Automação, 6 Freelance | **papel**: `status: em_construcao`, sem `runtime` (conferido por grep), agentes só com nome e epíteto. |
 | 1–5 | `montarTorre` os mostra como "livre" (vagas). |
+
+### 1.3.1 Andar 9 em detalhe (17/10/2026, `andar-canais` até o commit 22be779, 34/34 testes)
+
+Todos os agentes são **regra sem modelo**; nenhum LLM escreve fato. Ciclo: Nabu → Shamash → Enheduanna → Inanna → Enki → Nisaba → Nabu.
+
+| Peça | O que existe | O que falta |
+|---|---|---|
+| Brief de canal (`canais/future-signal.json`, `src/brief.mjs`) | identidade, paleta, formatos 9:16 (principal) e 4:5, regras editoriais (gancho, caracteres/s, duração, termos proibidos de promessa de ganho, meta 3–4/semana), radar; brief inválido barra no Nabu | personagem fixo (status `a_definir`, candidato ref-11, o lobo); render 4:5 no Enki (hoje só 9:16) |
+| Shamash — Trend Radar (`src/radar.mjs`, `npm run radar`) | RSS/Atom das fontes do brief, data conferida (sem data, futuro, fora de 7 dias = barrado), sem repetir pauta nem notícia entre fontes, tema por palavra inteira; candidato no formato de fonte do Shamash | primeira leitura real dos feeds (URLs `verificada: false`); escolha do candidato → pauta é do Victor |
+| Nisaba — Quality Agent (`src/qualidade.mjs`) | laudo `saida/<id>/qualidade.json`: fonte e data por afirmação, número fora de afirmação, fonte com mais de 30 dias (aviso), duração, SRT contra o roteiro, arquivo de imagem por cena, resolução do formato | aparecer na Torre: o `andar.json` fixa 1 gerente + 4 agentes (decisão de 12/10, `test/torre.test.mjs`) |
+| Fila e painel (`src/fila.mjs`, `src/painel.mjs`, `npm run painel`, 127.0.0.1:43090) | estado por vídeo, agente onde parou, motivo, o que depende do Victor; métricas (vídeos na semana × meta, produção, revisão, aprovações); painel só acrescenta em `decisoes.jsonl`, o Nabu aplica | retenção (depois do Publisher, pelos analytics) |
+| Publisher (`src/publicador.mjs`) | só desenho: upload retomável da YouTube Data API v3, testado contra servidor falso local; travas (aprovado_victor, laudo limpo, nunca 2 vezes), ensaio por padrão, sobe privado com aviso de mídia sintética | OAuth (via darkflix-manager-next), conferir o campo de mídia sintética na doc oficial, decisão do Victor de ligar |
+| Voice Studio | — | **voz escolhida pelo Victor** (VoiceStudio é AGPL: só como serviço isolado em Docker) |
 
 ### 1.4 O que a pasta `agentes/` contém
 
