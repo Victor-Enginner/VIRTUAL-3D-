@@ -60,7 +60,7 @@ um rótulo generoso para o andar 10 por enquanto.
 
 | Andar | Estado real |
 |---|---|
-| 9 Canais (Nabu, Shamash, Enheduanna, Inanna, Enki + Nisaba no runtime) | **ativo, sob demanda** (Mistérios Sombrios + Engenheiro Ai) (atualizado 17/10, detalhe em 1.3.1): `andar.json` declara `runtime.estado = ../andar-canais/data`; `future-signal-01` em "pronto_para_victor" com laudo da Nisaba sem falhas. Roda por comando (`npm run nabu`, `radar`, `painel`), não há laço 24/7. Não é prospecção. |
+| 9 Canais (Nabu, Shamash, Enheduanna, Inanna, Enki + Nisaba no runtime) | **ativo, sob demanda** (LivroSagrados + Engenheiro Ai) (atualizado 17/10, detalhe em 1.3.1): `andar.json` declara `runtime.estado = ../andar-canais/data`; `future-signal-01` em "pronto_para_victor" com laudo da Nisaba sem falhas. Roda por comando (`npm run nabu`, `radar`, `painel`), não há laço 24/7. Não é prospecção. |
 | **7 Automação** (Quetzalcóatl, Tezcatlipoca, Xiuhtecuhtli, Xólotl, Tlazoltéotl) | **roda** (17/10/2026, repositório `../andar-automacao`, 8 testes): processo → fluxo n8n + guia → QA → pacote de venda para o Notion e o site Systèmes. **Foi executado num n8n real isolado com endpoints falsos (não com contas reais); tem sala 3D (`/andar7.html`, 17/10/2026); nada foi publicado; preço e teste ponta a ponta são do Victor. |
 | 8 Comércio, 6 Freelance | **papel**: `status: em_construcao`, sem `runtime` (conferido por grep), agentes só com nome e epíteto. |
 | 1–5 | `montarTorre` os mostra como "livre" (vagas). |
