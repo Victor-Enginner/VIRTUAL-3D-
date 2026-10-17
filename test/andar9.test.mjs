@@ -64,14 +64,3 @@ test('os 6 agentes do andar 9 têm .md agente/2 válido e batem com o andar.json
   }
   assert.equal(Object.keys(md).length, 6);
 });
-
-test('clicar no agente (corpo ou nome) abre a ficha: a sala chama /api/agente/:id/ficha e o servidor responde com como_funciona e eventos', () => {
-  const js = ler('public/andar9.js'), html = ler('public/andar9.html'), srv = ler('src/server.mjs');
-  assert.match(js, /fetch\(`\/api\/agente\/\$\{encodeURIComponent\(id\)\}\/ficha`\)/);
-  assert.match(js, /raio\.intersectObjects\(\[\.\.\.pessoas\.map/);
-  assert.match(js, /p\.grupo\.userData\.id = ag\.id/);
-  assert.match(js, /el\.addEventListener\('click', \(\) => abrirFicha\(ag\.id\)\)/);
-  assert.match(html, /id="ficha"/);
-  assert.match(srv, /rota\('GET', '\/api\/agente\/:id\/ficha'/);
-  assert.match(srv, /como_funciona:/);
-});

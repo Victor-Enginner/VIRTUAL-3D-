@@ -13,7 +13,8 @@ import { carregarBase, criarPersonagem } from './sala/personagens.js';
 import { movimentoReduzido } from './ui/conforto.js';
 import { montarShell } from './ui/shell.js';
 import { abrirElevador, ligarLinks } from './ui/elevador.js';
-import { ligarCerebro, pararCerebro } from './ui/cerebro.js';
+import { ligarBotaoTorre, ligarCliques, montarFicha } from './sala/ficha-andar.js';
+import { criarVida, textoDoEstado } from './sala/vida.js';
 import { AZUL_LAPIS, PEDRA, pegadaDeTapete, ehTapete } from './andar9-visual.js';
 
 const $ = (s) => document.querySelector(s);
@@ -178,14 +179,17 @@ setInterval(atualizarFila, 60_000); // só redesenha: sem animação
 
 // ------------------------------------------------------------ agentes (sentados; estado REAL do último ciclo do Nabu)
 const STATUS = { ocioso: 'aguardando a próxima pauta', trabalhando: 'trabalhando', bloqueado: 'bloqueado', falhou: 'falhou', sem_sinal: 'sem sinal (ciclo parou no meio)', 'em construção': 'em construção' };
-const agentesDoAndar = torreViva ? [torreViva.gerente, ...torreViva.agentes].filter((a) => a?.id) : [];
+const todos = () => (torreViva ? [torreViva.gerente, ...torreViva.agentes].filter((a) => a?.id) : []);
+const agentesDoAndar = todos();
 const rotuloStatus = (e) => `${STATUS[e.status] || e.status}${e.status === 'trabalhando' && e.tarefa ? `: ${e.tarefa}` : ''}`;
 const pessoas = [];
+let vida = null;
 try {
   const base = await carregarBase((f) => elevador.etapa('Carregando personagens', Math.min(1, f)));
   const teste = criarPersonagem(base, '#888'); teste.grupo.updateMatrixWorld(true);
   let quadril = null; teste.raiz.traverse((o) => { if (!quadril && o.isBone && /Hips$/.test(o.name)) quadril = o; });
   const offset = quadril ? 0.56 - quadril.getWorldPosition(new THREE.Vector3()).y : -0.4;
+  const aVida = [];
   for (const ag of agentesDoAndar) {
     const posto = escritorio.postos[ESTACAO[ag.id] ?? ag.id];
     if (!posto) continue;
@@ -207,13 +211,25 @@ try {
     el.className = 'rotulo-a9'; el.style.setProperty('--cor', ag.cor);
     el.innerHTML = `${esc(ag.nome)}<small>${esc(ag.papel)} · ${esc(rotuloStatus(ag))}</small>`;
     el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Abrir ficha de ${ag.nome}`);
-    el.addEventListener('click', () => abrirFicha(ag.id));
-    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirFicha(ag.id); } });
+    el.addEventListener('click', () => ficha.abrir(ag.id));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ficha.abrir(ag.id); } });
     p.grupo.userData.id = ag.id;
     const r = new CSS2DObject(el); r.position.set(0, 2.1 - offset, 0); p.grupo.add(r);
     cena.add(p.grupo); pessoas.push(p);
+    aVida.push({ id: ag.id, posto: ESTACAO[ag.id] ?? ag.id, p, info: ag, el });
   }
+  // vida: os mesmos comportamentos do Paraíso (digitar, café, reunião das 9 h), reagindo ao estado real do runtime do andar
+  vida = criarVida({ escritorio, agentes: [], estadoDe: (id) => todos().find((a) => a.id === id), offsetSentado: offset, calmo });
+  for (const v of aVida) vida.adicionar(v);
 } catch (e) { console.warn('agentes do andar 9:', e.message); }
+// o texto do nome acompanha o que o agente está fazendo AGORA (só reescreve quando muda)
+function atualizarRotulos() {
+  for (const a of vida?.vivos.values() ?? []) {
+    const ag = todos().find((x) => x.id === a.id) || a.info;
+    const html = `${esc(a.info.nome)}<small>${esc(a.info.papel)} · ${esc(textoDoEstado(a, ag.status, ag.tarefa))}</small>`;
+    if (a.el.__html !== html) { a.el.innerHTML = html; a.el.__html = html; }
+  }
+}
 
 function ajustar() {
   const w = alvo.clientWidth, h = alvo.clientHeight;
@@ -221,50 +237,6 @@ function ajustar() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', ajustar); ajustar();
-
-// ------------------------------------------------------------ ficha do agente (clique no agente ou no nome dele): quem é, como funciona, o que fez
-let fichaAberta = null;
-const lista = (titulo, itens) => (itens?.length ? `<section class="vidro"><h3>${esc(titulo)}</h3><ul class="lista">${itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>` : '');
-const horaDe = (iso) => { try { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
-async function abrirFicha(id) {
-  const ag = agentesDoAndar.find((a) => a.id === id);
-  if (!ag) return;
-  fichaAberta = id;
-  torre.fechar(); $('#btn-torre').setAttribute('aria-expanded', 'false');
-  let f = null;
-  try { f = await (await fetch(`/api/agente/${encodeURIComponent(id)}/ficha`)).json(); } catch { /* sem servidor: mostra só o que o andar.json já trouxe */ }
-  if (fichaAberta !== id) return; // outro agente foi aberto enquanto carregava
-  const c = f?.como_funciona;
-  $('#ficha').style.setProperty('--cor', ag.cor || '#888');
-  $('#ficha-conteudo').innerHTML = `
-    <div class="cabeca"><div class="avatar" aria-hidden="true">${esc(ag.nome.charAt(0).toUpperCase())}</div><div><h2>${esc(ag.nome)}</h2><p class="papel">${esc(ag.papel)}${f?.gerente ? ' · gerente do andar' : ''}</p></div></div>
-    <p class="funcao">${esc(c?.descricao || ag.epiteto || '')}</p>
-    <span class="estado"><i></i>${esc(rotuloStatus(ag))}</span>
-    ${c ? lista('O que ele faz', c.missao) + lista('Como funciona, passo a passo', c.processo) + lista('O que entrega', c.entregaveis) + lista('Regras que não quebra', c.regras)
-      + `<section class="vidro"><h3>O que ele não pode fazer</h3><p class="proibido">${c.proibido.map((x) => esc(x.replaceAll('_', ' '))).join(' · ') || 'nada declarado'}</p></section>` : '<section class="vidro"><h3>Sem descrição ainda</h3><p class="proibido">Este agente ainda não tem o arquivo de descrição (andares/canais/agentes).</p></section>'}
-    <section class="vidro cerebro"><h3>Cérebro</h3><canvas id="cerebro" width="320" height="240" role="img" aria-label="Grafo do que o agente fez de verdade"></canvas><p class="nota-agenda" id="cerebro-legenda">Lendo a atividade real…</p></section>
-    <section class="vidro"><h3>Últimos eventos</h3><ol class="feed">${(f?.eventos || []).map((e) => `<li><time>${esc(horaDe(e.ts))}</time><span>${esc(e.msg)}</span></li>`).join('') || '<li><span>Nada ainda.</span></li>'}</ol></section>`;
-  $('#ficha').hidden = false;
-  $('#ficha').scrollTop = 0;
-  ligarCerebro(id);
-}
-$('#fechar-ficha').addEventListener('click', () => { fichaAberta = null; pararCerebro(); $('#ficha').hidden = true; });
-const raio = new THREE.Raycaster(), ponteiro = new THREE.Vector2();
-let arrasto = 0;
-renderer.domElement.addEventListener('pointerdown', () => { arrasto = 0; });
-renderer.domElement.addEventListener('pointermove', () => { arrasto++; });
-renderer.domElement.addEventListener('pointerup', (ev) => {
-  if (arrasto > 4) return;
-  const r = renderer.domElement.getBoundingClientRect();
-  ponteiro.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-  raio.setFromCamera(ponteiro, camera);
-  const hit = raio.intersectObjects([...pessoas.map((p) => p.grupo), escritorio.maquete], true)[0];
-  if (hit && torre.ehMaquete(hit.object)) { fecharFicha(); torre.abrir(); $('#btn-torre').setAttribute('aria-expanded', 'true'); return; }
-  let o = hit?.object;
-  while (o && !o.userData.id) o = o.parent;
-  if (o) abrirFicha(o.userData.id);
-});
-function fecharFicha() { fichaAberta = null; pararCerebro(); $('#ficha').hidden = true; }
 
 // ------------------------------------------------------------ os mesmos controles do Paraíso
 const CHAVE_TEXTOS = 'prospector.sala.sem-textos';
@@ -275,7 +247,10 @@ pintarTextos();
 $('#btn-textos').addEventListener('click', () => { textosOcultos = !textosOcultos; pintarTextos(); try { localStorage.setItem(CHAVE_TEXTOS, textosOcultos ? '1' : '0'); } catch { /* ok */ } });
 const torre = criarHudTorre({ maquete: escritorio.maquete, painel: $('#torre-hud') });
 torre.ligarLuzes();
-$('#btn-torre').addEventListener('click', () => { if (torre.aberto()) { torre.fechar(); $('#btn-torre').setAttribute('aria-expanded', 'false'); } else { fecharFicha(); torre.abrir(); $('#btn-torre').setAttribute('aria-expanded', 'true'); } });
+// ficha do agente e cliques (no agente: ficha; na maquete da Torre: Torre) são os mesmos de todo andar (sala/ficha-andar.js)
+const ficha = montarFicha({ painel: $('#ficha'), conteudo: $('#ficha-conteudo'), fechar: $('#fechar-ficha'), agentes: todos, rotuloStatus, torre, btnTorre: $('#btn-torre') });
+ligarCliques({ renderer, camera, objetos: () => pessoas.map((p) => p.grupo), maquete: escritorio.maquete, torre, btnTorre: $('#btn-torre'), ficha });
+ligarBotaoTorre({ btn: $('#btn-torre'), torre, ficha });
 const VISTAS = {
   geral: { rotulo: 'Visão geral', alvo: [0, 0, 0], dir: [0.55, 0.78, 0.92], dist: 30 },
   mesas: { rotulo: 'Mesas', alvo: [0, 0.8, -4.4], dir: [0, 1.05, 1.1], dist: 10 },
@@ -305,11 +280,12 @@ elevador.pronto();
 montarShell('sala', { fundoNeural: false });
 
 const relogio = new THREE.Clock();
-let quadros = 0, desde = performance.now();
-window.__a9 = { cena, camera, controles, renderer, escritorio, pessoas, tapetes, fps: null };
+let quadros = 0, desde = performance.now(), ultimoRotulo = 0;
+window.__a9 = { cena, camera, controles, renderer, escritorio, pessoas, tapetes, get vida() { return vida; }, fps: null };
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(0.05, relogio.getDelta());
-  for (const p of pessoas) p.mixer?.update(dt);
+  const dt = Math.min(0.05, relogio.getDelta()), t0 = performance.now();
+  vida?.atualizar(dt);
+  if (t0 - ultimoRotulo > 1500) { atualizarRotulos(); ultimoRotulo = t0; }
   if (voo) { voo.t = Math.min(1, voo.t + dt / 0.9); const e = 1 - (1 - voo.t) ** 3; camera.position.lerpVectors(voo.deP, voo.paraP, e); controles.target.lerpVectors(voo.deA, voo.paraA, e); if (voo.t >= 1) voo = null; }
   controles.update();
   renderer.render(cena, camera);

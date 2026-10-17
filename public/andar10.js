@@ -9,6 +9,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { criarEscritorio } from './sala/cena.js';
 import { criarHudTorre } from './sala/torre-hud.js';
+import { ligarBotaoTorre, ligarCliques, montarFicha } from './sala/ficha-andar.js';
+import { criarVida, textoDoEstado } from './sala/vida.js';
 import { carregarBase, criarPersonagem } from './sala/personagens.js';
 import { movimentoReduzido } from './ui/conforto.js';
 import { montarShell } from './ui/shell.js';
@@ -238,9 +240,13 @@ setInterval(atualizarMurais, 60_000); // vira o dia sozinho à meia-noite (sem a
 const STATUS_A10 = { ocioso: 'aguardando o próximo ciclo', trabalhando: 'trabalhando', bloqueado: 'bloqueado', falhou: 'falhou', sem_sinal: 'sem sinal (ciclo parou no meio)', 'em construção': 'em construção' };
 let fabricaViva = null;
 try { fabricaViva = (await (await fetch('/api/torre')).json()).andares.find((a) => a.id === 'fabrica'); } catch { /* sem servidor: tudo "em construção" */ }
+// o estado do andar é relido a cada minuto (o Hefesto roda um ciclo por hora); a vida e a ficha leem sempre o mais novo
+setInterval(async () => { try { fabricaViva = (await (await fetch('/api/torre')).json()).andares.find((a) => a.id === 'fabrica') || fabricaViva; } catch { /* mantém o último */ } }, 60_000);
+const todos = () => (fabricaViva ? [fabricaViva.gerente, ...fabricaViva.agentes].filter((a) => a?.id) : []);
 const estadoDe = (id) => { const g = fabricaViva?.gerente?.id === id ? fabricaViva.gerente : fabricaViva?.agentes?.find((a) => a.id === id); return g?.status ? g : { status: 'em construção' }; };
 const rotuloStatus = (e) => `${STATUS_A10[e.status] || e.status}${e.status === 'trabalhando' && e.tarefa ? `: ${e.tarefa}` : ''}`;
 const pessoas = [];
+let vida = null;
 await escritorio.pronto;
 placaDeCircuito(escritorio.postos);
 // sem estantes no andar 10 (Victor, 14/10: "pode retirar"); a Sala da cobertura continua com as dela
@@ -252,6 +258,7 @@ try {
   const teste = criarPersonagem(base, '#888'); teste.grupo.updateMatrixWorld(true);
   let quadril = null; teste.raiz.traverse((o) => { if (!quadril && o.isBone && /Hips$/.test(o.name)) quadril = o; });
   const offset = quadril ? 0.56 - quadril.getWorldPosition(new THREE.Vector3()).y : -0.4;
+  const aVida = [];
   for (const ag of mural?.agentes || []) {
     const posto = escritorio.postos[ESTACAO[ag.id]];
     if (!posto) continue;
@@ -272,10 +279,26 @@ try {
     const el = document.createElement('div');
     el.className = 'rotulo-a10'; el.style.setProperty('--cor', ag.cor);
     el.innerHTML = `${esc(ag.nome)}<small>${esc(ag.papel)} · ${esc(rotuloStatus(estadoDe(ag.id)))}</small>`;
+    el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Abrir ficha de ${ag.nome}`);
+    el.addEventListener('click', () => ficha.abrir(ag.id));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ficha.abrir(ag.id); } });
+    p.grupo.userData.id = ag.id;
     const r = new CSS2DObject(el); r.position.set(0, 2.1 - offset, 0); p.grupo.add(r);
     cena.add(p.grupo); pessoas.push(p);
+    aVida.push({ id: ag.id, posto: ESTACAO[ag.id], p, info: ag, el });
   }
+  // vida: os mesmos comportamentos do Paraíso (digitar, café, reunião das 9 h), reagindo ao estado real do último ciclo do Hefesto
+  vida = criarVida({ escritorio, agentes: [], estadoDe: (id) => estadoDe(id), offsetSentado: offset, calmo });
+  for (const v of aVida) vida.adicionar(v);
 } catch (e) { console.warn('agentes do andar 10:', e.message); }
+// o texto do nome acompanha o que o agente está fazendo AGORA (só reescreve quando muda)
+function atualizarRotulos() {
+  for (const a of vida?.vivos.values() ?? []) {
+    const st = estadoDe(a.id);
+    const html = `${esc(a.info.nome)}<small>${esc(a.info.papel)} · ${esc(textoDoEstado(a, st.status === 'ocioso' ? 'aguardando o próximo ciclo' : st.status, st.tarefa))}</small>`;
+    if (a.el.__html !== html) { a.el.innerHTML = html; a.el.__html = html; }
+  }
+}
 elevador.etapa('Colocando letreiros, cabos e luzes');
 await props;
 
@@ -298,7 +321,10 @@ $('#btn-textos').addEventListener('click', () => { textosOcultos = !textosOculto
 // Torre: o mesmo HUD da Sala, com a maquete deste andar
 const torre = criarHudTorre({ maquete: escritorio.maquete, painel: $('#torre-hud') });
 torre.ligarLuzes();
-$('#btn-torre').addEventListener('click', () => { if (torre.aberto()) { torre.fechar(); $('#btn-torre').setAttribute('aria-expanded', 'false'); } else { torre.abrir(); $('#btn-torre').setAttribute('aria-expanded', 'true'); } });
+// ficha do agente e cliques (no agente: ficha; na maquete da Torre, na mesa da sala de reunião: Torre) são os mesmos de todo andar (sala/ficha-andar.js)
+const ficha = montarFicha({ painel: $('#ficha'), conteudo: $('#ficha-conteudo'), fechar: $('#fechar-ficha'), agentes: todos, rotuloStatus, torre, btnTorre: $('#btn-torre') });
+ligarCliques({ renderer, camera, objetos: () => pessoas.map((p) => p.grupo), maquete: escritorio.maquete, torre, btnTorre: $('#btn-torre'), ficha });
+ligarBotaoTorre({ btn: $('#btn-torre'), torre, ficha });
 // vistas: os mesmos pontos de vista da Sala (mesma planta); a mesa da Alva aqui é a do Hefesto
 const VISTAS = {
   geral: { rotulo: 'Visão geral', alvo: [0, 0, 0], dir: [0.55, 0.78, 0.92], dist: 30 },
@@ -331,11 +357,12 @@ elevador.pronto(); // a cena está pronta: a tela de carregamento some na hora
 montarShell('sala', { fundoNeural: false });
 
 const relogio = new THREE.Clock();
-let quadros = 0, desde = performance.now();
-window.__a10 = { cena, camera, controles, renderer, escritorio, pessoas, fps: null };
+let quadros = 0, desde = performance.now(), ultimoRotulo = 0;
+window.__a10 = { cena, camera, controles, renderer, escritorio, pessoas, get vida() { return vida; }, fps: null };
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(0.05, relogio.getDelta());
-  for (const p of pessoas) p.mixer?.update(dt);
+  const dt = Math.min(0.05, relogio.getDelta()), t0 = performance.now();
+  vida?.atualizar(dt);
+  if (t0 - ultimoRotulo > 1500) { atualizarRotulos(); ultimoRotulo = t0; }
   if (voo) { voo.t = Math.min(1, voo.t + dt / 0.9); const e = 1 - (1 - voo.t) ** 3; camera.position.lerpVectors(voo.deP, voo.paraP, e); controles.target.lerpVectors(voo.deA, voo.paraA, e); if (voo.t >= 1) voo = null; }
   controles.update();
   renderer.render(cena, camera);

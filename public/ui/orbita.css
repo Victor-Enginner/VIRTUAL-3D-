@@ -41,6 +41,8 @@
 .o-secao p { margin: 2px 0 0; font-size: 12px; color: var(--texto-2); }
 .o-link { display: inline-flex; align-items: center; gap: 6px; color: var(--texto); font-size: 12px; text-decoration: none; white-space: nowrap; }
 .o-link:hover { color: var(--ciano); }
+/* alvo de toque mínimo de 24 px (WCAG 2.2, 2.5.8): chips e links de uma linha só */
+a.selo-o, a.o-link { min-height: 24px; }
 .o-link svg { width: 14px; height: 14px; }
 
 /* painel quase preto sobre a rede */
