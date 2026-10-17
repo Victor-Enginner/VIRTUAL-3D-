@@ -2,6 +2,9 @@
 # Trava: nenhum commit entra se a verificação falhar (scripts/verificar.mjs).
 # Ativado por: git config core.hooksPath scripts/hooks  (ver docs/ESTADOS.md)
 # Commit só de documentação passa direto.
+# Silencioso quando passa (uma linha só): o relatório inteiro a cada commit enchia o contexto dos agentes de código.
 if git diff --cached --name-only | grep -qv '^docs/'; then
-  node scripts/verificar.mjs || { echo "Commit bloqueado: a verificação falhou. Corrija e tente de novo."; exit 1; }
+  saida=$(node scripts/verificar.mjs 2>&1)
+  if [ $? -ne 0 ]; then echo "$saida" | grep -E "XX|FALHOU|✖" ; echo "Commit bloqueado: a verificação falhou. Corrija e tente de novo."; exit 1; fi
+  echo "$saida" | grep -E "testes passando|VERIFICAÇÃO OK" | tr '\n' ' '; echo
 fi
