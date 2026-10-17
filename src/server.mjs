@@ -43,12 +43,14 @@ import { ARESTAS, NOS, REQUISITOS } from './tocomas/grafo.mjs';
 import { prontidao } from './tocomas/zonas.mjs';
 import { MOTIVOS, listar as listarHabilidades, mudarEstado, propor, retrato } from './tocomas/habilidades.mjs';
 import { permitido, mascarar } from './espectador.mjs';
-import { carregarAndares, estadosVivos, montarTorre, resumoDoAndar } from './torre.mjs';
+import { ANDARES_DIR, carregarAndares, estadosVivos, montarTorre, resumoDoAndar } from './torre.mjs';
 import { MEMORIA_MS, eventosDoParaiso, eventosDoRuntime, montarCerebro } from './cerebro.mjs';
 import { lerDecisoes, registrarDecisaoHumana } from './runtime-andar.mjs';
 import { classificarERegistrar, decidirFollowup, listarFollowups, proporFollowups } from './funil.mjs';
 import { carregarAgentesMd } from './agente-md.mjs';
 import { muralDoAndar } from './mural.mjs';
+import { controlavel, definirEquipe, lerEquipe } from './equipe-andar.mjs';
+import { lerFerramentas, sondar } from './ferramentas-andar.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
 // Caixa-preta: se o servidor cair, o motivo fica em data/servidor.log (em 14/10/2026 ele caiu e a janela fechou
@@ -386,6 +388,31 @@ rota('GET', '/api/agente/:id/ficha', ({ params }) => {
       processo: linhasDe(S['Processo']), entregaveis: linhasDe(S['Entregáveis']), metricas: linhasDe(S['Métricas de sucesso']), habilidades: (md.contrato?.habilidades || []).map((h) => ({ id: h.id, descricao: h.descricao, efeito: h.efeito })),
       proibido: md.contrato?.permissoes?.proibido || [] } : null,
     eventos };
+});
+
+// Equipe do andar: em espera (padrão) ou ativa. O estado fica em <runtime>/equipe.json e o processo do andar lê o mesmo arquivo.
+// Só andares com runtime.equipe_controle no andar.json têm o controle; os demais respondem controlavel:false (o botão fica desligado).
+const andarComEquipe = (id) => {
+  const andar = carregarAndares().find((a) => a.id === id);
+  if (!andar) throw new HttpError(404, 'andar desconhecido');
+  return { andar, dir: controlavel(andar) ? dirDoAndar(andar) : null };
+};
+rota('GET', '/api/andar/:id/equipe', ({ params }) => {
+  const { dir } = andarComEquipe(params.id);
+  return dir ? { controlavel: true, ...lerEquipe(dir) } : { controlavel: false, ativa: null, desde: null };
+});
+rota('POST', '/api/andar/:id/equipe', ({ params, body }) => {
+  const { andar, dir } = andarComEquipe(params.id);
+  if (!dir) throw new HttpError(409, 'este andar ainda não tem controle de equipe');
+  let e; try { e = definirEquipe(dir, body?.ativa); } catch (er) { throw new HttpError(400, er.message); }
+  registrar(db, 'alva', e.ativa ? 'retomada' : 'pausa', `${andar.nome}: equipe ${e.ativa ? 'ativada' : 'em espera'} por você`);
+  return { controlavel: true, ...e };
+});
+// Ferramentas reais do andar (menu de ícones da sala 3D), com o estado "no ar" medido agora.
+rota('GET', '/api/andar/:id/ferramentas', async ({ params }) => {
+  const andar = carregarAndares().find((a) => a.id === params.id);
+  if (!andar) throw new HttpError(404, 'andar desconhecido');
+  return { ferramentas: await sondar(lerFerramentas(path.join(ANDARES_DIR, andar.id))) };
 });
 
 // Produtos de um andar com runtime (ex.: vídeos do andar 10) e a decisão do Victor sobre cada um.

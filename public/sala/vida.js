@@ -20,7 +20,8 @@ const eixoY = new THREE.Vector3(0, 1, 0), giroAlvo = new THREE.Quaternion();
 
 // agentes: [{ id, posto (id da estação na planta), p (personagem de personagens.js), info:{nome,papel,cor} }]
 // estadoDe(id) → { status: 'trabalhando'|'ocioso'|..., tarefa? }  ·  offsetSentado: altura do quadril sentado (a cena mede)
-export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo = false }) {
+// emEspera(): a equipe do andar ainda não foi ativada pelo Victor → todos ficam sentados nas mesas, sem café nem reunião (só se ninguém trabalha)
+export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo = false, emEspera = () => false }) {
   const multidao = criarMultidao(escritorio.grade);
   const P = escritorio.pontos, G = escritorio.grade;
   // mesmos lugares do Paraíso: café na copa (balcão + roda) e reunião (cadeiras primeiro; quem sobra fica em pé)
@@ -93,6 +94,7 @@ export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo 
     a.bloco = blocoAgora(a.plano, hoje);
     // calmo: ninguém sai da mesa (o plano do dia e o café ficam de fora); o resto da lógica é a mesma
     const dec = calmo ? { estado: trabalhando ? 'trabalhando' : 'na_mesa', destino: 'mesa' }
+      : emEspera() && !trabalhando ? { estado: 'espera', destino: 'mesa' }
       : proximoEstado({ trabalhando, pausadoGlobal: false, ultimaAtividade: a.ultimaAtividade, ultimaAtividadeEquipe, pontoDePausa: a.pontoDePausa, bloco: a.bloco, cafeBloqueadoAte: a.cafeBloqueadoAte }, t);
     if (dec.estado === 'pausa') { // café curto e raro
       if (!a.cafeFimEm) a.cafeFimEm = t + sortear(CAFE_DURACAO_MS);

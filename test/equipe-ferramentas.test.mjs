@@ -1,0 +1,65 @@
+// Equipe do andar (em espera por padrão) e menu de ferramentas reais do andar 9.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { controlavel, definirEquipe, lerEquipe } from '../src/equipe-andar.mjs';
+import { lerFerramentas, sondar } from '../src/ferramentas-andar.mjs';
+import { textoDoEstado } from '../public/sala/vida-texto.js';
+
+const ler = (rel) => fs.readFileSync(fileURLToPath(new URL(`../${rel}`, import.meta.url)), 'utf8');
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'equipe-'));
+
+test('a equipe sobe em espera, só vira ativa quando o Victor pede e o estado fica no runtime do andar', () => {
+  const dir = tmp();
+  assert.deepEqual(lerEquipe(dir), { ativa: false, desde: null }); // sem arquivo: nunca foi ativada
+  const e = definirEquipe(dir, true, new Date('2026-10-17T12:00:00Z'));
+  assert.deepEqual(lerEquipe(dir), { ativa: true, desde: '2026-10-17T12:00:00.000Z' });
+  assert.equal(e.ativa, true);
+  definirEquipe(dir, false);
+  assert.equal(lerEquipe(dir).ativa, false);
+  assert.throws(() => definirEquipe(dir, 'sim'), /true ou false/);
+  fs.writeFileSync(path.join(dir, 'equipe.json'), '{quebrado');
+  assert.equal(lerEquipe(dir).ativa, false); // arquivo corrompido nunca liga a equipe
+});
+
+test('só o andar 9 declara o controle de equipe (os outros não fingem ter botão)', () => {
+  const andar = (id) => JSON.parse(ler(`andares/${id}/andar.json`));
+  assert.equal(controlavel(andar('canais')), true);
+  assert.equal(controlavel(andar('fabrica')), false);
+  assert.equal(controlavel(andar('automacao')), false);
+  const nabu = fs.readFileSync(fileURLToPath(new URL('../../andar-canais/scripts/nabu-rodar.mjs', import.meta.url)), 'utf8');
+  assert.match(nabu, /lerEquipe\(path\.join\(raiz, 'data'\)\)\.ativa/, 'o ciclo do Nabu precisa respeitar a espera');
+  assert.match(nabu, /--forcar/);
+});
+
+test('ferramentas: só endereço local, só o que está no JSON, e "no ar" vem da sonda (nunca escrito à mão)', async () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'ferramentas.json'), JSON.stringify({ ferramentas: [
+    { id: 'a', nome: 'A', url: 'http://127.0.0.1:41400/', icone: 'voz' },
+    { id: 'b', nome: 'B', url: 'https://exemplo.com/' }, // fora da máquina: descartada
+    { id: 'c', nome: 'C', url: 'http://127.0.0.1.exemplo.com/' }, // truque de domínio: descartada
+    { nome: 'sem id', url: 'http://127.0.0.1:1/' }] }));
+  const lista = lerFerramentas(dir);
+  assert.deepEqual(lista.map((f) => f.id), ['a']);
+  const buscar = async (url) => { if (url.includes('41400')) throw new Error('recusou'); return {}; };
+  assert.equal((await sondar(lista, { buscar }))[0].no_ar, false);
+  assert.equal((await sondar(lista, { buscar: async () => ({}) }))[0].no_ar, true);
+  assert.deepEqual(lerFerramentas(tmp()), []);
+  const real = lerFerramentas(fileURLToPath(new URL('../andares/canais', import.meta.url)));
+  assert.ok(real.length >= 3 && real.every((f) => /^http:\/\/127\.0\.0\.1:\d+\/$/.test(f.url)));
+  assert.ok(!real.some((f) => /darkflix|autosocial/i.test(f.id + f.nome)), 'só ferramenta que existe de verdade entra no menu');
+});
+
+test('sala: o montador liga o botão de equipe, o menu de ferramentas e a espera da vida; em espera ninguém sai da mesa', () => {
+  const m = ler('public/sala/montar-andar.js'), v = ler('public/sala/vida.js');
+  assert.match(m, /ligarEquipe\(\{ btn: \$\('#btn-pausa'\)/);
+  assert.match(m, /montarFerramentas\(\{ palco/);
+  assert.match(m, /emEspera: \(\) => equipe\.espera/);
+  assert.match(v, /emEspera\(\) && !trabalhando \? \{ estado: 'espera', destino: 'mesa' \}/);
+  assert.equal(textoDoEstado({ estado: 'espera' }), 'Em espera: aguardando você ativar a equipe');
+  const p = ler('public/sala/painel-andar.js');
+  assert.doesNotMatch(p, /speechSynthesis|AudioContext|autoplay|setInterval/i);
+});

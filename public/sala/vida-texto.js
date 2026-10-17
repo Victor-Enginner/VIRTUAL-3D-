@@ -4,6 +4,7 @@ export function textoDoEstado(a, status = 'ocioso', tarefa = null) {
   return {
     trabalhando: tarefa || 'Trabalhando',
     na_mesa: status === 'ocioso' ? 'Na mesa, aguardando a próxima pauta' : status,
+    espera: 'Em espera: aguardando você ativar a equipe',
     pausa: 'Tomando um café',
     apresentando: a.bloco?.atividade === 'reuniao' ? 'Conduz a reunião diária' : 'Apresentando',
     reuniao: 'Na reunião diária',

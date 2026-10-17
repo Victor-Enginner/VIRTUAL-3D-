@@ -16,6 +16,7 @@ import { montarShell } from '../ui/shell.js';
 import { abrirElevador, ligarLinks } from '../ui/elevador.js';
 import { ligarBotaoTorre, ligarCliques, montarFicha } from './ficha-andar.js';
 import { criarVida, textoDoEstado } from './vida.js';
+import { ligarEquipe, montarFerramentas } from './painel-andar.js';
 import { ehTapete, estacaoDoAgente, pegadaDeTapete } from '../andar-tema.js';
 
 const $ = (s) => document.querySelector(s);
@@ -39,6 +40,12 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
   try { andarVivo = await lerAndar(); } catch { /* sem servidor: sala vazia, dito na linha de status */ }
   const todos = () => (andarVivo ? [andarVivo.gerente, ...andarVivo.agentes].filter((a) => a?.id) : []);
   const rotuloStatus = (e) => `${STATUS[e.status] || e.status}${e.status === 'trabalhando' && e.tarefa ? `: ${e.tarefa}` : ''}`;
+
+  // menu em barra de vidro sobre a cena (em vez da faixa preta do topo) + o botão "Ativar equipe" e o menu de ferramentas, ligados ao servidor
+  document.querySelector('.principal.sala')?.classList.add('flutuante');
+  const equipe = { espera: false };
+  ligarEquipe({ btn: $('#btn-pausa'), id, aoMudar: (e) => { equipe.espera = e.espera; } }).then((e) => { equipe.espera = e.espera; });
+  montarFerramentas({ palco: document.querySelector('.palco'), id });
 
   // ---------------------------------------------------------- renderização, câmera e luz fixa
   const alvo = $('#cena');
@@ -202,7 +209,7 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
       cena.add(p.grupo); pessoas.push(p);
       aVida.push({ id: ag.id, posto: postoId, p, info: ag, el });
     }
-    vida = criarVida({ escritorio, agentes: [], estadoDe: (aid) => todos().find((a) => a.id === aid), offsetSentado: offset, calmo });
+    vida = criarVida({ escritorio, agentes: [], estadoDe: (aid) => todos().find((a) => a.id === aid), offsetSentado: offset, calmo, emEspera: () => equipe.espera });
     for (const v of aVida) vida.adicionar(v);
   } catch (e) { console.warn(`agentes do andar ${numero}:`, e.message); }
   function atualizarRotulos() {

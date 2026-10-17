@@ -42,3 +42,44 @@
 .metricas .m-lima strong { color: var(--acento); text-shadow: 0 0 22px #b7ff0050; }
 .resumo-base .regras li { border: 0; background: rgb(255 255 255 / .07); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12); }
 .resumo-base .estado { border-radius: 999px; padding: 2px 9px; background: rgb(255 255 255 / .12); }
+
+/* ---- andar montado (sala/montar-andar.js): sem faixa preta. A cena ocupa a tela toda e o menu vira uma barra de vidro flutuando sobre ela ---- */
+.principal.sala.flutuante { position: relative; }
+.flutuante .palco { position: absolute; inset: 0; }
+.flutuante .cabecalho { position: absolute; inset: 12px 14px auto 14px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; pointer-events: none; flex-wrap: wrap; }
+.flutuante .cabecalho > * { pointer-events: auto; }
+.flutuante .abrir-menu { display: none; }
+.flutuante .titulo { padding: 8px 18px 9px; border-radius: 22px; background: var(--v-fundo); box-shadow: var(--v-sombra); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); }
+.flutuante .titulo h1 { font-size: 15px; line-height: 1.2; margin: 0; }
+.flutuante .titulo .saude { font-size: 11.5px; margin: 2px 0 0; }
+.flutuante .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; padding: 6px; border-radius: 999px; background: var(--v-fundo); box-shadow: var(--v-sombra); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); }
+.flutuante .acoes .btn, .flutuante .acoes .btn:not(.primario) { min-height: 34px; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 999px;
+  transition: background 160ms, transform 160ms, box-shadow 160ms, color 160ms; }
+.flutuante .acoes .btn:hover:not(:disabled) { background: rgb(255 255 255 / .14); transform: translateY(-1px); }
+.flutuante .acoes .btn:active:not(:disabled) { transform: scale(.94); background: rgb(255 255 255 / .22); } /* sente o clique, como um controle */
+.flutuante .acoes .btn:disabled { opacity: .45; cursor: not-allowed; }
+.flutuante .acoes .btn.primario { background: var(--acento); color: #0b0f06; box-shadow: 0 0 0 1px rgb(183 255 0 / .6), 0 6px 18px rgb(183 255 0 / .22); }
+.flutuante .acoes .btn.primario:hover:not(:disabled) { background: #c8ff3a; }
+
+/* menu de ferramentas: botão redondo no canto, grade de ícones ao abrir (só ferramentas reais, estado medido pelo servidor) */
+.ferramentas { position: absolute; right: 14px; bottom: 44px; z-index: 7; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.ferramentas-botao { width: 52px; height: 52px; border: 0; border-radius: 50%; cursor: pointer; color: var(--texto); background: var(--v-fundo); box-shadow: var(--v-sombra);
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); display: grid; place-items: center; transition: transform 160ms, background 160ms; }
+.ferramentas-botao:hover { transform: translateY(-2px); background: rgb(255 255 255 / .16); }
+.ferramentas-botao:active { transform: scale(.92); }
+.ferramentas-botao[aria-expanded="true"] { color: var(--acento); box-shadow: inset 0 0 0 1px rgb(183 255 0 / .45), var(--v-sombra); }
+.ferramentas-botao svg, .ferramenta svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ferramentas-painel { width: min(340px, calc(100vw - 28px)); padding: 16px; border-radius: 26px; background: var(--v-fundo); box-shadow: var(--v-sombra); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); }
+.ferramentas-painel h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--texto-3); font-weight: 600; }
+.ferramentas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.ferramenta { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 10px; text-align: center; text-decoration: none; color: var(--texto); border-radius: 20px; background: rgb(255 255 255 / .08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); transition: transform 160ms, background 160ms; }
+.ferramenta strong { font-size: 12.5px; font-weight: 600; }
+.ferramenta small { font-size: 11px; color: var(--texto-3); }
+.ferramenta.no-ar { color: var(--texto); }
+.ferramenta.no-ar small { color: var(--acento); }
+.ferramenta.no-ar:hover { transform: translateY(-2px); background: rgb(255 255 255 / .15); }
+.ferramenta.no-ar:active { transform: scale(.95); }
+.ferramenta.desligada { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .flutuante .acoes .btn, .ferramentas-botao, .ferramenta { transition: none; } .flutuante .acoes .btn:hover, .flutuante .acoes .btn:active, .ferramentas-botao:hover, .ferramenta:hover { transform: none; } }
+@media (max-width: 640px) { .flutuante .cabecalho { inset: 8px 8px auto 8px; } .ferramentas { right: 8px; } }

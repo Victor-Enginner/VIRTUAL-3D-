@@ -71,6 +71,7 @@
   ],
   "runtime": {
     "estado": "../andar-canais/data",
+    "equipe_controle": true,
     "ciclo": "npm run nabu -- <pauta.json> [--render] | npm run nabu -- --conferir (em andar-canais)"
   }
 }
