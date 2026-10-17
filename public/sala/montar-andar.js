@@ -217,7 +217,8 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
     const w = alvo.clientWidth, h = alvo.clientHeight;
     renderer.setSize(w, h); rotulos.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
-  addEventListener('resize', ajustar); ajustar();
+  // observa o próprio palco (não só a janela): a barra lateral do shell aparece depois e deixava uma faixa preta à direita
+  addEventListener('resize', ajustar); new ResizeObserver(ajustar).observe(alvo); ajustar();
 
   // ---------------------------------------------------------- os mesmos controles do Paraíso
   const CHAVE_TEXTOS = 'prospector.sala.sem-textos';
