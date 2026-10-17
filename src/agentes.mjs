@@ -672,11 +672,14 @@ export function abrirExpediente(db) {
     }
   }
   const b = briefing(db);
-  const msg = `Equipe em espera: dê um comando de prospecção para começar · ${b.para_aprovar} mensagem(ns) esperando sua aprovação · ${b.enviados_hoje}/${b.limite} envios hoje`;
+  const msg = mensagemDeEspera(b);
   // cada vez que o servidor liga repetia o mesmo aviso na Sala (3 iguais seguidos em 11/10): só registra se mudou
   const ultimo = db.prepare("SELECT msg FROM eventos WHERE agente = 'alva' AND tipo = 'briefing' ORDER BY id DESC LIMIT 1").get();
   if (ultimo?.msg !== msg) registrar(db, 'alva', 'briefing', msg, { dados: b });
 }
+
+// Decisão do Victor (17/10/2026): o Paraíso SEMPRE sobe em espera, inclusive quando o Alethe abre; a Alva avisa o que espera por ele.
+export const mensagemDeEspera = (b) => `Equipe em espera — ${b.para_aprovar} para aprovar · dê um comando de prospecção para começar · ${b.enviados_hoje}/${b.limite} envios hoje`;
 
 export function briefing(db) {
   // números da SESSÃO ATIVA: a sessão nova começa zerada também no resumo (antes mostrava o total de todas)
