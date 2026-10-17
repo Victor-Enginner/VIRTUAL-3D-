@@ -175,7 +175,10 @@ Passo 7: `src/tocomas/grafo-comum.mjs` + `$defs.grafo` no schema; `tocomas/grafo
 Passo 9 (parcial): `scripts/medicao-sala.mjs` mede os GLB e as posições da cena (`test/sala-espacial.test.mjs`): sem móvel fora da sala nem sobreposto.
 Não cobre o kit Kenney, a colisão do agente andando nem a altura do assento (item 132 aberto).
 Passo 5 (feito, resultado negativo): o OneJev1.5-4B não roda na RX 580 (ver `docs/estudos/25-jev-decision-index.md`).
-Pendentes por decisão ou autorização do Victor: 1 (lote real), 3 (Paraíso ligado), 8 (mexe em `andar-fabrica`).
+Passo 3 (feito): decisão registrada no `CLAUDE.md`; o Paraíso sempre sobe em espera e a Alva avisa "Equipe em espera — N para aprovar" (commit `1af78e6`).
+Passo 8 (feito, no repositório `andar-fabrica`, commits `03cb9a9` e `0848dd7`, 24/24 testes): cada evidência da Íris traz `valido_ate` (30 dias); evidência vencida
+não sustenta nota e a ficha vira `revalidar` (contada no resumo do Hefesto), em vez de ser julgada. O ciclo horário do Alethe passa a usar o código novo no próximo ciclo.
+Pendente só do Victor: 1 (lote real).
 Operação real: o Victor roda tudo pelo Alethe (`iniciar-alethe.bat`); cada pasta é um projeto separado que se liga aos outros por
 arquivo de estado (`runtime.estado`) e pela Torre, `andar-fabrica` e `andar-canais` importam `VIRTUAL-3D/src/runtime-andar.mjs` e gravam o estado que a Torre lê.
 
