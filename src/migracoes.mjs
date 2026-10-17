@@ -5,6 +5,7 @@
 //  - banco de versão MAIOR que o código é recusado (nunca rebaixar dados sem querer)
 import fs from 'node:fs';
 import path from 'node:path';
+import { hashDaAprovacao } from './envio/aprovacao.mjs';
 
 const temColuna = (db, tabela, col) => db.prepare(`PRAGMA table_info(${tabela})`).all().some((c) => c.name === col);
 export const adicionarColuna = (db, tabela, col, tipo) => { if (!temColuna(db, tabela, col)) db.exec(`ALTER TABLE ${tabela} ADD COLUMN ${col} ${tipo}`); };
@@ -47,6 +48,12 @@ export const MIGRACOES = [
   { v: 11, nome: 'campanhas de território com bandit (ramo x estado inteiro) e o histórico de cada escolha; as tabelas vêm do SCHEMA', up() {} },
   { v: 12, nome: 'seguranca: auditoria passiva do Etbaal por lead (achados com evidência); a tabela vem do SCHEMA', up() {} },
   { v: 13, nome: 'demonstracoes: mini-site do Repass por lead (item 101); a tabela vem do SCHEMA', up() {} },
+  { v: 14, nome: 'envios.hash_aprovado: aprovação amarrada a {lead, telefone, texto}; o que já estava aprovado ganha o hash do que está na fila', up(db) {
+    adicionarColuna(db, 'envios', 'hash_aprovado', 'TEXT');
+    for (const e of db.prepare("SELECT id, lead_id, telefone, texto FROM envios WHERE status = 'aprovado' AND hash_aprovado IS NULL").all()) {
+      db.prepare('UPDATE envios SET hash_aprovado = ? WHERE id = ?').run(hashDaAprovacao({ leadId: e.lead_id, telefone: e.telefone, texto: e.texto }), e.id);
+    }
+  } },
 ];
 export const VERSAO_ATUAL = MIGRACOES.at(-1).v;
 

@@ -4,6 +4,7 @@ import { abrirBanco, lerAjustes, salvarAjustes } from '../src/db.mjs';
 import { avancarEstado, conversaDoLead, emEnvio, envioPausadoPelaConexao, estadoDoRecibo, jaRegistrada, registrarConexao, registrarMensagem, resumoDeEntrega } from '../src/conversa.mjs';
 import { lerEvento } from '../src/envio/canal.mjs';
 import { despachar, receberMensagem } from '../src/agentes.mjs';
+import { hashDaAprovacao } from '../src/envio/aprovacao.mjs';
 
 function banco(etapa = 'enviado') {
   const db = abrirBanco(':memory:');
@@ -12,7 +13,7 @@ function banco(etapa = 'enviado') {
 }
 const saida = (db, waId, extra = {}) => registrarMensagem(db, { leadId: 'L1', telefone: '5516999990001', direcao: 'saida', origem: 'sistema', texto: 'Oi', waId, status: 'enviada', ...extra });
 const liberarEnvio = (db) => salvarAjustes(db, { ...lerAjustes(db), envio: { ...lerAjustes(db).envio, so_escuta: false, janela_inicio_h: 0, janela_fim_h: 24, dias_semana: [0, 1, 2, 3, 4, 5, 6] } });
-const enfileirar = (db) => db.prepare("INSERT INTO envios (lead_id, telefone, texto, status, criado_em) VALUES ('L1', '5516999990001', 'Olá!', 'aprovado', 't')").run();
+const enfileirar = (db) => db.prepare("INSERT INTO envios (lead_id, telefone, texto, status, criado_em, hash_aprovado) VALUES ('L1', '5516999990001', 'Olá!', 'aprovado', 't', ?)").run(hashDaAprovacao({ leadId: 'L1', telefone: '5516999990001', texto: 'Olá!' }));
 const ctx = { tarefa() {}, usar() {} };
 
 test('mensagem com o mesmo wa_id não duplica (webhook que repete)', () => {

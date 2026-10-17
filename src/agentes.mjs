@@ -29,6 +29,8 @@ import { CONFIG } from './config.mjs';
 import { avaliarEnvio, inicioDoDia, intervaloAleatorioMs, limiteDoChip } from './envio/politica.mjs';
 import { enviarTexto, openwaConfigurado, PEDIU_PARA_SAIR, saudeOpenwa } from './envio/openwa.mjs';
 import { canal } from './envio/canal.mjs';
+import { conferirAprovacao, hashDaAprovacao } from './envio/aprovacao.mjs';
+import { primeiraTrava } from './envio/travas.mjs';
 import { IDIOMAS, idiomaDoLead, remetenteDoIdioma } from './idiomas.mjs';
 import { normalizarTelefoneDoPais } from './paises.mjs';
 import { aprender, caracteristicas, contribuicoes, lerCabecas, misturar } from './aprendizado.mjs';
@@ -475,7 +477,8 @@ export function aprovarEnvio(db, leadId, texto, quem = 'operador') {
   // se você mexeu no texto ao aprovar, o original da Maia fica guardado. Compara com a versão JÁ validada: a linha do SAIR
   // e a limpeza de links são do sistema, não edição sua, e não podem sujar o dado de treino.
   if (!igualTexto(msg, validarMensagem(lead.mensagem, ajustes, idioma).texto)) registrarEdicao(db, lead, msg);
-  db.prepare("INSERT INTO envios (lead_id, telefone, texto, status, criado_em) VALUES (?, ?, ?, 'aprovado', ?)").run(lead.id, lead.telefone, msg, agora());
+  db.prepare("INSERT INTO envios (lead_id, telefone, texto, status, criado_em, hash_aprovado) VALUES (?, ?, ?, 'aprovado', ?, ?)")
+    .run(lead.id, lead.telefone, msg, agora(), hashDaAprovacao({ leadId: lead.id, telefone: lead.telefone, texto: msg }));
   db.prepare("UPDATE leads SET etapa = 'aprovado', mensagem = ?, atualizado_em = ? WHERE id = ?").run(msg, agora(), lead.id);
   registrar(db, 'leo', 'aprovado', `${lead.nome} entrou na fila de envio (${quem})`, { lead_id: lead.id });
   // só a aprovação humana ensina o gosto do operador; a automática não é sinal
@@ -504,19 +507,32 @@ export function situacaoDoEnvio(db) {
 
 // `dep` existe para o teste provar que, em modo só escuta, nada é enviado.
 export async function despachar(db, ctx, dep = { configurado: openwaConfigurado, saude: saudeOpenwa, enviar: enviarTexto }) {
-  // modo só escuta (padrão): o Leo nunca envia sozinho, mesmo com o WhatsApp conectado
   const ajustes = lerAjustes(db);
-  if (ajustes.envio.so_escuta !== false) return false;
-  const pendente = db.prepare("SELECT e.*, l.nome FROM envios e JOIN leads l ON l.id = e.lead_id WHERE e.status = 'aprovado' AND l.sessao_id IS ? ORDER BY e.id LIMIT 1").get(idSessaoAtiva(db));
+  const pendente = db.prepare("SELECT e.*, l.nome, l.etapa AS lead_etapa, l.telefone AS lead_telefone FROM envios e JOIN leads l ON l.id = e.lead_id WHERE e.status = 'aprovado' AND l.sessao_id IS ? ORDER BY e.id LIMIT 1").get(idSessaoAtiva(db));
   if (!pendente || !dep.configurado()) return false;
-  // restrição da conta ou laço de reconexão (eventos do provedor): não insiste, o Painel mostra o motivo
-  if (envioPausadoPelaConexao(db)) return false;
-  // sessão desconectada não pode virar "erro" no envio: espera o WhatsApp voltar
-  if (!(await dep.saude()).ok) return false;
   const prox = lerFlag(db, 'proximo_envio_em', null);
-  const aval = avaliarEnvio({ agora: new Date(), enviadosHoje: enviadosHoje(db), proximoPermitido: prox ? new Date(prox) : null, cfg: ajustes.envio, limiteHoje: limiteHoje(ajustes.envio) });
-  if (!aval.pode) {
-    db.prepare('UPDATE envios SET agendado_para = ? WHERE id = ?').run(aval.proximo.toISOString(), pendente.id);
+  // as travas vêm de src/envio/travas.mjs na ordem da pilha: a primeira que segura vence (opt-out > aprovação > só escuta > conexão > sessão > ritmo)
+  let aval = null;
+  const trava = await primeiraTrava({
+    opt_out: () => pendente.lead_etapa === 'nao_contatar' && 'este contato pediu para não receber mensagens',
+    aprovacao: () => conferirAprovacao(pendente, { telefone: pendente.lead_telefone }),
+    // modo só escuta (padrão): o Leo nunca envia sozinho, mesmo com o WhatsApp conectado
+    so_escuta: () => ajustes.envio.so_escuta !== false && 'modo só escuta',
+    // restrição da conta ou laço de reconexão (eventos do provedor): não insiste, o Painel mostra o motivo
+    conexao: () => envioPausadoPelaConexao(db),
+    // sessão desconectada não pode virar "erro" no envio: espera o WhatsApp voltar
+    sessao: async () => !(await dep.saude()).ok && 'WhatsApp desconectado',
+    ritmo: () => {
+      aval = avaliarEnvio({ agora: new Date(), enviadosHoje: enviadosHoje(db), proximoPermitido: prox ? new Date(prox) : null, cfg: ajustes.envio, limiteHoje: limiteHoje(ajustes.envio) });
+      return !aval.pode && aval.motivo;
+    },
+  });
+  if (trava) {
+    // opt-out e aprovação alterada tiram o envio da fila (e dizem por quê); as outras só esperam
+    if (trava.trava === 'opt_out' || trava.trava === 'aprovacao') {
+      db.prepare("UPDATE envios SET status = 'cancelado', resposta = ? WHERE id = ?").run(json({ trava: trava.trava, motivo: trava.motivo }), pendente.id);
+      registrar(db, 'leo', trava.trava === 'opt_out' ? 'opt_out' : 'aprovacao_alterada', `${pendente.nome}: envio cancelado — ${trava.motivo}`, { lead_id: pendente.lead_id });
+    } else if (trava.trava === 'ritmo') db.prepare('UPDATE envios SET agendado_para = ? WHERE id = ?').run(aval.proximo.toISOString(), pendente.id);
     return false;
   }
   ctx.tarefa('leo', `Enviando para ${pendente.nome}`);
