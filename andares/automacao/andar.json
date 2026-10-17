@@ -4,9 +4,9 @@
   "rotulo": "Andar 7",
   "nome": "Templates de Automação",
   "tipo": "pessoal",
-  "status": "em_construcao",
+  "status": "ativo",
   "cena": null,
-  "missao": "Transformar os nichos validados pelo andar 10 em templates de automação prontos para vender, integrados só por API oficial.",
+  "missao": "Transformar os nichos validados pelo andar 10 em templates de automação (fluxo n8n + guia) para vender no Notion e no site Systèmes, integrados só por API oficial. O preço e o teste ponta a ponta são do Victor; nada é publicado sem ele.",
   "cultura": "Astecas — calendários, ciclos e códices",
   "gerente": {
     "id": "quetzalcoatl",
@@ -49,6 +49,13 @@
   "licoes": [
     "Template nasce de nicho com evidência do andar 10",
     "Integração só por API oficial",
-    "Sem teste ponta a ponta, não vende"
-  ]
+    "Sem teste ponta a ponta, não vende",
+    "Preço é decisão do Victor: sem preço, o pacote não sai",
+    "O QA nunca marca \"testado\": o teste de verdade é o do Victor no n8n"
+  ],
+  "repositorio": "andar-automacao (repositório local ao lado) · venda: Notion + site Systèmes Cyber-Physiques",
+  "runtime": {
+    "estado": "../andar-automacao/data",
+    "ciclo": "npm run quetzalcoatl -- <processo.json> (em andar-automacao)"
+  }
 }
