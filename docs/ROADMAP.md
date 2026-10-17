@@ -192,8 +192,8 @@ Conjunto fixo de leads de teste, métricas de calibração das decisões (`[R:62
 128. Agentes do Configurador com cor e nome na cadeira `[C]`
 129. ✅ Animação de comemoração quando um lead responde `[C]`
 130. Reunião real: quando o briefing roda, todos vão à mesa de reunião `[C]`
-131. Colisão melhor (agentes não atravessam a mesa de centro) `[C]`
-132. Pose sentada ajustada à altura real da cadeira gamer `[C]`
+131. Colisão melhor (agentes não atravessam a mesa de centro) `[C]` · **parcial**: `scripts/medicao-sala.mjs` + `test/sala-espacial.test.mjs` provam que nenhum móvel de chão dos GLB do Victor sai da sala nem se sobrepõe a outro; a colisão do agente andando segue sem teste (precisa de navegador)
+132. Pose sentada ajustada à altura real da cadeira gamer `[C]` · **aberto**: a altura do assento não sai da caixa do GLB; precisa medir no navegador
 133. Mais animações Mixamo (alongar, beber café) — só de fonte com licença clara `[C]`
 134. Teste visual automatizado (screenshot comparado) `[R:141]` Playwright
 135. Estudo WebGPU (renderer three.js WebGPU) `[R:217]` vgpu

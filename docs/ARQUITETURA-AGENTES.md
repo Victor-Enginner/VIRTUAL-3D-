@@ -166,13 +166,18 @@ Nada disso gera lead; é qualidade da Sala, prioridade baixa frente a §5.
 
 ## 5. Próximos passos, em ordem (pequenos e verificáveis)
 
-**Andamento (17/10/2026):** passos **2, 4 e 6 feitos** (commits `c87020d` e `fbb0a78`; `npm run verificar` com 396 testes).
+**Andamento (17/10/2026):** passos **2, 4, 6, 7 e 9 (parcial) feitos** (commits `c87020d` e `fbb0a78`; `npm run verificar` com 396 testes).
 Passo 2: `src/funil.mjs` + `test/funil.test.mjs` (falta a tela de follow-ups no Painel; a API `/api/followups` existe).
 Passo 4: `src/envio/aprovacao.mjs` (hash de {lead, telefone, texto}; migração 14 preenche o que já estava aprovado).
 Passo 6: `src/envio/travas.mjs` (ordem provada em `test/travas.test.mjs`; `despachar` agora usa a pilha e o opt-out vence tudo).
-Pendentes por decisão ou autorização do Victor: 1 (lote real), 3 (Paraíso ligado), 5 (baixar o modelo), 8 (mexe em `andar-fabrica`).
+Passo 7: `src/tocomas/grafo-comum.mjs` + `$defs.grafo` no schema; `tocomas/grafo.mjs` e `runtime-andar.mjs` usam o mesmo contrato e a mesma regra de aresta
+(`test/grafo-comum.test.mjs`; `andar-fabrica` 21/21 e `andar-canais` 10/10 continuam passando, pois importam o `runtime-andar.mjs`).
+Passo 9 (parcial): `scripts/medicao-sala.mjs` mede os GLB e as posições da cena (`test/sala-espacial.test.mjs`): sem móvel fora da sala nem sobreposto.
+Não cobre o kit Kenney, a colisão do agente andando nem a altura do assento (item 132 aberto).
+Passo 5 (feito, resultado negativo): o OneJev1.5-4B não roda na RX 580 (ver `docs/estudos/25-jev-decision-index.md`).
+Pendentes por decisão ou autorização do Victor: 1 (lote real), 3 (Paraíso ligado), 8 (mexe em `andar-fabrica`).
 Operação real: o Victor roda tudo pelo Alethe (`iniciar-alethe.bat`); cada pasta é um projeto separado que se liga aos outros por
-arquivo de estado (`runtime.estado`) e pela Torre, sem importar código um do outro.
+arquivo de estado (`runtime.estado`) e pela Torre, `andar-fabrica` e `andar-canais` importam `VIRTUAL-3D/src/runtime-andar.mjs` e gravam o estado que a Torre lê.
 
 Cada passo diz como saber que acabou. Os 1–3 atacam o objetivo (leads qualificados, aprovações, respostas); 4–6, a robustez;
 7–9, o que o Victor pediu de arquitetura.
