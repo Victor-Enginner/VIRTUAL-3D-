@@ -20,8 +20,10 @@ const eixoY = new THREE.Vector3(0, 1, 0), giroAlvo = new THREE.Quaternion();
 
 // agentes: [{ id, posto (id da estação na planta), p (personagem de personagens.js), info:{nome,papel,cor} }]
 // estadoDe(id) → { status: 'trabalhando'|'ocioso'|..., tarefa? }  ·  offsetSentado: altura do quadril sentado (a cena mede)
-// emEspera(): a equipe do andar ainda não foi ativada pelo Victor → todos ficam sentados nas mesas, sem café nem reunião (só se ninguém trabalha)
-export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo = false, emEspera = () => false }) {
+// emEspera(): a equipe do andar ainda não foi ativada pelo Victor → todos ficam sentados nas mesas, sem café nem reunião.
+// equipeAtiva(): o Victor ativou a equipe ("estamos trabalhando") → todos sentados nas cadeiras e DIGITANDO, ninguém sai da mesa para café ou reunião.
+// Nos dois casos quem o runtime marca como trabalhando segue trabalhando. Sem esses controles (andares sem botão de equipe) vale a rotina normal.
+export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo = false, emEspera = () => false, equipeAtiva = () => false }) {
   const multidao = criarMultidao(escritorio.grade);
   const P = escritorio.pontos, G = escritorio.grade;
   // mesmos lugares do Paraíso: café na copa (balcão + roda) e reunião (cadeiras primeiro; quem sobra fica em pé)
@@ -94,6 +96,7 @@ export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo 
     a.bloco = blocoAgora(a.plano, hoje);
     // calmo: ninguém sai da mesa (o plano do dia e o café ficam de fora); o resto da lógica é a mesma
     const dec = calmo ? { estado: trabalhando ? 'trabalhando' : 'na_mesa', destino: 'mesa' }
+      : equipeAtiva() ? { estado: trabalhando ? 'trabalhando' : 'ativa', destino: 'mesa' }
       : emEspera() && !trabalhando ? { estado: 'espera', destino: 'mesa' }
       : proximoEstado({ trabalhando, pausadoGlobal: false, ultimaAtividade: a.ultimaAtividade, ultimaAtividadeEquipe, pontoDePausa: a.pontoDePausa, bloco: a.bloco, cafeBloqueadoAte: a.cafeBloqueadoAte }, t);
     if (dec.estado === 'pausa') { // café curto e raro
@@ -121,7 +124,7 @@ export function criarVida({ escritorio, agentes, estadoDe, offsetSentado, calmo 
     } else if (a.ponto) {
       giroAlvo.setFromAxisAngle(eixoY, a.ponto.rot ?? 0);
       g.quaternion.slerp(giroAlvo, Math.min(1, dt * 5));
-      if (a.sentado && a.destino === 'mesa') a.p.tocar(trabalhando ? 'digitando' : 'sentado');
+      if (a.sentado && a.destino === 'mesa') a.p.tocar(trabalhando || a.estado === 'ativa' ? 'digitando' : 'sentado');
     }
     g.position.y += (a.alturaY - g.position.y) * Math.min(1, dt * 6);
     a.p.mixer?.update(dt * (trabalhando ? 1.15 : 1));

@@ -43,8 +43,9 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
 
   // menu em barra de vidro sobre a cena (em vez da faixa preta do topo) + o botão "Ativar equipe" e o menu de ferramentas, ligados ao servidor
   document.querySelector('.principal.sala')?.classList.add('flutuante');
-  const equipe = { espera: false };
-  ligarEquipe({ btn: $('#btn-pausa'), id, aoMudar: (e) => { equipe.espera = e.espera; } }).then((e) => { equipe.espera = e.espera; });
+  const equipe = { espera: false, ativa: false };
+  const aplicarEquipe = (e) => { equipe.espera = e.espera; equipe.ativa = e.controlavel && e.ativa; };
+  ligarEquipe({ btn: $('#btn-pausa'), id, aoMudar: aplicarEquipe }).then(aplicarEquipe);
   montarFerramentas({ palco: document.querySelector('.palco'), id });
 
   // ---------------------------------------------------------- renderização, câmera e luz fixa
@@ -209,7 +210,7 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
       cena.add(p.grupo); pessoas.push(p);
       aVida.push({ id: ag.id, posto: postoId, p, info: ag, el });
     }
-    vida = criarVida({ escritorio, agentes: [], estadoDe: (aid) => todos().find((a) => a.id === aid), offsetSentado: offset, calmo, emEspera: () => equipe.espera });
+    vida = criarVida({ escritorio, agentes: [], estadoDe: (aid) => todos().find((a) => a.id === aid), offsetSentado: offset, calmo, emEspera: () => equipe.espera, equipeAtiva: () => equipe.ativa });
     for (const v of aVida) vida.adicionar(v);
   } catch (e) { console.warn(`agentes do andar ${numero}:`, e.message); }
   function atualizarRotulos() {
@@ -271,7 +272,7 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
 
   const relogio = new THREE.Clock();
   let quadros = 0, desde = performance.now(), ultimoRotulo = 0;
-  const api = { cena, camera, controles, renderer, escritorio, pessoas, tapetes, get vida() { return vida; }, fps: null };
+  const api = { cena, camera, controles, renderer, escritorio, pessoas, tapetes, equipe, get vida() { return vida; }, fps: null };
   renderer.setAnimationLoop(() => {
     const dt = Math.min(0.05, relogio.getDelta()), t0 = performance.now();
     vida?.atualizar(dt);

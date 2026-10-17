@@ -60,6 +60,12 @@ test('sala: o montador liga o botão de equipe, o menu de ferramentas e a espera
   assert.match(m, /emEspera: \(\) => equipe\.espera/);
   assert.match(v, /emEspera\(\) && !trabalhando \? \{ estado: 'espera', destino: 'mesa' \}/);
   assert.equal(textoDoEstado({ estado: 'espera' }), 'Em espera: aguardando você ativar a equipe');
+  // equipe ativa ("estamos trabalhando"): todos sentados e digitando, ninguém sai da mesa; o texto continua honesto com o runtime
+  assert.match(v, /equipeAtiva\(\) \? \{ estado: trabalhando \? 'trabalhando' : 'ativa', destino: 'mesa' \}/);
+  assert.match(v, /a\.p\.tocar\(trabalhando \|\| a\.estado === 'ativa' \? 'digitando' : 'sentado'\)/);
+  assert.match(m, /equipeAtiva: \(\) => equipe\.ativa/);
+  assert.equal(textoDoEstado({ estado: 'ativa' }, 'aguardando a próxima tarefa'), 'Equipe ativa, na mesa');
+  assert.equal(textoDoEstado({ estado: 'ativa' }, 'falhou'), 'falhou');
   const p = ler('public/sala/painel-andar.js');
   assert.doesNotMatch(p, /speechSynthesis|AudioContext|autoplay|setInterval/i);
 });
