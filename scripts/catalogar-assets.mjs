@@ -6,10 +6,20 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ASSETS_DIR, etiquetas, tipoDe } from '../src/assets.mjs';
+import { ASSETS_DIR, corDosPixels, etiquetas, tipoDe } from '../src/assets.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FFPROBE = path.join(process.env.FFMPEG_DIR || path.join(RAIZ, 'video', 'node_modules', '@remotion', 'compositor-win32-x64-msvc'), 'ffprobe.exe');
+const FF_DIR = process.env.FFMPEG_DIR || path.join(RAIZ, 'video', 'node_modules', '@remotion', 'compositor-win32-x64-msvc');
+const FFPROBE = path.join(FF_DIR, 'ffprobe.exe');
+const FFMPEG = path.join(FF_DIR, 'ffmpeg.exe');
+// 3 quadros (25/50/75%) reduzidos a 16x16 → cor dominante e brilho (regra, sem modelo)
+function corDoVideo(f, dur) {
+  const px = [];
+  for (const t of [0.25, 0.5, 0.75]) {
+    try { px.push(...execFileSync(FFMPEG, ['-v', 'error', '-ss', String((dur || 1) * t), '-i', f, '-frames:v', '1', '-vf', 'scale=16:16', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 20 })); } catch { /* quadro ilegível */ }
+  }
+  return px.length ? corDosPixels(px) : {};
+}
 const ORIGENS = { 'box-do-editor': { origem: 'Box do Editor (pack pago, boxdoeditor.greenn.club)', licenca: 'uso em produção própria do Victor; conferir termos antes de revender o arquivo' } };
 
 function medir(f) {
@@ -32,6 +42,8 @@ for (const pack of fs.readdirSync(ASSETS_DIR, { withFileTypes: true }).filter((d
     itens.push({ id: crypto.createHash('sha1').update(caminho).digest('hex').slice(0, 12), caminho, pack: pack.name, colecao: rel.split(path.sep)[0],
       tipo, bytes: fs.statSync(f).size, etiquetas: etiquetas(rel), ...(ORIGENS[pack.name] || { origem: pack.name, licenca: 'desconhecida: conferir' }),
       ...(tipo === 'video' || tipo === 'audio' ? medir(f) : {}) });
+    const it = itens.at(-1);
+    if (tipo === 'video') { Object.assign(it, corDoVideo(f, it.duracao_s)); if (it.cor) it.etiquetas.push(`cor-${it.cor}`, `brilho-${it.brilho}`); }
   }
 }
 const cat = { gerado_em: new Date().toISOString(), raiz: ASSETS_DIR, total: itens.length, itens };

@@ -32,3 +32,25 @@ export function buscar(catalogo, { tipo = null, colecao = null, palavras = [], d
     .sort((x, y) => y.pontos - x.pontos || x.a.caminho.localeCompare(y.a.caminho))
     .slice(0, limite).map((x) => x.a);
 }
+
+// Cor dominante e brilho de um quadro (pixels RGB): regra pura, sem modelo. Pixel apagado (pouca saturação ou muito
+// escuro) não vota na cor, senão todo fundo escuro viraria "preto". Usado para a Inanna casar fundo × clima da cena.
+export const CORES = [['vermelho', 0, 15], ['laranja', 15, 45], ['amarelo', 45, 70], ['verde', 70, 165], ['ciano', 165, 200], ['azul', 200, 255], ['roxo', 255, 290], ['rosa', 290, 345], ['vermelho', 345, 360]];
+export function corDosPixels(rgb) {
+  const votos = {}; let luz = 0, n = 0;
+  for (let i = 0; i + 2 < rgb.length; i += 3) {
+    const r = rgb[i] / 255, g = rgb[i + 1] / 255, b = rgb[i + 2] / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    luz += l; n++;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (s < 0.25 || max < 0.15) continue;
+    let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    const cor = CORES.find(([, de, ate]) => h >= de && h < ate)[0];
+    votos[cor] = (votos[cor] || 0) + d; // pixel mais saturado pesa mais
+  }
+  const total = Object.values(votos).reduce((x, y) => x + y, 0);
+  const [cor, peso] = Object.entries(votos).sort((x, y) => y[1] - x[1])[0] || ['neutro', 0];
+  const media = n ? luz / n : 0;
+  return { cor: total && peso / total >= 0.35 ? cor : (total ? 'misto' : 'neutro'), brilho: media < 0.2 ? 'escuro' : media > 0.55 ? 'claro' : 'medio', cores: Object.fromEntries(Object.entries(votos).map(([k, v]) => [k, +(v / (total || 1)).toFixed(2)])) };
+}
