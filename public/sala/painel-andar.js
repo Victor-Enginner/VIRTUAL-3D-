@@ -9,7 +9,7 @@ export async function ligarEquipe({ btn, id, aoMudar = () => {} }) {
   const pintar = () => {
     btn.disabled = false;
     btn.textContent = estado.ativa ? 'Pausar equipe' : 'Ativar equipe';
-    btn.title = estado.ativa ? 'Põe a equipe do andar em espera: ninguém começa ciclo novo até você ativar de novo' : 'A equipe sobe em espera. Ativar libera o andar para trabalhar (o ciclo ainda só roda por pauta)';
+    btn.title = estado.ativa ? 'Põe a equipe do andar em espera: ninguém começa ciclo novo até você ativar de novo' : 'A equipe sobe em espera e só faz o que você pedir. Ativar libera o andar para tomar iniciativa; nada é publicado sem a sua aprovação';
     btn.setAttribute('aria-pressed', String(estado.ativa));
     btn.classList.toggle('primario', !estado.ativa);
     aoMudar(estado);
