@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { CONFIG, ROOT } from './config.mjs';
 import { abrirBanco, agora, enfileirar, lerAjustes, lerFlag, parse, salvarAjustes, salvarFlag } from './db.mjs';
-import { estatisticasDecide } from './decide/index.mjs';
+import { decide, estatisticasDecide } from './decide/index.mjs';
 import { resumoRejeicoes } from './rejeicoes.mjs';
 import { canal, lerEvento } from './envio/canal.mjs';
 import { lerDemonstracao } from './demonstracao.mjs';
@@ -50,6 +50,7 @@ import { classificarERegistrar, decidirFollowup, listarFollowups, proporFollowup
 import { carregarAgentesMd } from './agente-md.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { controlavel, definirEquipe, lerEquipe } from './equipe-andar.mjs';
+import { registrarRotasCaixa } from './rotas-caixa.mjs';
 import { lerFerramentas, sondar } from './ferramentas-andar.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
@@ -114,7 +115,7 @@ rota('GET', '/api/andar/:id/mural', ({ params }) => {
 });
 
 // A Torre: o prédio inteiro em resumo (só o Paraíso roda hoje; os outros andares vêm do registro em andares/).
-rota('GET', '/api/torre', () => {
+const torreAtual = () => {
   const b = briefing(db);
   const vivo = { paraiso: {
     pausado: orq.pausado,
@@ -126,7 +127,8 @@ rota('GET', '/api/torre', () => {
     gerente_empresa: { id: 'alva', ...AGENTES.alva, cargo: 'Gerente da empresa', ve: 'o prédio inteiro, só em resumo' },
     andares: montarTorre(carregarAndares(), vivo),
   };
-});
+};
+rota('GET', '/api/torre', () => torreAtual());
 
 rota('GET', '/api/estado', async () => {
   const [ollama, openwa] = await Promise.all([saudeOllama(), saudeOpenwa()]);
@@ -553,9 +555,8 @@ rota('POST', '/api/ajustes', ({ body }) => {
   return { ajustes: novo };
 });
 
-rota('POST', '/api/comando', async ({ body }) => {
-  const fala = texto(body.texto, 300);
-  if (!fala) throw new HttpError(400, 'comando vazio');
+// o comando de prospecção do Painel (varrer, pausar, resumo, aprovar…) como função, para a caixa do prédio reaproveitar com os agentes do Paraíso
+async function executarComandoDoPredio(fala) {
   const c = await interpretar(fala);
   let resposta;
   if (c.confianca < LIMIAR_COMANDO) resposta = c.origem === 'modelo_indisponivel' ? 'Não entendi, e o modelo de linguagem está desligado. Tente: "varre barbearias em Franca SP".' : c.intencao !== 'outro' && SUGESTAO[c.intencao] ? `Não tenho certeza (${Math.round(c.confianca * 100)}%). Você quis ${SUGESTAO[c.intencao]}? Se sim, diga de um jeito mais direto.` : `Não entendi (${Math.round(c.confianca * 100)}%). Tente: "varre barbearias em Franca SP".`;
@@ -612,9 +613,17 @@ rota('POST', '/api/comando', async ({ body }) => {
   else resposta = 'Não é um comando que eu sei executar.';
   registrar(db, 'alva', 'comando', `"${fala}" → ${resposta}`, { dados: c });
   return { comando: c, resposta };
+}
+rota('POST', '/api/comando', async ({ body }) => {
+  const fala = texto(body.texto, 300);
+  if (!fala) throw new HttpError(400, 'comando vazio');
+  return executarComandoDoPredio(fala);
 });
 
 const configurador = registrarRotasConfigurador({ rota, db, dataDir: CONFIG.dataDir, HttpError });
+// caixa do prédio: perguntas dos agentes (3 opções + digitar) e comandos do Victor para qualquer agente (src/rotas-caixa.mjs)
+registrarRotasCaixa({ rota, HttpError, db, dataDir: CONFIG.dataDir, carregarAndares, dirDoAndar, andaresDir: fileURLToPath(new URL('../andares', import.meta.url)), torre: torreAtual,
+  decidir: (args) => decide({ ...args, perfil: undefined }), registrar, pausarParaiso: (v) => orq.pausar(v), comandoDoPredio: executarComandoDoPredio });
 // identidade visual vem do projeto Agentes Money (mesmos 5 agentes): retrato/ícone lidos de lá, nada copiado.
 // Sem a pasta no PC, responde 404 e a tela cai para a letra inicial.
 // irmão em C:\dev\projects (desde 11/10/2026) ou a estrutura antiga da Área de Trabalho
