@@ -27,10 +27,12 @@ O quadro com as portas medidas agora aparece no fim do `iniciar-alethe.bat` (`to
    - Voz do Windows ("Maria"): funciona, é a provisória que está no vídeo.
    - gTTS pelo OmniRoute: funciona, grátis, voz genérica sem controle de estilo.
    - Os outros provedores de voz do OmniRoute (Gemini, Fish Audio, Hugging Face/Kokoro, MiMo, Cartesia…) existem no código, **mas nenhum tem chave cadastrada**. Os TTS da NVIDIA no OmniRoute (FastPitch, Tacotron2) são só em inglês.
-   - VoiceStudio/OmniVoice (local): contêiner saudável, mas o modelo (**3,27 GB**) não está no disco; o download que eu disparei sem querer foi interrompido em ~377 MB. É grátis e dá para "desenhar" a voz (`male, middle-aged, very low pitch`). Precisa do OK do Victor.
+   - VoiceStudio/OmniVoice (local): **o modelo (3,27 GB) baixou sozinho** ontem 16:56 (o `docker restart` não parou o download, que eu tinha disparado sem querer; sem OK do Victor). Dá para "desenhar" a voz (`male, middle-aged, very low pitch`), mas em CPU uma frase de 3 s passou de 600 s: **inviável nesta máquina**. Contêiner parado.
+   - **Kokoro** (local, autorizado pelo Victor como plano B): instalado em `O:\data\kokoro` (venv + modelo de 325 MB + vozes de 28 MB). `pm_alex` com o tom abaixado 15% fica em ~112 Hz (voz grave masculina) e fala ~13 caracteres por segundo, perto do tempo real na CPU. É a voz do vídeo agora.
+   - **Gemini** pelo OmniRoute: o provedor já está ligado no código (`provedor: omniroute`), falta só a chave grátis do AI Studio no OmniRoute.
    - Estilo "narrador de filme" sim; imitar a voz de um narrador real (Warner, Disney) não.
 2. **Os agentes ainda não pensam sozinhos.** Tema e pauta desta vez fui eu que escolhi e escrevi. Falta o JOSIEFIED escolher entre opções fechadas e a Shamash montar o dossiê de fatos.
-3. **O caminho até a publicação.** O vídeo aprovado no escritório ainda não vai para o DarkFlix (que lê de uma pasta do Google Drive e publica por API oficial do YouTube/TikTok). O AutoSocial publica por navegador com login salvo: o próprio DarkFlix diz "sem depender de automação de navegador".
+3. **O caminho até a publicação.** O vídeo aprovado no escritório ainda não vai para o DarkFlix (que lê de uma pasta do Google Drive). Correção do Victor (18/10): o DarkFlix tem as rotas de publicação no código (YouTube, TikTok), mas **não está configurado**, então hoje não publica. O plano do Victor é DarkFlix revisa e AutoSocial posta; o risco do AutoSocial (navegador com login salvo) fica registrado no `PORTAS.md`.
 4. **Edição ainda é de slide com música e voz.** Faltam som de ambiente e efeitos, cortes no beat, transições, cor e b-roll em vídeo (referência mais completa já clonada: `tools/REPOSITORIOS/video-media-automation/OpenMontage`, AGPL, só estudar).
 
 ## Como retomar

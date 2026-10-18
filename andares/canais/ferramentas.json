@@ -4,7 +4,7 @@
     { "id": "ollama", "nome": "Ollama", "para_que": "Modelos locais dos agentes (JOSIEFIED)", "url": "http://127.0.0.1:11434/", "icone": "modelo" },
     { "id": "comfyui", "nome": "ComfyUI", "para_que": "Gerar imagens (SD 1.5) quando não houver imagem real com licença", "url": "http://127.0.0.1:41300/", "icone": "imagem" },
     { "id": "voicestudio", "nome": "VoiceStudio", "para_que": "Voz de narração dos vídeos (OmniVoice, só local; precisa do Docker ligado)", "url": "http://127.0.0.1:41400/", "icone": "voz" },
-    { "id": "darkflix", "nome": "DarkFlix", "para_que": "Revisar, agendar e publicar os vídeos por API oficial (YouTube e TikTok)", "icone": "agenda", "planejada": true, "falta": "O app (Next.js + Supabase) é um repositório privado no GitHub, ainda sem endereço aqui: preciso do link da Vercel ou da porta local." },
-    { "id": "autosocial", "nome": "AutoSocial", "para_que": "Agenda e posta por navegador (Playwright), conta por conta. Roda num contêiner de teste; o DarkFlix já posta por API oficial", "url": "http://127.0.0.1:41410/", "icone": "postar" }
+    { "id": "darkflix", "nome": "DarkFlix", "para_que": "Revisar e agendar os vídeos. O código tem as rotas de publicação (YouTube e TikTok), mas ainda não está configurado (Supabase e OAuth)", "icone": "agenda", "planejada": true, "falta": "O app (Next.js + Supabase) é um repositório privado no GitHub, ainda sem endereço aqui nem configuração: preciso do link da Vercel ou da porta local." },
+    { "id": "autosocial", "nome": "AutoSocial", "para_que": "Agenda e posta por navegador (Playwright), conta por conta. Roda num contêiner de teste, ainda sem decisão de uso para publicar", "url": "http://127.0.0.1:41410/", "icone": "postar" }
   ]
 }
