@@ -1,6 +1,7 @@
 // Barra lateral única das três telas. Mostra a equipe com o status REAL de /api/estado.
 import './conforto.js'; // aplica o modo calmo (data-calmo) em toda página, antes de qualquer animação
 import { iniciarMascotes } from './mascotes.js'; // desligados por padrão; ver docs/ACESSIBILIDADE.md
+import { montarCaixa } from './caixa.js'; // falar com qualquer agente e responder às perguntas deles (3 opções + digitar), em todas as telas
 import { montarAsciiFluid } from './ascii-fluid.js'; // fundo: tinta de letras que segue o cursor (a rede neural antiga fica em neural.js)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -89,6 +90,7 @@ export function montarShell(ativa, { extra = false, fundoNeural = true } = {}) {
   document.querySelectorAll('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => document.querySelector('.app').classList.toggle('menu-aberto')));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelector('.app').classList.remove('menu-aberto'); });
   document.querySelector('.app').addEventListener('click', (e) => { if (e.target.classList.contains('app')) e.target.classList.remove('menu-aberto'); });
+  montarCaixa();
 }
 
 const TEXTO_STATUS = { trabalhando: 'trabalhando', ocioso: 'ocioso', pausado: 'pausado' };

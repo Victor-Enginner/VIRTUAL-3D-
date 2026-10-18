@@ -1,0 +1,67 @@
+/* Caixa do prédio (ui/caixa.js): gaveta de vidro à direita + botão. Parada: sem animação, sem piscar (docs/ACESSIBILIDADE.md). */
+.caixa-fab { position: fixed; right: 18px; bottom: 18px; z-index: 70; width: 54px; height: 54px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #f5f5f7;
+  background: rgb(18 21 30 / .78); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .06), 0 14px 34px rgb(0 0 0 / .5); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
+.caixa-fab:hover, .caixa-fab[aria-expanded="true"] { background: rgb(183 255 0 / .16); color: var(--acento, #b7ff00); }
+.caixa-fab .ic, .caixa-btn-barra .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.caixa-btn-barra { display: inline-flex; align-items: center; gap: 6px; }
+.caixa-btn-barra .ic { width: 17px; height: 17px; }
+.caixa-selo { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--acento, #b7ff00); color: #0b0f06; font: 700 11.5px/20px var(--fonte-mono, ui-monospace, monospace); text-align: center; }
+.caixa-fab .caixa-selo { position: absolute; top: -4px; right: -4px; }
+.caixa-selo[hidden] { display: none; }
+/* "?" no rótulo 3D de quem tem pergunta esperando (andares montados e Paraíso): parado, sem piscar */
+.rotulo-andar[data-perguntas]::after, .rotulo[data-perguntas] .cartao::after { content: "?"; position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%; background: var(--acento, #b7ff00); color: #0b0f06; font: 700 12px/20px var(--fonte-mono, ui-monospace, monospace); text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / .45); }
+.rotulo[data-perguntas] .cartao { position: relative; }
+
+.caixa { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 80; width: min(430px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 16px; overflow: hidden; color: #f5f5f7;
+  border-radius: 28px; background: linear-gradient(160deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03) 40%, rgb(255 255 255 / .05)), rgb(12 15 23 / .9);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .06), 0 26px 70px rgb(0 0 0 / .6); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
+.caixa[hidden] { display: none; }
+.caixa-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.caixa-topo h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+.caixa-fechar { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .1); color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.caixa-fechar:hover { background: rgb(255 255 255 / .18); }
+.caixa-sec { display: grid; gap: 10px; }
+.caixa-rolagem { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 14px; align-content: start; padding: 2px 2px 4px; overscroll-behavior: contain; } /* perguntas e recentes rolam; o campo de comando fica sempre embaixo, à mão */
+.caixa-falar { flex: none; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .1); }
+.caixa-titulo { margin: 0; font: 600 11px/1.2 var(--fonte-mono, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+.caixa-titulo b { color: var(--acento, #b7ff00); }
+.caixa-vazio { margin: 0; font-size: 13px; color: rgb(255 255 255 / .55); }
+.caixa-rotulo { font: 600 11px/1.2 var(--fonte-mono, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+
+.cx-pergunta, .cx-cartao { display: grid; gap: 10px; padding: 14px; border-radius: 22px; background: rgb(255 255 255 / .07); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); }
+.cx-pergunta > header { display: flex; align-items: center; gap: 10px; }
+.cx-pergunta > header div { display: grid; line-height: 1.2; }
+.cx-pergunta > header small { color: rgb(255 255 255 / .55); font-size: 11.5px; }
+.cx-avatar { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.cx-texto { margin: 0; font-size: 14.5px; line-height: 1.4; }
+.cx-opcoes { display: grid; gap: 8px; }
+.cx-opcao { display: grid; gap: 2px; text-align: left; padding: 11px 14px; border: 0; border-radius: 16px; cursor: pointer; color: inherit; background: rgb(255 255 255 / .09); box-shadow: inset 0 1px 0 rgb(255 255 255 / .16);
+  transition: background 140ms, transform 140ms; font-size: 13.5px; line-height: 1.3; }
+.cx-opcao small { color: rgb(255 255 255 / .55); font-size: 11.5px; }
+.cx-opcao:hover { background: rgb(183 255 0 / .16); }
+.cx-opcao:active { transform: scale(.98); }
+.cx-digitar, .caixa-form { display: flex; gap: 8px; align-items: center; }
+.cx-digitar input, .caixa-form input, .caixa-alvo { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border-radius: 999px; border: 0; color: inherit; font: inherit; font-size: 13.5px; background: rgb(0 0 0 / .28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.caixa-alvo { flex: none; width: 100%; appearance: none; background-image: none; }
+.caixa-alvo option, .caixa-alvo optgroup { color: #111; background: #fff; }
+.cx-digitar input:focus, .caixa-form input:focus, .caixa-alvo:focus { outline: 2px solid var(--acento, #b7ff00); outline-offset: 1px; }
+.cx-digitar button, .caixa-enviar { height: 40px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer; font: 600 13px var(--fonte, inherit); color: #0b0f06; background: var(--acento, #b7ff00); }
+.caixa-mic { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer; color: inherit; background: rgb(255 255 255 / .1); display: grid; place-items: center; }
+.caixa-mic .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.caixa-mic.ouvindo { background: rgb(183 255 0 / .22); color: var(--acento, #b7ff00); box-shadow: inset 0 0 0 1px rgb(183 255 0 / .5); }
+.caixa-mic:disabled { opacity: .4; cursor: not-allowed; }
+.caixa-aviso { margin: 0; min-height: 1.2em; font-size: 12.5px; color: #fbbf24; }
+.caixa-resposta:empty { display: none; }
+.cx-cartao h3 { margin: 0; font-size: 14px; }
+.cx-cartao p { margin: 0; font-size: 13.5px; line-height: 1.45; color: rgb(255 255 255 / .85); }
+.cx-erro { box-shadow: inset 0 0 0 1px rgb(251 191 36 / .45); }
+.cx-registrado { box-shadow: inset 0 0 0 1px rgb(183 255 0 / .35); }
+.caixa-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; color: rgb(255 255 255 / .8); }
+.caixa-lista li { display: grid; gap: 2px; padding: 8px 12px; border-radius: 14px; background: rgb(255 255 255 / .05); }
+.caixa-lista small { color: rgb(255 255 255 / .55); }
+.cx-est { font-style: normal; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / .12); margin-left: 4px; }
+.cx-est-pendente { background: rgb(251 191 36 / .22); }
+.cx-est-feito { background: rgb(183 255 0 / .2); }
+@media (max-width: 640px) { .caixa { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 78%; border-radius: 28px 28px 22px 22px; } .caixa-fab { right: 12px; bottom: 76px; } }
+@media (prefers-reduced-motion: reduce) { .cx-opcao { transition: none; } }
+html[data-calmo="1"] .cx-opcao { transition: none; }

@@ -7,6 +7,8 @@ import { ligarCerebro, pararCerebro } from '../ui/cerebro.js';
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lista = (titulo, itens) => (itens?.length ? `<section class="vidro"><h3>${esc(titulo)}</h3><ul class="lista">${itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></section>` : '');
 const horaDe = (iso) => { try { return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+// perguntas deste agente esperando o Victor (a caixa do prédio guarda a lista, ui/caixa.js)
+const esperando = (id) => (window.__caixa?.estado?.dados?.abertas || []).filter((p) => p.agente?.id === id).length;
 
 // painel/conteudo/fechar: elementos do HTML (#ficha, #ficha-conteudo, #fechar-ficha) · agentes(): [{id,nome,papel,epiteto,cor,status,tarefa}]
 // rotuloStatus(ag): texto do estado · torre: o HUD da Torre (fecha a ficha ao abrir e vice-versa)
@@ -29,11 +31,13 @@ export function montarFicha({ painel, conteudo, fechar, agentes, rotuloStatus, t
       <div class="cabeca"><div class="avatar" aria-hidden="true">${esc(ag.nome.charAt(0).toUpperCase())}</div><div><h2>${esc(ag.nome)}</h2><p class="papel">${esc(ag.papel)}${f?.gerente ? ' · gerente do andar' : ''}</p></div></div>
       <p class="funcao">${esc(c?.descricao || ag.epiteto || '')}</p>
       <span class="estado"><i></i>${esc(rotuloStatus(ag))}</span>
+      <button type="button" class="btn" data-falar>${esperando(ag.id) ? `Responder ${esperando(ag.id)} pergunta${esperando(ag.id) > 1 ? 's' : ''} de ${esc(ag.nome)}` : `Falar com ${esc(ag.nome)}`}</button>
       ${c ? lista('O que ele faz', c.missao) + lista('Como funciona, passo a passo', c.processo) + lista('O que entrega', c.entregaveis) + lista('Regras que não quebra', c.regras)
         + `<section class="vidro"><h3>O que ele não pode fazer</h3><p class="proibido">${c.proibido.map((x) => esc(x.replaceAll('_', ' '))).join(' · ') || 'nada declarado'}</p></section>`
         : '<section class="vidro"><h3>Sem descrição ainda</h3><p class="proibido">Este agente ainda não tem o arquivo de descrição (andares/&lt;andar&gt;/agentes).</p></section>'}
       <section class="vidro cerebro"><h3>Cérebro</h3><canvas id="cerebro" width="320" height="240" role="img" aria-label="Grafo do que o agente fez de verdade"></canvas><p class="nota-agenda" id="cerebro-legenda">Lendo a atividade real…</p></section>
       <section class="vidro"><h3>Últimos eventos</h3><ol class="feed">${(f?.eventos || []).map((e) => `<li><time>${esc(horaDe(e.ts))}</time><span>${esc(e.msg)}</span></li>`).join('') || '<li><span>Nada ainda.</span></li>'}</ol></section>`;
+    conteudo.querySelector('[data-falar]')?.addEventListener('click', () => window.__caixa?.abrir({ alvo: id })); // abre a caixa do prédio já falando com ele
     painel.hidden = false;
     painel.scrollTop = 0;
     ligarCerebro(id);

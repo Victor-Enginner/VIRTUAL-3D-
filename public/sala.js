@@ -17,6 +17,7 @@ import { planoDoDia, blocoAgora, proximoBloco, diaDe } from './sala/rotina.js';
 import { criarTela, desenharTela } from './sala/telas.js';
 import { desenharPainelLed, animarPainelLed, letreiroLed } from './sala/led.js';
 import { montarTV, diagnosticoTVs } from './sala/tv.js';
+import { separarRotulos } from './sala/rotulos.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { montarShell, atualizarShell } from './ui/shell.js';
 import { abrirElevador, ligarLinks } from './ui/elevador.js';
@@ -188,6 +189,7 @@ function rotuloPara(id, info) {
   const el = document.createElement('div');
   el.className = 'rotulo';
   el.style.setProperty('--cor', info.cor);
+  el.dataset.agente = id; // a caixa (ui/caixa.js) põe o "?" em quem tem pergunta esperando
   el.tabIndex = 0;
   el.setAttribute('role', 'button');
   el.setAttribute('aria-label', `Abrir ficha de ${info.nome}`);
@@ -463,6 +465,8 @@ function atualizarRotulos() {
     if (a.el.__html !== html) { a.el.innerHTML = html; a.el.__html = html; }
     a.el.className = `rotulo ${cls}`;
   }
+  separarRotulos(Object.values(agentes).map((a) => a.el)); // um não cobre o texto do outro (Atlas/Nova/Maia/Leo ficavam empilhados)
+  window.__caixa?.marcar?.(); // "?" em quem tem pergunta esperando (o rótulo só entra na página no primeiro quadro desenhado: remarca a cada rodada)
 }
 
 // ------------------------------------------------------------ estado da API

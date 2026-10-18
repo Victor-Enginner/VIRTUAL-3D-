@@ -16,6 +16,7 @@ import { montarShell } from '../ui/shell.js';
 import { abrirElevador, ligarLinks } from '../ui/elevador.js';
 import { ligarBotaoTorre, ligarCliques, montarFicha } from './ficha-andar.js';
 import { criarVida, textoDoEstado } from './vida.js';
+import { separarRotulos } from './rotulos.js';
 import { ligarEquipe, montarFerramentas } from './painel-andar.js';
 import { ehTapete, estacaoDoAgente, pegadaDeTapete } from '../andar-tema.js';
 
@@ -43,6 +44,10 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
 
   // menu em barra de vidro sobre a cena (em vez da faixa preta do topo) + o botão "Ativar equipe" e o menu de ferramentas, ligados ao servidor
   document.querySelector('.principal.sala')?.classList.add('flutuante');
+  document.documentElement.dataset.andarId = id; // a caixa do prédio abre já falando com o gerente deste andar
+  // altura REAL da barra (1 linha no computador, 2 no celular): a ficha e a Torre nascem abaixo dela, nunca por baixo (vidro-sala.css usa --barra-h)
+  const barra = document.querySelector('.principal.sala .cabecalho');
+  if (barra) { const medirBarra = () => document.documentElement.style.setProperty('--barra-h', `${Math.round(barra.getBoundingClientRect().bottom)}px`); new ResizeObserver(medirBarra).observe(barra); medirBarra(); }
   const equipe = { espera: false, ativa: false };
   const aplicarEquipe = (e) => { equipe.espera = e.espera; equipe.ativa = e.controlavel && e.ativa; };
   ligarEquipe({ btn: $('#btn-pausa'), id, aoMudar: aplicarEquipe }).then(aplicarEquipe);
@@ -200,7 +205,7 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
         posto.tela.material = new THREE.MeshBasicMaterial({ map: t, toneMapped: true });
       }
       const el = document.createElement('div');
-      el.className = 'rotulo-andar'; el.style.setProperty('--cor', ag.cor);
+      el.className = 'rotulo-andar'; el.style.setProperty('--cor', ag.cor); el.dataset.agente = ag.id; // data-agente: a caixa (ui/caixa.js) põe o "?" nos que têm pergunta esperando
       el.innerHTML = `${esc(ag.nome)}<small>${esc(ag.papel)} · ${esc(rotuloStatus(ag))}</small>`;
       el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Abrir ficha de ${ag.nome}`);
       el.addEventListener('click', () => ficha.abrir(ag.id));
@@ -219,6 +224,8 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
       const html = `${esc(a.info.nome)}<small>${esc(a.info.papel)} · ${esc(textoDoEstado(a, ag.status === 'ocioso' ? STATUS.ocioso : ag.status, ag.tarefa))}</small>`;
       if (a.el.__html !== html) { a.el.innerHTML = html; a.el.__html = html; }
     }
+    separarRotulos([...(vida?.vivos.values() ?? [])].map((a) => a.el));
+    window.__caixa?.marcar?.(); // o rótulo só entra na página no primeiro quadro desenhado, depois da primeira leitura da caixa: remarca a cada rodada
   }
 
   function ajustar() {
