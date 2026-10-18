@@ -1,8 +1,10 @@
 {
-  "_nota": "Só entra aqui ferramenta que existe de verdade nesta máquina (porta em O:/DEV/A JORNADA/PORTAS.md). O estado 'no ar' é medido na hora pelo servidor. Darkflix e AutoSocial ainda não estão aqui: o Darkflix não tem pasta nem endereço registrados, e o AutoSocial foi recusado para publicar (docs/REFERENCIAS-VIDEO.md do andar-canais).",
+  "_nota": "Só entra como 'no ar' ferramenta que existe de verdade nesta máquina (porta em O:/DEV/A JORNADA/PORTAS.md); o estado é medido na hora pelo servidor. 'planejada' = vai ser usada, mas ainda falta o endereço: aparece dizendo o que falta, nunca como disponível.",
   "ferramentas": [
-    { "id": "voicestudio", "nome": "VoiceStudio", "para_que": "Voz de narração dos vídeos (clonagem e TTS, só local)", "url": "http://127.0.0.1:41400/", "icone": "voz" },
+    { "id": "ollama", "nome": "Ollama", "para_que": "Modelos locais dos agentes (JOSIEFIED)", "url": "http://127.0.0.1:11434/", "icone": "modelo" },
     { "id": "comfyui", "nome": "ComfyUI", "para_que": "Gerar imagens (SD 1.5) quando não houver imagem real com licença", "url": "http://127.0.0.1:41300/", "icone": "imagem" },
-    { "id": "ollama", "nome": "Ollama", "para_que": "Modelos locais dos agentes (JOSIEFIED)", "url": "http://127.0.0.1:11434/", "icone": "modelo" }
+    { "id": "voicestudio", "nome": "VoiceStudio", "para_que": "Voz de narração dos vídeos (OmniVoice, só local; precisa do Docker ligado)", "url": "http://127.0.0.1:41400/", "icone": "voz" },
+    { "id": "darkflix", "nome": "DarkFlix", "para_que": "Revisar, agendar e publicar os vídeos por API oficial (YouTube e TikTok)", "icone": "agenda", "planejada": true, "falta": "O app (Next.js + Supabase) é um repositório privado no GitHub, ainda sem endereço aqui: preciso do link da Vercel ou da porta local." },
+    { "id": "autosocial", "nome": "AutoSocial", "para_que": "Agenda e posta por navegador (Playwright), conta por conta. Roda num contêiner de teste; o DarkFlix já posta por API oficial", "url": "http://127.0.0.1:41410/", "icone": "postar" }
   ]
 }

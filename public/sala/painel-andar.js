@@ -37,6 +37,8 @@ const ICONES = { // traços simples (24x24), um por tipo de ferramenta
   modelo: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
   menu: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
   ferramenta: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2-2z"/>',
+  agenda: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h3"/>',
+  postar: '<path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3z"/>',
 };
 
 export function montarFerramentas({ palco, id }) {
@@ -51,9 +53,12 @@ export function montarFerramentas({ palco, id }) {
     grade.innerHTML = '<p class="th-vazio">Conferindo o que está no ar…</p>';
     try {
       const { ferramentas } = await (await fetch(`/api/andar/${encodeURIComponent(id)}/ferramentas`)).json();
-      grade.innerHTML = ferramentas.length ? ferramentas.map((f) => `<a class="ferramenta ${f.no_ar ? 'no-ar' : 'desligada'}" ${f.no_ar ? `href="${esc(f.url)}" target="_blank" rel="noopener"` : 'aria-disabled="true" tabindex="0"'} title="${esc(f.para_que)}">
-        <svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[f.icone] || ICONES.ferramenta}</svg><strong>${esc(f.nome)}</strong><small>${f.no_ar ? 'no ar' : 'desligada agora'}</small></a>`).join('')
-        : '<p class="th-vazio">Este andar ainda não tem ferramentas registradas.</p>';
+      // três estados, todos reais: no ar (abre), desligada agora (medido na hora) e a ligar (planejada: o texto diz o que falta)
+      const icone = (f) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[f.icone] || ICONES.ferramenta}</svg>`;
+      const tile = (f) => f.planejada
+        ? `<div class="ferramenta planejada" tabindex="0" title="${esc(f.para_que)} — ${esc(f.falta)}">${icone(f)}<strong>${esc(f.nome)}</strong><small>a ligar</small></div>`
+        : `<a class="ferramenta ${f.no_ar ? 'no-ar' : 'desligada'}" ${f.no_ar ? `href="${esc(f.url)}" target="_blank" rel="noopener"` : 'aria-disabled="true" tabindex="0"'} title="${esc(f.para_que)}">${icone(f)}<strong>${esc(f.nome)}</strong><small>${f.no_ar ? 'no ar' : 'desligada agora'}</small></a>`;
+      grade.innerHTML = ferramentas.length ? ferramentas.map(tile).join('') : '<p class="th-vazio">Este andar ainda não tem ferramentas registradas.</p>';
     } catch { grade.innerHTML = '<p class="th-vazio">Sem resposta do servidor.</p>'; }
   };
   btn.addEventListener('click', () => {

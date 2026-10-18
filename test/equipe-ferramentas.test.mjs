@@ -41,6 +41,7 @@ test('ferramentas: só endereço local, só o que está no JSON, e "no ar" vem d
     { id: 'a', nome: 'A', url: 'http://127.0.0.1:41400/', icone: 'voz' },
     { id: 'b', nome: 'B', url: 'https://exemplo.com/' }, // fora da máquina: descartada
     { id: 'c', nome: 'C', url: 'http://127.0.0.1.exemplo.com/' }, // truque de domínio: descartada
+    { id: 'p', nome: 'P', planejada: true }, // planejada sem dizer o que falta: descartada
     { nome: 'sem id', url: 'http://127.0.0.1:1/' }] }));
   const lista = lerFerramentas(dir);
   assert.deepEqual(lista.map((f) => f.id), ['a']);
@@ -49,8 +50,18 @@ test('ferramentas: só endereço local, só o que está no JSON, e "no ar" vem d
   assert.equal((await sondar(lista, { buscar: async () => ({}) }))[0].no_ar, true);
   assert.deepEqual(lerFerramentas(tmp()), []);
   const real = lerFerramentas(fileURLToPath(new URL('../andares/canais', import.meta.url)));
-  assert.ok(real.length >= 3 && real.every((f) => /^http:\/\/127\.0\.0\.1:\d+\/$/.test(f.url)));
-  assert.ok(!real.some((f) => /darkflix|autosocial/i.test(f.id + f.nome)), 'só ferramenta que existe de verdade entra no menu');
+  assert.ok(real.length >= 5);
+  const reais = real.filter((f) => !f.planejada), planejadas = real.filter((f) => f.planejada);
+  assert.ok(reais.every((f) => /^http:\/\/127\.0\.0\.1:\d+\/$/.test(f.url)), 'o que abre é só endereço local');
+  // as ferramentas do plano do Victor estão no menu: DarkFlix (ainda sem endereço) e AutoSocial (contêiner local)
+  assert.deepEqual(planejadas.map((f) => f.id), ['darkflix']);
+  assert.ok(planejadas.every((f) => f.url === null && f.falta.length > 20), 'planejada diz o que falta e não tem como abrir');
+  assert.equal(reais.find((f) => f.id === 'autosocial').url, 'http://127.0.0.1:41410/');
+  const sond = await sondar(real, { buscar: async () => ({}) });
+  assert.ok(sond.filter((f) => f.planejada).every((f) => f.no_ar === null), 'planejada nunca aparece como no ar');
+  assert.ok(sond.filter((f) => !f.planejada).every((f) => f.no_ar === true));
+  const direto = lerFerramentas(dir); // a lista de teste (sem planejadas) segue igual
+  assert.ok(direto.every((f) => f.planejada === false));
 });
 
 test('sala: o montador liga o botão de equipe, o menu de ferramentas e a espera da vida; em espera ninguém sai da mesa', () => {
