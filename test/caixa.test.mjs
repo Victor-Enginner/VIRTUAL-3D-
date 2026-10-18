@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LIMITE_DIGITADO, LIMITE_ROTULO, LIMITE_TEXTO, N_OPCOES, comandosPendentes, lerCaixa, lerComandos, marcarComando, registrarComando, registrarPergunta, registrarResposta, respostaDe, validarPergunta } from '../src/caixa.mjs';
 import { COMANDOS_UNIVERSAIS, interpretarComando, opcoesDoAgente, ranquearPorPalavras, tresOpcoes, vencedorClaro } from '../src/comando-agente.mjs';
-import { criarDirDaCaixa, registrarRotasCaixa } from '../src/rotas-caixa.mjs';
+import { BATIMENTO_MAX_MS, criarDirDaCaixa, lacoVivo, registrarRotasCaixa } from '../src/rotas-caixa.mjs';
 import { definirEquipe, lerEquipe } from '../src/equipe-andar.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'caixa-'));
@@ -210,9 +210,32 @@ test('GET /api/caixa: agentes reais da Torre com as habilidades dos contratos, s
   const nabu = j.agentes.find((a) => a.id === 'nabu');
   assert.ok(nabu.habilidades.some((h) => h.id === 'rodar_ciclo'), 'a habilidade vem do contrato andares/canais/agentes/nabu.md');
   assert.equal(nabu.contrato, undefined);
-  assert.equal(nabu.leitor, true, 'o andar 9 declara runtime.comandos');
-  assert.equal(j.agentes.find((a) => a.id === 'hefesto').leitor, false, 'o andar 10 ainda não lê comandos sozinho');
+  assert.equal(nabu.suporta_comandos, true, 'o andar 9 declara runtime.comandos');
+  assert.equal(nabu.leitor, false, 'mas sem batimento do laço (laco.json) a caixa não promete que alguém lê');
+  assert.equal(j.agentes.find((a) => a.id === 'hefesto').suporta_comandos, false, 'o andar 10 ainda não lê comandos sozinho');
+  assert.equal(j.agentes.find((a) => a.id === 'atlas').leitor, true, 'o Paraíso lê pelo interpretador do prédio');
   assert.deepEqual(j.abertas, []);
+});
+
+test('batimento do laço: recente = lê; velho ou ausente = não promete (a caixa nunca diz que alguém vai ler quando ninguém vai)', async () => {
+  const dir = dirDaCaixa(ANDARES_FAKE[1]);
+  fs.mkdirSync(dir, { recursive: true });
+  const bater = (ms) => fs.writeFileSync(path.join(dir, 'laco.json'), JSON.stringify({ em: new Date(Date.now() - ms).toISOString() }));
+  assert.equal(lacoVivo(dir), false, 'sem arquivo');
+  bater(60_000);
+  assert.equal(lacoVivo(dir), true);
+  assert.equal((await chamar('GET', '/api/caixa')).agentes.find((a) => a.id === 'nabu').leitor, true);
+  bater(BATIMENTO_MAX_MS + 60_000);
+  assert.equal(lacoVivo(dir), false);
+  assert.equal((await chamar('GET', '/api/caixa')).agentes.find((a) => a.id === 'nabu').leitor, false);
+  fs.writeFileSync(path.join(dir, 'laco.json'), '{quebrado');
+  assert.equal(lacoVivo(dir), false, 'arquivo quebrado não conta como vivo');
+  const sem = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'nabu' }, body: { texto: 'faça um vídeo sobre os vikings' } })).card;
+  assert.match(sem.linhas.join(' '), /não está rodando agora/);
+  bater(1000);
+  const com = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'nabu' }, body: { texto: 'faça um vídeo sobre os egípcios' } })).card;
+  assert.match(com.linhas.join(' '), /lê na próxima rodada/);
+  fs.rmSync(path.join(dir, 'laco.json'));
 });
 
 test('comando entendido vira card de template, honesto sobre quem executa (nunca texto de modelo)', async () => {
@@ -225,9 +248,9 @@ test('comando entendido vira card de template, honesto sobre quem executa (nunca
   // andar que lê comandos: fica registrado e o card promete leitura; andar que não lê: diz a verdade
   const lido = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'nabu' }, body: { texto: 'faça um vídeo sobre os vikings', via: 'voz' } })).card;
   assert.equal(lido.tipo, 'registrado');
-  assert.match(lido.linhas.join(' '), /O laço do andar lê na próxima rodada/);
+  assert.match(lido.linhas.join(' '), /não está rodando agora/, 'sem batimento do laço o card não promete leitura');
   assert.equal(lido.comando.via, 'voz');
-  assert.equal(comandosPendentes(dirDaCaixa(ANDARES_FAKE[1]), 'nabu').length, 1);
+  assert.ok(comandosPendentes(dirDaCaixa(ANDARES_FAKE[1]), 'nabu').some((c) => c.id === lido.comando.id), 'o pedido ficou pendente para o laço ler');
   const mudo = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'hefesto' }, body: { texto: 'faça a ficha 12 de novo' } })).card;
   assert.match(mudo.linhas.join(' '), /ainda não lê comandos sozinho/);
   assert.ok(eventos.some((e) => e.tipo === 'comando' && /Fábrica de Produtos/.test(e.msg)), 'o pedido aparece no feed da Alva');

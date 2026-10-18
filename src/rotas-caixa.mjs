@@ -12,6 +12,12 @@ export function criarDirDaCaixa({ dataDir, dirDoAndar, base = process.env.CAIXA_
   return (andar) => (base ? path.join(base, andar.id) : andar.runtime ? dirDoAndar(andar) : path.join(dataDir, 'caixa', andar.id));
 }
 
+// o laço do andar grava <runtime>/laco.json a cada rodada ("estou vivo"); sem batimento recente a caixa não promete que alguém vai ler o pedido
+export const BATIMENTO_MAX_MS = 15 * 60_000;
+export function lacoVivo(dir, agora = Date.now()) {
+  try { const j = JSON.parse(fs.readFileSync(path.join(dir, 'laco.json'), 'utf8')); return agora - Date.parse(j.em) < BATIMENTO_MAX_MS; } catch { return false; }
+}
+
 export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAndares, dirDoAndar, andaresDir, torre, decidir, registrar, pausarParaiso, comandoDoPredio }) {
   const dirDaCaixa = criarDirDaCaixa({ dataDir, dirDoAndar });
   const txt = (v, max = 300) => String(v ?? '').trim().slice(0, max);
@@ -29,7 +35,7 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
       const andar = { id: a.id, nome: a.nome, numero: a.numero, rotulo: a.rotulo, runtime: a.runtime, cena: a.cena };
       const todos = [a.gerente && { ...a.gerente, gerente: true }, ...(a.agentes || [])].filter((g) => g && typeof g === 'object' && g.id && g.nome && !lista.some((x) => x.id === g.id));
       for (const g of todos) lista.push({ id: g.id, nome: g.nome, papel: g.papel ?? null, cor: g.cor ?? null, status: g.status ?? null, tarefa: g.tarefa ?? null, gerente: Boolean(g.gerente), contrato: contratos.get(g.id) ?? null,
-        andar, leitor: a.runtime?.comandos === true || a.id === 'paraiso' });
+        andar, suporta_comandos: a.runtime?.comandos === true || a.id === 'paraiso', leitor: a.id === 'paraiso' || (a.runtime?.comandos === true && lacoVivo(dirDaCaixa(andar))) });
     }
     return lista;
   }
@@ -74,7 +80,10 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
     }
     const c = registrarComando(dir, { agente: ag.id, habilidade: valor.startsWith('hab:') ? valor.slice(4) : null, texto, via });
     registrar(db, 'alva', 'comando', `"${texto}" → ${ag.nome} (${andar.nome}), registrado`, { dados: { comando: c.id } });
-    return card('registrado', `${ag.nome} · pedido registrado`, [`“${c.texto}”`, ag.leitor ? 'O laço do andar lê na próxima rodada e avisa aqui o que fez.' : 'Este andar ainda não lê comandos sozinho: o pedido fica registrado e visível, mas ninguém o executa até o laço do andar ser ligado.'], { comando: c });
+    const aviso = ag.leitor ? 'O laço do andar lê na próxima rodada (a cada uns 5 minutos) e avisa aqui o que fez.'
+      : ag.suporta_comandos ? 'O laço deste andar não está rodando agora (sem sinal há mais de 15 minutos): o pedido fica registrado e é lido quando ele voltar.'
+        : 'Este andar ainda não lê comandos sozinho: o pedido fica registrado e visível, mas ninguém o executa até o laço do andar ser ligado.';
+    return card('registrado', `${ag.nome} · pedido registrado`, [`“${c.texto}”`, aviso], { comando: c });
   }
 
   // ---- GET /api/caixa: o que está esperando o Victor + agentes que dá para chamar
@@ -108,7 +117,7 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
       if (valor) return { ok: true, card: await executar({ ag, valor, texto: p.contexto.texto, via: 'caixa' }) };
       return { ok: true, card: await comandoParaAgente(ag, r.texto, 'caixa') };
     }
-    return { ok: true, card: { tipo: 'registrado', agente: p?.agente ? { id: p.agente } : null, titulo: 'Resposta registrada', linhas: [andar.runtime?.comandos ? 'O agente lê na próxima rodada.' : 'Fica registrada para o agente ler quando o laço do andar rodar.'] } };
+    return { ok: true, card: { tipo: 'registrado', agente: p?.agente ? { id: p.agente } : null, titulo: 'Resposta registrada', linhas: [lacoVivo(dir) ? 'O agente lê na próxima rodada e aplica.' : andar.runtime?.comandos ? 'O laço do andar não está rodando agora: a resposta fica registrada e é aplicada quando ele voltar.' : 'Fica registrada para o agente ler quando o laço do andar rodar.'] } };
   });
 
   async function comandoParaAgente(ag, texto, via) {

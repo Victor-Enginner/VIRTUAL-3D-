@@ -62,7 +62,8 @@ export function registrarPergunta(dir, p, agora = new Date()) {
 export function registrarResposta(dir, { id, opcao = null, texto = null }, agora = new Date()) {
   const p = lerJsonl(arquivo(dir, 'perguntas.jsonl')).find((x) => x.id === id);
   if (!p) throw Object.assign(new Error('pergunta não encontrada'), { status: 404 });
-  if (lerJsonl(arquivo(dir, 'respostas.jsonl')).some((r) => r.id === id)) throw Object.assign(new Error('esta pergunta já foi respondida'), { status: 409 });
+  const antes = lerJsonl(arquivo(dir, 'respostas.jsonl')).find((r) => r.id === id);
+  if (antes) throw Object.assign(new Error(antes.encerrada_por ? 'esta pergunta já foi encerrada pelo agente' : 'esta pergunta já foi respondida'), { status: 409 });
   const digitado = texto == null ? '' : String(texto).trim();
   if ((opcao ? 1 : 0) + (digitado ? 1 : 0) !== 1) throw Object.assign(new Error('responda com UMA das 3 opções ou com texto digitado'), { status: 400 });
   if (opcao && !p.opcoes.some((o) => o.id === opcao)) throw Object.assign(new Error(`opção "${opcao}" não existe nesta pergunta`), { status: 400 });
@@ -72,12 +73,23 @@ export function registrarResposta(dir, { id, opcao = null, texto = null }, agora
   return r;
 }
 
-// perguntas do andar com o estado: aberta | respondida. Mais novas primeiro.
+// O agente encerra uma pergunta que perdeu o sentido (ex.: o Victor já decidiu no painel). Não é resposta do Victor: fica no histórico como "encerrada".
+export function encerrarPergunta(dir, id, motivo, agora = new Date()) {
+  const p = lerJsonl(arquivo(dir, 'perguntas.jsonl')).find((x) => x.id === id);
+  if (!p) throw Object.assign(new Error('pergunta não encontrada'), { status: 404 });
+  if (lerJsonl(arquivo(dir, 'respostas.jsonl')).some((r) => r.id === id)) return null; // já tem desfecho
+  const r = { id, ts: agora.toISOString(), encerrada_por: p.agente, motivo: String(motivo ?? 'perdeu o sentido').slice(0, 140) };
+  anexar(dir, 'respostas.jsonl', r);
+  return r;
+}
+
+// perguntas do andar com o estado: aberta | respondida | encerrada. Mais novas primeiro.
 export function lerCaixa(dir, { limite = 60 } = {}) {
   const respostas = new Map(lerJsonl(arquivo(dir, 'respostas.jsonl')).map((r) => [r.id, r]));
-  return lerJsonl(arquivo(dir, 'perguntas.jsonl')).map((p) => ({ ...p, estado: respostas.has(p.id) ? 'respondida' : 'aberta', resposta: respostas.get(p.id) ?? null })).reverse().slice(0, limite);
+  const estadoDe = (r) => (!r ? 'aberta' : r.encerrada_por ? 'encerrada' : 'respondida');
+  return lerJsonl(arquivo(dir, 'perguntas.jsonl')).map((p) => ({ ...p, estado: estadoDe(respostas.get(p.id)), resposta: respostas.get(p.id) ?? null })).reverse().slice(0, limite);
 }
-// para o agente: o que o Victor respondeu a uma pergunta que ele fez (ou null enquanto aberta)
+// para o agente: o que o Victor respondeu a uma pergunta que ele fez (ou null enquanto aberta; `encerrada_por` marca o fim sem resposta)
 export const respostaDe = (dir, id) => lerJsonl(arquivo(dir, 'respostas.jsonl')).find((r) => r.id === id) ?? null;
 
 // ---- comando do Victor para um agente: sempre uma habilidade do contrato (ou texto cru quando o agente ainda não sabe qual)

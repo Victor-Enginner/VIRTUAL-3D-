@@ -83,7 +83,7 @@ export function montarCaixa() {
       seletor.value = padrao ? padrao.id : (d.agentes.find((a) => a.id === 'alva') ? 'alva' : d.agentes[0]?.id || '');
     }
     const hist = [...d.comandos.map((c) => ({ ts: c.ts, html: `<li><b>${esc(c.agente_info?.nome || c.agente)}</b> · ${esc(c.texto)} <em class="cx-est cx-est-${esc(c.estado)}">${esc(c.estado.replace('_', ' '))}</em>${c.nota ? `<small>${esc(c.nota)}</small>` : ''}</li>` })),
-      ...d.recentes.map((r) => ({ ts: r.resposta?.ts || r.ts, html: `<li><b>${esc(r.agente?.nome || r.agente)}</b> · ${esc(r.texto)} <em class="cx-est cx-est-feito">você: ${esc(r.resposta?.opcao ? (r.opcoes.find((o) => o.id === r.resposta.opcao)?.rotulo ?? r.resposta.opcao) : r.resposta?.texto ?? '')}</em></li>` }))]
+      ...d.recentes.map((r) => ({ ts: r.resposta?.ts || r.ts, html: `<li><b>${esc(r.agente?.nome || r.agente)}</b> · ${esc(r.texto)} <em class="cx-est cx-est-feito">${r.estado === 'encerrada' ? `encerrada: ${esc(r.resposta?.motivo ?? '')}` : `você: ${esc(r.resposta?.opcao ? (r.opcoes.find((o) => o.id === r.resposta.opcao)?.rotulo ?? r.resposta.opcao) : r.resposta?.texto ?? '')}`}</em></li>` }))]
       .sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 6);
     trocar($('#caixa-historico'), 'historico', hist.length ? `<h3 class="caixa-titulo">Recentes</h3><ul class="caixa-lista">${hist.map((h) => h.html).join('')}</ul>` : '');
     selo(); marcar();
