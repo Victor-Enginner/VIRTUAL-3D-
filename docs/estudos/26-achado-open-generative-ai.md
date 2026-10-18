@@ -27,7 +27,7 @@ O que o texto da página afirma e eu não conferi aparece como **não verificado
 ## Onde cabe de verdade
 | Uso | Cabe? | Condição |
 |---|---|---|
-| Andar 9 — 3ª fonte de imagem (além do Commons real e das imagens do ChatGPT/Flow) | pouco ganho | **já temos imagem grátis**: `npm run imagens` gera por FLUX.1-schnell na GPU remota do Hugging Face (`andar-canais/src/gpu-remota.mjs`). O que o Open-Generative-AI acrescentaria é qualidade/variedade paga | decisão do Victor sobre custo, onde guardar a chave (`.env` do OmniRoute, nunca no front) e rótulo "feito com IA" |
+| Andar 9 — 3ª fonte de imagem (além do Commons real e das imagens do ChatGPT/Flow) | pouco ganho | **já temos imagem grátis**: `npm run imagens` gera por FLUX.1-schnell na GPU remota do Hugging Face (`andar-canais/src/gpu-remota.mjs`). O que o Open-Generative-AI acrescentaria é qualidade/variedade paga (custo, chave no `.env` do OmniRoute e nunca no front, rótulo "feito com IA": decisões do Victor) |
 | Andar 9 — vídeo gerado por IA (o que **ainda não temos**) | só com hardware novo, ou pago | depois do upgrade, testar Wan2GP/LTX-2 local (aí vira grátis de verdade) |
 | Inanna / storyboard — referência de interface | sim, de graça | ideias: parâmetros de câmera por cena e editor de fluxo em nós (a Torre e o Fluxos já têm um desenho de nós para reaproveitar) |
 | Ferramenta MCP/CLI para nossos agentes | talvez | contrato agente/2 com permissão explícita, sandbox, custo por chamada visível na caixa |

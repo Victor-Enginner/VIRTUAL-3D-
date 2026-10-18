@@ -25,6 +25,8 @@ resumo é afirmado. Números de terceiros que não conferimos aparecem como **n�
 | 21 | [21-treino-proprio.md](21-treino-proprio.md) | 2601.19055 · 2610.00061 (aprender com edições e preferências) | resumo | tabela `edicoes` (guardar o par original × editado) |
 | 20 | [20-radar-arxiv-2026-10.md](20-radar-arxiv-2026-10.md) | 50 papers por tema (busca de 03/10/2026) | resumo | leitura futura |
 | 26 | [26-achado-open-generative-ai.md](26-achado-open-generative-ai.md) | achado do Instagram do Victor (GitHub, MIT): estúdio de imagem/vídeo que gera na nuvem (Muapi.ai) e, no desktop, local | README + API do GitHub; código não lido | decisão do Victor (custo, rótulo de IA, hardware) |
+| 27 | [27-achado-anatomy-skill-isometrica.md](27-achado-anatomy-skill-isometrica.md) | achado do Instagram do Victor (GitHub, MIT): skill de agente que desenha ilustrações isométricas em SVG; **não** é anatomia 3D | README + SKILL.md em resumo; scripts não lidos | decisão do Victor (diagrama do README, cena de vídeo) |
+| 28 | [28-achado-vibe-coding-toolkit.md](28-achado-vibe-coding-toolkit.md) | achado do Instagram do Victor (GitHub, MIT): prompts e guias para trabalhar com agentes de código; os prompts de setup **instalam software** a partir de texto baixado na hora | README em resumo; prompts e scripts não lidos | ler como referência; não rodar (decisão do Victor) |
 | 90 | [90-backlog-de-engenharia.md](90-backlog-de-engenharia.md) | o que muda no código por causa disso | — | próximo trabalho |
 
 ## Onde estão os PDFs
