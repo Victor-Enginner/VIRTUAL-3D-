@@ -73,6 +73,7 @@
     "estado": "../andar-canais/data",
     "equipe_controle": true,
     "comandos": true,
+    "laco": "../andar-canais/scripts/nabu-24h.cmd",
     "ciclo": "npm run nabu -- <pauta.json> [--render] | npm run nabu -- --conferir (em andar-canais) | laço 24 h: scripts/nabu-24h.cmd (lê comandos e respostas da caixa; batimento em data/laco.json)"
   }
 }

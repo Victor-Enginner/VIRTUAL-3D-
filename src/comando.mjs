@@ -135,6 +135,15 @@ const DESCRICAO = PERGUNTA_INTENCAO.intencao.criteria;
 export const LIMIAR_COMANDO = 0.5;
 // frase curta para "você quis dizer…?" quando o sistema se abstém
 export const SUGESTAO = { varrer: 'varrer um ramo numa cidade', mais_leads: 'buscar mais um lote', cidade: 'trocar a cidade', pausar: 'pausar os agentes', retomar: 'retomar os agentes', resumo: 'ver o resumo do dia', quentes: 'ver os leads quentes', aprovar_proximo: 'aprovar o próximo cartão', descartar_proximo: 'descartar o próximo cartão' };
+// Quando o sistema se abstém (pouca certeza) a Alva NÃO responde com parágrafo: oferece as 3 intenções mais prováveis como caixinhas (src/caixa.mjs).
+// Sem probabilidade nenhuma (modelo fora do ar), oferece as 3 mais comuns do dia a dia.
+export const ROTULO_INTENCAO = { varrer: 'Varrer um ramo numa cidade', campanha: 'Varrer um ramo no estado inteiro', mais_leads: 'Buscar mais um lote da busca atual', cidade: 'Trocar a cidade das varreduras', pausar: 'Pausar os agentes', retomar: 'Retomar os agentes', resumo: 'Ver o resumo do dia', quentes: 'Ver os leads quentes', aprovar_proximo: 'Aprovar o próximo cartão', descartar_proximo: 'Descartar o próximo cartão' };
+export const INTENCOES_COMUNS = ['varrer', 'resumo', 'mais_leads'];
+export function alternativasDe(c) {
+  const ordenadas = Object.entries(c?.probabilidades || {}).filter(([i]) => i !== 'outro' && ROTULO_INTENCAO[i]).sort((a, b) => b[1] - a[1]).map(([intencao, p]) => ({ intencao, p, rotulo: ROTULO_INTENCAO[intencao] }));
+  for (const intencao of INTENCOES_COMUNS) if (ordenadas.length < 3 && !ordenadas.some((o) => o.intencao === intencao)) ordenadas.push({ intencao, p: 0, rotulo: ROTULO_INTENCAO[intencao] });
+  return ordenadas.slice(0, 3);
+}
 const perguntaGrupo = () => ({ grupo: { type: 'choice', instructions: 'Que tipo de pedido a pessoa está fazendo para os agentes de prospecção?', criteria: Object.fromEntries(Object.entries(GRUPOS_INTENCAO).map(([k, g]) => [k, g.descricao])) } });
 const perguntaDentro = (g) => ({ intencao: { type: 'choice', instructions: 'Qual destes pedidos exatamente?', criteria: Object.fromEntries(GRUPOS_INTENCAO[g].intencoes.map((i) => [i, DESCRICAO[i]])) } });
 

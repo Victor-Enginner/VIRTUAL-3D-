@@ -550,7 +550,8 @@ async function executarComando(texto) {
   $('#resposta-comando').textContent = 'Pensando…';
   try {
     const r = await api('/api/comando', { texto });
-    $('#resposta-comando').textContent = `${r.resposta}  (intenção "${r.comando.intencao}" ${pct(r.comando.confianca)} · ${r.comando.latency_ms} ms)`;
+    $('#resposta-comando').textContent = r.pergunta ? 'Não tenho certeza: escolha uma das 3 opções na caixa.' : `${r.resposta}  (intenção "${r.comando.intencao}" ${pct(r.comando.confianca)} · ${r.comando.latency_ms} ms)`;
+    if (r.pergunta) await window.__caixa?.carregar().then(() => window.__caixa.abrir());
     await atualizarTudo();
   } catch (e) { $('#resposta-comando').textContent = `Erro: ${e.message}`; }
 }

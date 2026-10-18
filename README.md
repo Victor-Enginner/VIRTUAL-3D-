@@ -64,6 +64,8 @@ Os agentes aparecem trabalhando de verdade em um **escritório 3D** (cada anima�
 | **Aprovação em cartões** | Um lead por vez, atalhos de teclado, gesto no celular e desfazer em 5 s. |
 | **Envio guiado** | Abre o WhatsApp com a mensagem pronta, um lead por vez, mostrando o teto diário e o intervalo seguro. |
 | **Aprende com você** | Regressão logística online (aprovação e resposta), regras aprendidas dos seus descartes e pares "texto da Maia × texto editado por você". |
+| **Caixa do prédio** | Falar com qualquer agente (texto ou voz) e responder o que eles perguntam: **3 caixinhas + "ou digite"**, nunca conversa de chatbot. O agente entende o pedido por opção fechada; sem certeza, devolve as 3 mais prováveis. Botão "Falar" em todas as telas (`/` abre). |
+| **Andares que trabalham sozinhos** | Laço de 24 h por andar (9: a cada 5 min, 10: de hora em hora): decisões, tema do dia, produção e perguntas ao Victor. Equipe em espera só faz o que você pediu; **nada é publicado sem a sua aprovação**. `npm run contrato` mostra o nível de cada andar. |
 | **Escritório 3D vivo** | Agentes sentados nas mesas, café e reunião diária, TV ao vivo e painel LED com o funil real. |
 | **Conforto sensorial** | Modo calmo, sem voz sintetizada, nada se mexe sozinho sem opção para desligar. |
 | **Acesso remoto seguro** | Senha com sessão assinada e **modo espectador** (somente leitura, telefones mascarados) para mostrar o sistema real a um amigo. |
@@ -245,6 +247,7 @@ O `.env`, o banco (`data/`) e as ferramentas baixadas (`.ferramentas/`) **nunca 
 npm start                 # servidor em 127.0.0.1:4300
 npm test                  # testes (node:test)
 npm run verificar         # testes + sintaxe + páginas + servidor real; passa antes de todo commit
+npm run contrato          # nível de cada andar (papel, identidade, vivo, administrável) e o que falta para subir
 npm run bancada           # compara modelos (decisão, escrita, recusa)
 npm run calibracao        # calibração por nicho (ECE, Brier)
 npm run exportar-treino   # conjunto de treino anonimizado (edições, aprovações, respostas)

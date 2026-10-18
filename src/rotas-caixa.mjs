@@ -43,10 +43,19 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
   const achar = (id) => { const ag = agentesDoPredio().find((x) => x.id === id); if (!ag) throw new HttpError(404, 'agente desconhecido'); return ag; };
   const andarPorId = (id) => { const a = carregarAndares().find((x) => x.id === id); if (!a) throw new HttpError(404, 'andar desconhecido'); return a; };
 
+  const cardDe = (ag, tipo, titulo, linhas, extra = {}) => ({ tipo, agente: { id: ag.id, nome: ag.nome, cor: ag.cor }, titulo, linhas, ...extra });
+
+  // Pouca certeza no Paraíso (o interpretador do prédio se absteve): a Alva NÃO responde com parágrafo, pergunta com as 3 intenções mais prováveis
+  function perguntarComandoIncerto(agenteId, texto, r) {
+    const ag = achar(agenteId), andar = andarPorId(ag.andar.id), dir = dirDaCaixa(andar);
+    const opcoes = tresOpcoes(r.alternativas.map((a) => ({ id: `int:${a.intencao}`, rotulo: a.rotulo, efeito: 'a Alva entende o pedido assim e executa' })));
+    return { ...registrarPergunta(dir, { agente: ag.id, texto: 'Não tenho certeza do que você quer. Qual destas?', opcoes, origem: 'comando', contexto: { tipo: 'comando', texto } }), andar: { id: andar.id, nome: andar.nome, numero: andar.numero } };
+  }
+
   // ---- executar um comando já entendido: sempre card de template, e honesto sobre quem de fato executa
   async function executar({ ag, valor, texto, via }) {
     const andar = andarPorId(ag.andar.id), dir = dirDaCaixa(andar);
-    const card = (tipo, titulo, linhas, extra = {}) => ({ tipo, agente: { id: ag.id, nome: ag.nome, cor: ag.cor }, titulo, linhas, ...extra });
+    const card = (tipo, titulo, linhas, extra = {}) => cardDe(ag, tipo, titulo, linhas, extra);
     if (ag.status === 'em construção' || ag.status === 'a definir') return card('erro', `${ag.nome} · ainda em construção`, [`O andar ${ag.andar.numero ?? ag.andar.id} ainda não tem este agente funcionando: não há quem receba o pedido.`]);
     const acao = valor.startsWith('hab:') ? 'habilidade' : valor;
     if (valor === 'depois' || valor === 'cancelar') return card('resposta', `${ag.nome}`, [valor === 'depois' ? 'Fica para depois: nada foi feito.' : 'Cancelado: nada foi feito.']);
@@ -75,7 +84,8 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
     // priorizar e habilidades: no Paraíso o comando vai para o interpretador do prédio (varrer, resumo…); nos andares fica registrado para o laço do andar
     if (andar.id === 'paraiso') {
       const fala = valor === 'hab:resumir_dia' ? 'resumo do dia' : texto;
-      const r = await comandoDoPredio(fala);
+      const r = await comandoDoPredio(fala, { forcar: valor.startsWith('int:') ? valor.slice(4) : null });
+      if (r.incerto) return { tipo: 'pergunta', agente: { id: ag.id, nome: ag.nome, cor: ag.cor }, pergunta: perguntarComandoIncerto(ag.id, texto, r) };
       return card('resposta', `${ag.nome} · ${r.comando?.intencao && r.comando.intencao !== 'outro' ? r.comando.intencao : 'comando'}`, [r.resposta]);
     }
     const c = registrarComando(dir, { agente: ag.id, habilidade: valor.startsWith('hab:') ? valor.slice(4) : null, texto, via });
@@ -110,6 +120,17 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
     catch (e) { throw new HttpError(e.status || 400, e.message); }
     const p = lerCaixa(dir, { limite: 500 }).find((x) => x.id === r.id);
     registrar(db, 'alva', 'resposta', `Você respondeu ${p?.agente ?? 'um agente'}: ${r.opcao ? (p?.opcoes.find((o) => o.id === r.opcao)?.rotulo ?? r.opcao) : r.texto}`);
+    // "O que vamos prospectar hoje?" (src/pergunta-do-dia.mjs): a caixinha escolhida é a frase que ele teria digitado no Painel
+    if (p?.origem === 'prospeccao') {
+      const ag = achar(p.agente), valor = r.opcao ? p.opcoes.find((o) => o.id === r.opcao)?.valor : null;
+      if (valor === 'cmd:nada') return { ok: true, card: cardDe(ag, 'resposta', 'Alva · prospecção do dia', ['Ok: a equipe segue em espera até você comandar.']) };
+      if (valor?.startsWith('cmd:')) {
+        const rr = await comandoDoPredio(valor.slice(4));
+        if (rr.incerto) return { ok: true, card: { tipo: 'pergunta', agente: { id: ag.id, nome: ag.nome, cor: ag.cor }, pergunta: perguntarComandoIncerto(ag.id, valor.slice(4), rr) } };
+        return { ok: true, card: cardDe(ag, 'resposta', 'Alva · prospecção do dia', [rr.resposta]) };
+      }
+      return { ok: true, card: await comandoParaAgente(ag, r.texto, 'caixa') };
+    }
     // pergunta que nasceu de um comando mal entendido: a escolha vira o comando; texto digitado é interpretado de novo
     if (p?.contexto?.tipo === 'comando') {
       const ag = achar(p.agente);
@@ -135,5 +156,5 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
     return { card: await comandoParaAgente(achar(params.id), texto, body.via === 'voz' ? 'voz' : 'texto') };
   });
 
-  return { dirDaCaixa, agentesDoPredio };
+  return { dirDaCaixa, agentesDoPredio, perguntarComandoIncerto };
 }

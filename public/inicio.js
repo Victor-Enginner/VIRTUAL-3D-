@@ -88,8 +88,9 @@ $('#f-comando').addEventListener('submit', async (ev) => {
   $('#resposta').textContent = 'A equipe está lendo…';
   try {
     const r = await api('/api/comando', { texto });
-    $('#resposta').textContent = r.resposta;
+    $('#resposta').textContent = r.pergunta ? 'Não tenho certeza: escolha uma das 3 opções na caixa ao lado.' : r.resposta; // pouca certeza = pergunta com 3 caixinhas, não parágrafo
     $('#i-comando').value = '';
+    if (r.pergunta) await window.__caixa?.carregar().then(() => window.__caixa.abrir());
     atualizar();
   } catch (e) { $('#resposta').textContent = `Não deu: ${e.message}`; }
   btn?.removeAttribute('aria-busy');

@@ -24,6 +24,7 @@ resumo é afirmado. Números de terceiros que não conferimos aparecem como **n�
 | 11 | [11-movimento-e-cognicao.md](11-movimento-e-cognicao.md) | Multidão por posição (1802.02673), força social, F-formation, Generative Agents, BTs | método do 1802.02673; resumos | `public/sala/multidao.js`, `vagas.js` |
 | 21 | [21-treino-proprio.md](21-treino-proprio.md) | 2601.19055 · 2610.00061 (aprender com edições e preferências) | resumo | tabela `edicoes` (guardar o par original × editado) |
 | 20 | [20-radar-arxiv-2026-10.md](20-radar-arxiv-2026-10.md) | 50 papers por tema (busca de 03/10/2026) | resumo | leitura futura |
+| 26 | [26-achado-open-generative-ai.md](26-achado-open-generative-ai.md) | achado do Instagram do Victor (GitHub, MIT): estúdio de imagem/vídeo que gera na nuvem (Muapi.ai) e, no desktop, local | README + API do GitHub; código não lido | decisão do Victor (custo, rótulo de IA, hardware) |
 | 90 | [90-backlog-de-engenharia.md](90-backlog-de-engenharia.md) | o que muda no código por causa disso | — | próximo trabalho |
 
 ## Onde estão os PDFs

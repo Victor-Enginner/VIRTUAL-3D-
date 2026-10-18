@@ -18,6 +18,7 @@
     "empacotar": "node scripts/empacotar.mjs",
     "bancada": "node scripts/bancada.mjs",
     "eval-comandos": "node scripts/eval-comandos.mjs",
-    "catalogar-assets": "node scripts/catalogar-assets.mjs"
+    "catalogar-assets": "node scripts/catalogar-assets.mjs",
+    "contrato": "node scripts/contrato-andares.mjs"
   }
 }

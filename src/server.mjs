@@ -30,7 +30,7 @@ import { barramento, registrar } from './eventos.mjs';
 import { NICHOS, FONTES, GRUPOS, TERMOS_MAPS_POR_VARREDURA, catalogo, nichosDoGrupo } from './nichos.mjs';
 import { SITUACOES, formatarTelefone } from './regras.mjs';
 import { AGENTES, ROTULO_ABORDAGEM, reavaliarBloqueados, aprovarEnvio, briefing, criarOrquestrador, receberMensagem, situacaoDoEnvio, marcarRespondeu, fecharNegocio, marcarPerdido } from './agentes.mjs';
-import { interpretar, LIMIAR_COMANDO, SUGESTAO } from './comando.mjs';
+import { interpretar, extrairLiterais, alternativasDe, LIMIAR_COMANDO, SUGESTAO } from './comando.mjs';
 import { saudeOllama } from './llm.mjs';
 import { definirSessao, enviarTexto, garantirSessao, garantirWebhook, iniciarSessao, lerMensagemRecebida, qrSessao, saudeOpenwa, sessaoId, temChave } from './envio/openwa.mjs';
 import { aprender, resumoAprendizado } from './aprendizado.mjs';
@@ -51,6 +51,8 @@ import { carregarAgentesMd } from './agente-md.mjs';
 import { muralDoAndar } from './mural.mjs';
 import { controlavel, definirEquipe, lerEquipe } from './equipe-andar.mjs';
 import { registrarRotasCaixa } from './rotas-caixa.mjs';
+import { perguntarDoDia } from './pergunta-do-dia.mjs';
+import { NIVEIS as NIVEIS_DO_CONTRATO, conformidadeDoPredio } from './contrato-andar.mjs';
 import { lerFerramentas, sondar } from './ferramentas-andar.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
 
@@ -129,6 +131,8 @@ const torreAtual = () => {
   };
 };
 rota('GET', '/api/torre', () => torreAtual());
+// o que cada andar já tem para ser conversado e administrado pela caixa (src/contrato-andar.mjs): nível medido no disco, com o que falta para o próximo
+rota('GET', '/api/contrato-andares', () => ({ niveis: NIVEIS_DO_CONTRATO, andares: conformidadeDoPredio({ raiz: RAIZ_PROJETO, andares: carregarAndares(), launcher: path.resolve(RAIZ_PROJETO, '..', '..', 'tools', 'atalhos', 'iniciar-alethe.bat') }) }));
 
 rota('GET', '/api/estado', async () => {
   const [ollama, openwa] = await Promise.all([saudeOllama(), saudeOpenwa()]);
@@ -556,10 +560,12 @@ rota('POST', '/api/ajustes', ({ body }) => {
 });
 
 // o comando de prospecção do Painel (varrer, pausar, resumo, aprovar…) como função, para a caixa do prédio reaproveitar com os agentes do Paraíso
-async function executarComandoDoPredio(fala) {
-  const c = await interpretar(fala);
+// `forcar`: a intenção que o Victor escolheu numa caixinha (a frase fica só para extrair ramo, cidade e estado). Pouca certeza → `incerto` + 3 alternativas para a caixa.
+async function executarComandoDoPredio(fala, { forcar = null } = {}) {
+  const c = forcar ? { intencao: forcar, confianca: 1, probabilidades: { [forcar]: 1 }, origem: 'escolha_do_victor', ...extrairLiterais(fala, forcar), latency_ms: 0 } : await interpretar(fala);
   let resposta;
-  if (c.confianca < LIMIAR_COMANDO) resposta = c.origem === 'modelo_indisponivel' ? 'Não entendi, e o modelo de linguagem está desligado. Tente: "varre barbearias em Franca SP".' : c.intencao !== 'outro' && SUGESTAO[c.intencao] ? `Não tenho certeza (${Math.round(c.confianca * 100)}%). Você quis ${SUGESTAO[c.intencao]}? Se sim, diga de um jeito mais direto.` : `Não entendi (${Math.round(c.confianca * 100)}%). Tente: "varre barbearias em Franca SP".`;
+  const incerto = c.confianca < LIMIAR_COMANDO;
+  if (incerto) resposta = c.origem === 'modelo_indisponivel' ? 'Não entendi, e o modelo de linguagem está desligado. Tente: "varre barbearias em Franca SP".' : c.intencao !== 'outro' && SUGESTAO[c.intencao] ? `Não tenho certeza (${Math.round(c.confianca * 100)}%). Você quis ${SUGESTAO[c.intencao]}? Se sim, diga de um jeito mais direto.` : `Não entendi (${Math.round(c.confianca * 100)}%). Tente: "varre barbearias em Franca SP".`;
   else if (c.intencao === 'varrer') {
     if (!c.nicho || !c.cidade) resposta = `Entendi que é para varrer, mas faltou ${!c.nicho ? 'o ramo' : 'a cidade'}. Ramos que conheço: ${Object.values(NICHOS).map((n) => n.rotulo).join(', ')}.`;
     else {
@@ -612,17 +618,18 @@ async function executarComandoDoPredio(fala) {
   }
   else resposta = 'Não é um comando que eu sei executar.';
   registrar(db, 'alva', 'comando', `"${fala}" → ${resposta}`, { dados: c });
-  return { comando: c, resposta };
+  return { comando: c, resposta, ...(incerto ? { incerto: true, alternativas: alternativasDe(c) } : {}) };
 }
 rota('POST', '/api/comando', async ({ body }) => {
   const fala = texto(body.texto, 300);
   if (!fala) throw new HttpError(400, 'comando vazio');
-  return executarComandoDoPredio(fala);
+  const r = await executarComandoDoPredio(fala);
+  return r.incerto ? { ...r, pergunta: caixa.perguntarComandoIncerto('alva', fala, r).id } : r; // o texto continua; a pergunta com 3 caixinhas espera na caixa do prédio
 });
 
 const configurador = registrarRotasConfigurador({ rota, db, dataDir: CONFIG.dataDir, HttpError });
 // caixa do prédio: perguntas dos agentes (3 opções + digitar) e comandos do Victor para qualquer agente (src/rotas-caixa.mjs)
-registrarRotasCaixa({ rota, HttpError, db, dataDir: CONFIG.dataDir, carregarAndares, dirDoAndar, andaresDir: fileURLToPath(new URL('../andares', import.meta.url)), torre: torreAtual,
+const caixa = registrarRotasCaixa({ rota, HttpError, db, dataDir: CONFIG.dataDir, carregarAndares, dirDoAndar, andaresDir: fileURLToPath(new URL('../andares', import.meta.url)), torre: torreAtual,
   decidir: (args) => decide({ ...args, perfil: undefined }), registrar, pausarParaiso: (v) => orq.pausar(v), comandoDoPredio: executarComandoDoPredio });
 // identidade visual vem do projeto Agentes Money (mesmos 5 agentes): retrato/ícone lidos de lá, nada copiado.
 // Sem a pasta no PC, responde 404 e a tela cai para a letra inicial.
@@ -821,6 +828,9 @@ const servidor = http.createServer(async (req, res) => {
 servidor.listen(CONFIG.port, CONFIG.host, () => {
   console.log(`Prospector em http://${CONFIG.host}:${CONFIG.port}  ${CONFIG.demo ? '(DEMONSTRAÇÃO: dados fictícios)' : `(decisão: ${CONFIG.decideBackend}/${CONFIG.decideModel})`}`);
   orq.iniciar();
+  // a Alva pergunta "O que vamos prospectar hoje?" (3 caixinhas) uma vez por dia, só com a equipe em espera; sem resposta não acontece nada (src/pergunta-do-dia.mjs)
+  const perguntaDaAlva = () => { try { const paraiso = carregarAndares().find((a) => a.id === 'paraiso'); if (paraiso) perguntarDoDia({ db, dir: caixa.dirDaCaixa(paraiso), equipeEmEspera: orq.pausado }); } catch (e) { console.error('pergunta do dia:', e.message); } };
+  if (!CONFIG.demo) { setTimeout(perguntaDaAlva, 5000).unref(); setInterval(perguntaDaAlva, 10 * 60_000).unref(); }
   if (!CONFIG.demo) {
     const fazer = () => { try { const b = backupDiario(db, CONFIG.dataDir); if (b.criado) console.log(`backup diário: ${b.arquivo}`); } catch (e) { console.error('backup diário falhou:', e.message); } };
     fazer();

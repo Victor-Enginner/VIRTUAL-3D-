@@ -189,7 +189,12 @@ before(() => {
     rota: (metodo, caminho, fn) => { rotas[`${metodo} ${caminho}`] = fn; }, HttpError, db, dataDir: raiz,
     carregarAndares: () => ANDARES_FAKE, dirDoAndar: (a) => path.join(raiz, 'runtime', a.id), andaresDir: ANDARES, torre: TORRE_FAKE, decidir: null,
     registrar: (_db, agente, tipo, msg) => eventos.push({ agente, tipo, msg }), pausarParaiso: (v) => pausas.push(v),
-    comandoDoPredio: async (fala) => { comandosDoPredio.push(fala); return { resposta: `feito: ${fala}`, comando: { intencao: 'varrer' } }; },
+    // MOCK do interpretador do prédio: frase com "incerto" faz ele se abster (3 alternativas); com intenção forçada executa
+    comandoDoPredio: async (fala, { forcar = null } = {}) => {
+      comandosDoPredio.push(forcar ? `${fala} [${forcar}]` : fala);
+      if (/incerto/.test(fala) && !forcar) return { resposta: 'Não tenho certeza (31%). Você quis varrer um ramo numa cidade?', incerto: true, alternativas: [{ intencao: 'varrer', rotulo: 'Varrer um ramo numa cidade' }, { intencao: 'resumo', rotulo: 'Ver o resumo do dia' }, { intencao: 'retomar', rotulo: 'Retomar os agentes' }], comando: { intencao: 'outro', confianca: 0.31 } };
+      return { resposta: `feito: ${fala}${forcar ? ` (como ${forcar})` : ''}`, comando: { intencao: forcar ?? 'varrer' } };
+    },
   });
   dirDaCaixa = info.dirDaCaixa;
 });
@@ -325,4 +330,40 @@ test('pergunta que o próprio agente faz: a resposta fica registrada para ele le
 test('erros claros: agente desconhecido (404) e comando vazio (400)', async () => {
   await assert.rejects(() => chamar('POST', '/api/agentes/:id/comando', { params: { id: 'fantasma' }, body: { texto: 'oi' } }), (e) => e.status === 404);
   await assert.rejects(() => chamar('POST', '/api/agentes/:id/comando', { params: { id: 'nabu' }, body: { texto: '   ' } }), (e) => e.status === 400);
+});
+
+test('Paraíso com pouca certeza: a Alva NÃO responde parágrafo, pergunta com 3 caixinhas; escolher uma executa como se ele tivesse dito', async () => {
+  const antes = comandosDoPredio.length;
+  const c = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'alva' }, body: { texto: 'faça algo incerto por favor' } })).card;
+  assert.equal(c.tipo, 'pergunta');
+  assert.equal(c.pergunta.opcoes.length, 3);
+  assert.deepEqual(c.pergunta.opcoes.map((o) => o.valor), ['int:varrer', 'int:resumo', 'int:retomar']);
+  assert.deepEqual(validarPergunta(c.pergunta), []);
+  assert.equal(comandosDoPredio.length, antes + 1, 'nada foi executado ainda');
+  const resumo = c.pergunta.opcoes.find((o) => o.valor === 'int:resumo');
+  const r = (await chamar('POST', '/api/caixa/responder', { body: { andar: 'paraiso', id: c.pergunta.id, opcao: resumo.id } })).card;
+  assert.equal(r.tipo, 'resposta');
+  assert.deepEqual(comandosDoPredio.at(-1), 'faça algo incerto por favor [resumo]', 'a frase original + a intenção que ele escolheu');
+});
+
+test('"O que vamos prospectar hoje?": a caixinha escolhida roda a frase do Painel; "hoje não" deixa a equipe em espera; digitar interpreta de novo', async () => {
+  const dir = dirDaCaixa(ANDARES_FAKE[0]);
+  const pergunta = (chave) => registrarPergunta(dir, { agente: 'alva', texto: 'O que vamos prospectar hoje?', origem: 'prospeccao', contexto: { chave, tipo: 'prospeccao' },
+    opcoes: [{ rotulo: 'Mais um lote: Odontologia em Franca', valor: 'cmd:busca mais empresas' }, { rotulo: 'Odontologia em SP inteiro', valor: 'cmd:varre dentista em SP inteiro' }, { rotulo: 'Hoje não varrer', valor: 'cmd:nada' }] });
+  const a = pergunta('prospeccao:t1');
+  const aberta = (await chamar('GET', '/api/caixa')).abertas.find((p) => p.id === a.id);
+  assert.equal(aberta.agente.nome, 'Alva');
+  const r = (await chamar('POST', '/api/caixa/responder', { body: { andar: 'paraiso', id: a.id, opcao: aberta.opcoes[1].id } })).card;
+  assert.deepEqual(comandosDoPredio.at(-1), 'varre dentista em SP inteiro');
+  assert.equal(r.titulo, 'Alva · prospecção do dia');
+  assert.match(r.linhas[0], /feito: varre dentista em SP inteiro/);
+  const b = pergunta('prospeccao:t2');
+  const antesDoNada = comandosDoPredio.length;
+  const nada = (await chamar('POST', '/api/caixa/responder', { body: { andar: 'paraiso', id: b.id, opcao: b.opcoes[2].id } })).card;
+  assert.match(nada.linhas[0], /segue em espera/);
+  assert.equal(comandosDoPredio.length, antesDoNada, 'e nenhum comando foi executado');
+  const c = pergunta('prospeccao:t3');
+  const dig = (await chamar('POST', '/api/caixa/responder', { body: { andar: 'paraiso', id: c.id, texto: 'varre pizzaria em Franca SP' } })).card;
+  assert.equal(dig.tipo, 'resposta');
+  assert.equal(comandosDoPredio.at(-1), 'varre pizzaria em Franca SP', 'texto digitado é interpretado como qualquer comando');
 });
