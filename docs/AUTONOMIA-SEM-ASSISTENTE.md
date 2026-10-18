@@ -1,6 +1,6 @@
 # Se amanhã eu não tiver mais ChatGPT nem Claude, os agentes continuam trabalhando?
 
-Resposta curta: **o que já está construído continua; o que acaba é a evolução do código.** Abaixo, medido na máquina em 18/10/2026, o que roda sozinho, o que não, e os 3 buracos reais.
+Resposta curta: **o que já está construído continua; o que acaba é a evolução do código.** Abaixo, medido na máquina em 18/10/2026, o que roda sozinho, o que não, e os 3 buracos reais (o 2º já foi fechado).
 
 ## O que continua sem nenhuma IA na nuvem
 | O quê | Como roda | Precisa de |
@@ -10,6 +10,7 @@ Resposta curta: **o que já está construído continua; o que acaba é a evoluç
 | Fábrica de Produtos (andar 10) | `hefesto-24h.cmd`: 1 ciclo por hora, renderiza com HyperFrames (versão 0.8.157 já no cache do npx: funciona offline) | launcher |
 | Fábrica de Canais (andar 9) | `nabu-24h.cmd`: 1 rodada a cada 5 min (decisões, caixa, tema do dia, produção); voz Kokoro local (`O:\data\kokoro`) | launcher |
 | Painel, caixa do prédio, comandos por texto (e voz no Chrome/Edge) | tudo local | navegador |
+| Aviso de laço parado | timer do servidor, a cada 5 min, lê o batimento de cada andar; a Alva pergunta na caixa (3 caixinhas) | servidor no ar |
 
 Nada disso chama ChatGPT ou Claude. Os gateways 9router/OmniRoute existem para os agentes do **app Alethe**, não para o Prospector.
 
@@ -21,7 +22,10 @@ Nada disso chama ChatGPT ou Claude. Os gateways 9router/OmniRoute existem para o
 ## Os 3 buracos reais (nessa ordem de importância)
 1. **Depois de reiniciar o Windows nada do prédio sobe sozinho.** No logon só sobem 9router, OmniRoute e Ollama. O servidor e os dois laços sobem quando você roda `iniciar-alethe.bat`.
    Correção: um atalho em Inicializar que roda só "prédio" (servidor + laços, sem abrir o app). **É configuração permanente no seu Windows: só faço com o seu ok.** (padrão já usado: `tools/gateways/instalar-boot.cmd`, reversível com `remover-boot.cmd`)
-2. **Ninguém avisa se um laço morrer.** `tools/atalhos/status-alethe.mjs` mostra o estado (agora inclui o laço do andar 9), mas só quando você olha. A caixa já sabe pela falta de batimento (`laco.json`): o próximo passo é a Alva avisar na caixa quando um laço some por mais de 30 min.
+2. **Fechado em 18/10/2026: a Alva avisa quando um laço some.** (Antes, só o `tools/atalhos/status-alethe.mjs` mostrava, e só quando você olhava.) A cada 5 min o servidor confere o batimento (`<runtime>/laco.json`) de cada andar que lê pedidos e tem botão de equipe (hoje: o 9). Com **mais de 30 min sem batimento e a equipe do andar ativa**, a Alva faz UMA pergunta na caixa, com 3 caixinhas: "Entendi, religo eu" / "Pôr a equipe desse andar em espera" / "Ignorar por hoje" (`src/aviso-laco.mjs`, coberto por `test/aviso-laco.test.mjs`).
+   - Não repete enquanto estiver aberta nem depois de você responder no dia (amanhã, se o laço continuar parado e a equipe ativa, ela volta). Some sozinha quando o laço volta a bater ou quando a equipe vai para a espera. **Equipe em espera não alarma**: é o padrão ao subir.
+   - **O servidor só pergunta; não religa nada.** Subir o laço e mexer no Windows continua só com o seu ok. A única ação que uma caixinha faz é pôr a equipe daquele andar em espera.
+   - Limites, para não prometer demais: quem avisa é o servidor (sem ele no ar ninguém avisa; o `scripts/religar.mjs` o religa se cair, mas computador desligado = nada roda, ver o buraco 1). Computador que dormiu não gera alarme falso (10 min de carência ao acordar). O andar 10 só entra na vigia quando ler pedidos da caixa e o laço dele bater a cada ≤10 min; hoje o `hefesto-24h.cmd` roda de hora em hora.
 3. **Ollama parado = decisão sem modelo.** O código cai na regra de palavras e diz isso no card ("entendido por: palavras"); não quebra, mas entende menos.
 
 ## Autonomia de verdade, sem perder o controle (regra de ouro do prédio)

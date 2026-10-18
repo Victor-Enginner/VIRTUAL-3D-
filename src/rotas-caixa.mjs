@@ -6,6 +6,7 @@ import { N_OPCOES, lerCaixa, lerComandos, registrarComando, registrarPergunta, r
 import { interpretarComando, tresOpcoes } from './comando-agente.mjs';
 import { carregarAgentesMd } from './agente-md.mjs';
 import { controlavel, definirEquipe } from './equipe-andar.mjs';
+import { ACOES as ACOES_DO_LACO } from './aviso-laco.mjs';
 
 // pasta onde cada andar guarda perguntas.jsonl, respostas.jsonl e comandos.jsonl: o runtime dele (andar.json → runtime.estado) ou, no Paraíso, data/caixa/paraiso
 export function criarDirDaCaixa({ dataDir, dirDoAndar, base = process.env.CAIXA_DIR || null }) {
@@ -130,6 +131,19 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
         return { ok: true, card: cardDe(ag, 'resposta', 'Alva · prospecção do dia', [rr.resposta]) };
       }
       return { ok: true, card: await comandoParaAgente(ag, r.texto, 'caixa') };
+    }
+    // "O laço do andar N parou" (src/aviso-laco.mjs): as caixinhas só confirmam, põem a equipe DESSE andar em espera ou adiam o aviso. Religar o laço é com o Victor: o servidor nunca sobe processo sozinho
+    if (p?.origem === 'laco') {
+      const ag = achar(p.agente), valor = r.opcao ? p.opcoes.find((o) => o.id === r.opcao)?.valor : null;
+      if (!valor) return { ok: true, card: await comandoParaAgente(ag, r.texto, 'caixa') };
+      const alvo = andarPorId(p.contexto?.andar), n = alvo.numero ?? alvo.id;
+      if (valor === ACOES_DO_LACO.espera) {
+        if (!controlavel(alvo)) return { ok: true, card: cardDe(ag, 'erro', `${alvo.nome} · sem botão de equipe`, [`O andar ${n} não tem controle de equipe: não dá para pôr em espera.`]) };
+        definirEquipe(dirDaCaixa(alvo), false);
+        registrar(db, 'alva', 'pausa', `${alvo.nome}: equipe em espera pela caixa do prédio (o laço do andar parou)`);
+        return { ok: true, card: cardDe(ag, 'registrado', `${alvo.nome} · em espera`, [`A equipe do andar ${n} está em espera: só faz o que você pedir.`, 'Quando o laço estiver de volta, ative a equipe de novo no botão do andar.']) };
+      }
+      return { ok: true, card: cardDe(ag, 'resposta', `Alva · laço do andar ${n}`, [valor === ACOES_DO_LACO.ignorar ? 'Ok: não pergunto desse andar de novo hoje.' : 'Combinado: o laço é com você, o servidor não religa nada sozinho. Os pedidos do andar ficam registrados e o laço lê quando voltar.']) };
     }
     // pergunta que nasceu de um comando mal entendido: a escolha vira o comando; texto digitado é interpretado de novo
     if (p?.contexto?.tipo === 'comando') {

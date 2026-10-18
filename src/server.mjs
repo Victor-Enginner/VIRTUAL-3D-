@@ -52,6 +52,7 @@ import { muralDoAndar } from './mural.mjs';
 import { controlavel, definirEquipe, lerEquipe } from './equipe-andar.mjs';
 import { registrarRotasCaixa } from './rotas-caixa.mjs';
 import { perguntarDoDia } from './pergunta-do-dia.mjs';
+import { criarVigiaDeLacos } from './aviso-laco.mjs';
 import { NIVEIS as NIVEIS_DO_CONTRATO, conformidadeDoPredio } from './contrato-andar.mjs';
 import { lerFerramentas, sondar } from './ferramentas-andar.mjs';
 import { COOKIE_ESPECTADOR, LIVRES, cookieSair, cookieSessao, criarLimitador, criarSessao, ehLocal, iguais, ipDe, lerCookie, sessaoValida } from './acesso.mjs';
@@ -831,6 +832,8 @@ servidor.listen(CONFIG.port, CONFIG.host, () => {
   // a Alva pergunta "O que vamos prospectar hoje?" (3 caixinhas) uma vez por dia, só com a equipe em espera; sem resposta não acontece nada (src/pergunta-do-dia.mjs)
   const perguntaDaAlva = () => { try { const paraiso = carregarAndares().find((a) => a.id === 'paraiso'); if (paraiso) perguntarDoDia({ db, dir: caixa.dirDaCaixa(paraiso), equipeEmEspera: orq.pausado }); } catch (e) { console.error('pergunta do dia:', e.message); } };
   if (!CONFIG.demo) { setTimeout(perguntaDaAlva, 5000).unref(); setInterval(perguntaDaAlva, 10 * 60_000).unref(); }
+  // a Alva avisa pela caixa quando o laço de um andar com equipe ativa some por mais de 30 min (src/aviso-laco.mjs). Ela só pergunta: religar é com o Victor
+  if (!CONFIG.demo) criarVigiaDeLacos({ carregarAndares, dirDaCaixa: caixa.dirDaCaixa }).iniciar();
   if (!CONFIG.demo) {
     const fazer = () => { try { const b = backupDiario(db, CONFIG.dataDir); if (b.criado) console.log(`backup diário: ${b.arquivo}`); } catch (e) { console.error('backup diário falhou:', e.message); } };
     fazer();

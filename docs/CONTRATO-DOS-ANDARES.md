@@ -17,7 +17,7 @@ Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **re
 
 | Andar | Nível | O que falta para o 3 |
 |---|---|---|
-| 11 Paraíso | **3** | nada: pedidos pelo interpretador do prédio, a Alva pergunta "O que vamos prospectar hoje?" (`src/pergunta-do-dia.mjs`), sobe em espera |
+| 11 Paraíso | **3** | nada: pedidos pelo interpretador do prédio, a Alva pergunta "O que vamos prospectar hoje?" (`src/pergunta-do-dia.mjs`) e avisa se o laço de um andar sumir (`src/aviso-laco.mjs`), sobe em espera |
 | 10 Fábrica (Hefesto) | 2 | ler pedidos da caixa · Hefesto/Têmis perguntarem (vídeo barrado, pronto) · botão de equipe |
 | 9 Canais (Nabu) | **3** | nada: `src/laco.mjs` (rodada a cada 5 min, `scripts/nabu-24h.cmd`) |
 | 8 E-commerce | 0 (em construção) | contratos .md dos 5 agentes → estado → sala → laço |
@@ -30,7 +30,7 @@ Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **re
 2. **Laço do andar** = uma função `umaRodada(...)` que é idempotente e barata quando não há trabalho. No andar 9: `andar-canais/src/laco.mjs`.
    Ordem fixa: decisões do painel → respostas da caixa → pedidos do Victor → iniciativa (só com equipe ativa) → produção (1 item por rodada) → perguntas novas.
 3. **Perguntas** = uma tabela "status → quem pergunta → 3 ações fechadas" (`andar-canais/src/caixa-nabu.mjs`). O agente que parou é quem pergunta. Pergunta velha é encerrada quando o Victor já resolveu no painel.
-4. **Batimento**: o laço grava `<runtime>/laco.json` a cada rodada; sem batimento de até 15 min a caixa diz "o laço deste andar não está rodando agora" em vez de prometer leitura.
+4. **Batimento**: o laço grava `<runtime>/laco.json` a cada rodada; sem batimento de até 15 min a caixa diz "o laço deste andar não está rodando agora" em vez de prometer leitura. Sem batimento por mais de 30 min **com a equipe ativa**, a Alva pergunta na caixa (3 caixinhas) e não religa nada sozinha (`src/aviso-laco.mjs`); ela só vigia andar que declara `comandos` **e** `equipe_controle`, então o laço precisa bater a cada ≤10 min.
 5. **Launcher**: uma linha em `tools/atalhos/iniciar-alethe.bat` (`subir-oculto.vbs ...<laço>.cmd`); a trava do próprio `.cmd` impede cópia dupla.
 
 ### Andar 10 (Fábrica) — próximo da fila
