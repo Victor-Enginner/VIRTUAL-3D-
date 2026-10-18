@@ -16,6 +16,7 @@ Projeto do Victor (PT-BR). **Leia primeiro `docs/PROMPT-EIXO.md`** (como trabalh
 
 - **Agente não conversa como chatbot** (decisão do Victor, 18/10/2026, "mais importante do que tudo"): quando um agente precisa dele, pergunta pela **caixa do prédio** com **exatamente 3 caixinhas + "ou digite"** (`src/caixa.mjs`, `public/ui/caixa.js`); o pedido dele a qualquer agente vira opção fechada (`src/comando-agente.mjs`) e, sem certeza, volta como as 3 mais prováveis. Nunca parágrafo, nunca texto livre de modelo. Coberto por `test/caixa.test.mjs`. Todo andar novo precisa passar pelo `npm run contrato` (`docs/CONTRATO-DOS-ANDARES.md`).
 - **Autonomia com a porteira no fim**: laço de 24 h por andar; equipe em espera só faz o que o Victor pediu, equipe ativa toma iniciativa; **nada é publicado nem enviado sem a aprovação dele**. Configuração permanente no Windows (atalho de Inicializar, tarefa agendada) só com o ok dele.
+- **Roteiro escrito por modelo local é rascunho** (decisão de 18/10/2026, depois do 1º vídeo-lixo que o laço fez sozinho): no andar 9 ele espera a leitura do Victor na caixa antes de gastar voz e render (`andar-canais/src/roteiros.mjs`, coberto por `test/roteiros.test.mjs`); só a permissão `roteiro_automatico` dele dispensa. Imagem pública da Wikimedia só baixa com a permissão dele (`imagens_publicas`).
 
 - **Paredes dos andares**: sempre as do Paraíso (`0xe9e3d8`/`0xd8d2c6`). A única exceção, confirmada pelo Victor em 17/10/2026, é a parede escura do andar 10 (cyber lanhouse); não "corrigir".
 

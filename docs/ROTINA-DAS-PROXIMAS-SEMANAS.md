@@ -8,6 +8,7 @@ O Paraíso (andar 11) é a fonte de renda; o andar 9 (canais) e o 10 (vídeos de
 2. **Caixa (botão "Falar", `/` abre):** responder o que os agentes perguntaram — cada pergunta tem 3 caixinhas e o campo "ou digite".
    - Alva: "O que vamos prospectar hoje?" → um toque começa o dia (sem resposta, a equipe segue em espera).
    - Shamash: "Qual assunto eu faço no próximo vídeo?" (andar 9, só com a equipe ativa).
+   - Enheduanna: "Roteiro de X pronto: posso gravar a voz e montar?" (as cenas aparecem no cartão) → gravar e montar, refazer ou descartar. 30 segundos de leitura evitam um vídeo-lixo.
    - Nabu: "O vídeo X está pronto" → assistir, aprovar ou recusar.
 3. **Painel:** aprovar as mensagens da fila (o limite diário do sistema hoje é 10 envios) e responder quem respondeu.
 4. Ver o selo da caixa: o número é quantas perguntas esperam você.
@@ -21,9 +22,9 @@ O Paraíso (andar 11) é a fonte de renda; o andar 9 (canais) e o 10 (vídeos de
 ## Semana a semana (o que eu faço e o que preciso de você)
 | Semana | Eu faço | Preciso de você |
 |---|---|---|
-| 1 | Roteirista automático do andar 9 (tema → dossiê com fonte → roteiro verificado → vídeo); testes; ajustes da caixa no uso real | usar a caixa todo dia e me dizer o que atrapalha; escolher tema 3 dias seguidos |
+| 1 | **Feito em 18/10:** roteirista automático do andar 9 (tema → dossiê com fonte → roteiro conferido → porteira do roteiro → vídeo), com testes. Agora: ajustes no uso real | usar a caixa todo dia e me dizer o que atrapalha; escolher tema 3 dias seguidos; ler os roteiros e dizer o que está ruim (o modelo de 4 B escreve rascunho) |
 | 2 | Andar 10 na caixa (perguntas, botão de equipe); a Alva avisa quando um laço morre | decidir se o andar 10 sobe em espera; autorizar (ou não) o atalho de Inicializar |
-| 3 | Andar 7: decidir a entrega diária e ligar o laço; imagens públicas da Wikimedia com a sua permissão | dizer qual é a entrega diária do 7; a regra de permissão para baixar imagens |
+| 3 | Andar 7: decidir a entrega diária e ligar o laço. (Imagens públicas da Wikimedia: **feito**, a Inanna pergunta e você decide por vídeo ou "sempre") | dizer qual é a entrega diária do 7 |
 | 4 | Balanço: nível de cada andar (`npm run contrato`), números do Paraíso, o que cortar | decidir o que cortar e o que dobrar |
 
 ## O que mede se está funcionando (sem meta inventada)

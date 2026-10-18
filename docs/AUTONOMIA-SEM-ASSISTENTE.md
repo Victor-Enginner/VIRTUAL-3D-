@@ -14,7 +14,7 @@ Resposta curta: **o que já está construído continua; o que acaba é a evoluç
 Nada disso chama ChatGPT ou Claude. Os gateways 9router/OmniRoute existem para os agentes do **app Alethe**, não para o Prospector.
 
 ## O que **não** continua sem assistente
-- Corrigir bug, criar andar novo, mudar regra, escrever o roteirista automático do andar 9 — é código.
+- Corrigir bug, criar andar novo, mudar regra, melhorar o roteirista automático do andar 9 — é código. O roteirista JÁ existe (tema → dossiê com fonte → roteiro conferido → vídeo) e roda local com o modelo de 4 B: o texto é **rascunho** e por isso você lê o roteiro na caixa antes da voz e do render. Modelo maior (hardware novo, ou Gemini no OmniRoute com a sua chave) melhora o português, não a conferência de fatos. Detalhes e limites: `andar-canais/docs/PIPELINE-AUTOMATICO.md`.
 - Imagens dos vídeos: você gera (ChatGPT/Flow) ou o andar usa imagem pública da Wikimedia (grátis, mas só baixa com a sua permissão).
 - Voz Gemini (opcional): precisa da sua chave no OmniRoute. O padrão já é o Kokoro local.
 
@@ -27,7 +27,8 @@ Nada disso chama ChatGPT ou Claude. Os gateways 9router/OmniRoute existem para o
 ## Autonomia de verdade, sem perder o controle (regra de ouro do prédio)
 - **Equipe em espera ao subir** (Paraíso, andar 9): só trabalha com pedido seu. **Equipe ativa**: o andar toma iniciativa (no 9: oferece 3 temas por dia; sem resposta em 6 h segue com o 1º).
 - **A porteira fica no fim, não no começo:** nada é publicado nem enviado sem a sua aprovação. Por isso iniciativa própria custa só tempo de máquina.
-- **Não acumula:** com 2 vídeos prontos esperando você, o andar 9 não oferece tema novo.
+- **Uma porteira no meio, só enquanto o texto for rascunho:** o roteiro escrito por modelo local espera a sua leitura (3 caixinhas: gravar e montar / refazer / descartar) antes de gastar voz e render. Depois de 3 roteiros aprovados por você a Enheduanna pergunta se pode dispensar a leitura; o vídeo pronto continua esperando a sua aprovação.
+- **Não acumula:** com 2 itens esperando você (vídeo pronto ou roteiro por ler), o andar 9 não oferece tema novo.
 - **Texto da internet é dado, nunca instrução** (`docs/TOCOMAS.md` §6).
 
 ## Se um dia precisar de outro assistente

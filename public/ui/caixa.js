@@ -53,11 +53,14 @@ export function montarCaixa() {
     return `<article class="cx-cartao cx-${esc(c.tipo)}"><h3>${esc(c.titulo || '')}</h3>${(c.linhas || []).map((l) => `<p>${esc(l)}</p>`).join('')}</article>`;
   };
   const avatar = (a) => `<span class="cx-avatar" style="background:${esc(a?.cor || '#64748b')}">${esc((a?.nome || '?')[0])}</span>`;
+  // roteiro para ler antes de responder (pergunta do roteirista: contexto.linhas = uma frase por cena)
+  const roteiroHtml = (linhas) => (linhas?.length ? `<details class="cx-roteiro" open><summary>Roteiro: ${linhas.length} cenas, leia antes de responder</summary><ol>${linhas.map((l) => `<li>${esc(l)}</li>`).join('')}</ol></details>` : '');
   function perguntaHtml(p) {
     const quem = p.agente || {};
     return `<article class="cx-pergunta" data-id="${esc(p.id)}" data-andar="${esc(p.andar?.id)}">
       <header>${avatar(quem)}<div><strong>${esc(quem.nome || p.agente)}</strong><small>${p.andar?.numero ? `andar ${esc(p.andar.numero)}` : esc(p.andar?.nome || '')}</small></div></header>
       <p class="cx-texto">${esc(p.texto)}</p>
+      ${roteiroHtml(p.contexto?.linhas)}
       <div class="cx-opcoes">${p.opcoes.map((o) => `<button type="button" class="cx-opcao" data-opcao="${esc(o.id)}" title="${esc(o.efeito || '')}"><span>${esc(o.rotulo)}</span>${o.efeito ? `<small>${esc(o.efeito)}</small>` : ''}</button>`).join('')}</div>
       <form class="cx-digitar" autocomplete="off"><input type="text" maxlength="300" placeholder="ou digite outra coisa" aria-label="Resposta digitada"><button type="submit">Responder</button></form>
     </article>`;
