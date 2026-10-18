@@ -43,6 +43,8 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
   const publico = ({ contrato, ...resto }) => ({ ...resto, habilidades: (contrato?.habilidades || []).map((h) => ({ id: h.id, descricao: h.descricao })) });
   const achar = (id) => { const ag = agentesDoPredio().find((x) => x.id === id); if (!ag) throw new HttpError(404, 'agente desconhecido'); return ag; };
   const andarPorId = (id) => { const a = carregarAndares().find((x) => x.id === id); if (!a) throw new HttpError(404, 'andar desconhecido'); return a; };
+  // quem tem botão de equipe vem dos andar.json (runtime.equipe_controle), nunca de uma lista escrita à mão que envelhece a cada andar que sobe de nível
+  const quemTemControle = () => { const nomes = carregarAndares().filter((a) => a.id !== 'paraiso' && controlavel(a)).map((a) => a.nome); return nomes.length ? `só ${nomes.join(', ')} e o Paraíso têm hoje` : 'só o Paraíso tem hoje'; };
 
   const cardDe = (ag, tipo, titulo, linhas, extra = {}) => ({ tipo, agente: { id: ag.id, nome: ag.nome, cor: ag.cor }, titulo, linhas, ...extra });
 
@@ -80,7 +82,7 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
       if (andar.id === 'paraiso') { pausarParaiso(!ativa); registrar(db, 'alva', ativa ? 'retomada' : 'pausa', `Caixa do prédio: ${ativa ? 'retomada' : 'pausa'} pedida a ${ag.nome}`); return card('registrado', `${ag.nome} · ${ativa ? 'retomado' : 'pausado'}`, [ativa ? 'Os agentes do Paraíso foram retomados.' : 'Os agentes do Paraíso foram pausados (vale para a equipe toda).']); }
       if (controlavel(andar)) { definirEquipe(dir, ativa); // `dir` = runtime do andar (ou a pasta de teste de CAIXA_DIR: o teste nunca mexe na equipe de verdade)
          registrar(db, 'alva', ativa ? 'retomada' : 'pausa', `${andar.nome}: equipe ${ativa ? 'ativada' : 'em espera'} pela caixa do prédio`); return card('registrado', `${andar.nome} · ${ativa ? 'ativada' : 'em espera'}`, [`A equipe do andar ${andar.numero} está ${ativa ? 'ativa' : 'em espera'}. Vale para o andar inteiro, não só para ${ag.nome}.`]); }
-      return card('erro', `${ag.nome} · sem botão de equipe`, [`O andar ${andar.numero ?? andar.id} ainda não tem controle de equipe: só a Fábrica de Canais e o Paraíso têm hoje.`]);
+      return card('erro', `${ag.nome} · sem botão de equipe`, [`O andar ${andar.numero ?? andar.id} ainda não tem controle de equipe: ${quemTemControle()}.`]);
     }
     // priorizar e habilidades: no Paraíso o comando vai para o interpretador do prédio (varrer, resumo…); nos andares fica registrado para o laço do andar
     if (andar.id === 'paraiso') {

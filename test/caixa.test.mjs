@@ -285,6 +285,7 @@ test('pausar e retomar o andar 9 mexem só no runtime de teste; andares sem bot�
   const sem = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'hefesto' }, body: { texto: 'pausa o andar' } })).card;
   assert.equal(sem.tipo, 'erro');
   assert.match(sem.titulo, /sem botão de equipe/);
+  assert.match(sem.linhas.join(' '), /só Fábrica de Canais e o Paraíso têm hoje/, 'a lista de quem tem botão vem dos andares (runtime.equipe_controle), não de um texto fixo');
   const obra = (await chamar('POST', '/api/agentes/:id/comando', { params: { id: 'lojista' }, body: { texto: 'o que você faz?' } })).card;
   assert.equal(obra.tipo, 'erro');
   assert.match(obra.titulo, /em construção/);
