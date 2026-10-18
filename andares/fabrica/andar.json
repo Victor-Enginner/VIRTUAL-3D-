@@ -54,7 +54,9 @@
   ],
   "runtime": {
     "estado": "../andar-fabrica/data",
+    "equipe_controle": true,
+    "comandos": true,
     "laco": "../andar-fabrica/scripts/hefesto-24h.cmd",
-    "ciclo": "npm run hefesto (em andar-fabrica)"
+    "ciclo": "npm run hefesto [-- --render --forcar] (em andar-fabrica) | laço 24 h: scripts/hefesto-24h.cmd, uma rodada a cada 5 min (npm run laco; lê comandos e respostas da caixa; batimento em data/laco.json)"
   }
 }

@@ -25,14 +25,18 @@ test('a equipe sobe em espera, só vira ativa quando o Victor pede e o estado fi
   assert.equal(lerEquipe(dir).ativa, false); // arquivo corrompido nunca liga a equipe
 });
 
-test('só o andar 9 declara o controle de equipe (os outros não fingem ter botão)', () => {
+test('só os andares 9 e 10 declaram o controle de equipe (os outros não fingem ter botão)', () => {
   const andar = (id) => JSON.parse(ler(`andares/${id}/andar.json`));
   assert.equal(controlavel(andar('canais')), true);
-  assert.equal(controlavel(andar('fabrica')), false);
+  assert.equal(controlavel(andar('fabrica')), true);
   assert.equal(controlavel(andar('automacao')), false);
   const nabu = fs.readFileSync(fileURLToPath(new URL('../../andar-canais/scripts/nabu-rodar.mjs', import.meta.url)), 'utf8');
   assert.match(nabu, /lerEquipe\(path\.join\(raiz, 'data'\)\)\.ativa/, 'o ciclo do Nabu precisa respeitar a espera');
   assert.match(nabu, /--forcar/);
+  const hefesto = fs.readFileSync(fileURLToPath(new URL('../../andar-fabrica/scripts/hefesto-rodar.mjs', import.meta.url)), 'utf8');
+  assert.match(hefesto, /lerEquipe\(path\.join\(raiz, 'data'\)\)\.ativa/, 'o ciclo avulso do Hefesto também respeita a espera');
+  assert.match(hefesto, /--forcar/);
+  assert.match(fs.readFileSync(fileURLToPath(new URL('../../andar-fabrica/src/laco.mjs', import.meta.url)), 'utf8'), /lerEquipe\(dir\)/, 'e o laço do andar 10 lê a equipe a cada rodada');
 });
 
 test('ferramentas: só endereço local, só o que está no JSON, e "no ar" vem da sonda (nunca escrito à mão)', async () => {
