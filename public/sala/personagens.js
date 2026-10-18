@@ -17,22 +17,25 @@ const osso = (raiz, nome) => {
 };
 
 // Pose "sentado": direções-alvo de cada osso no espaço do personagem (olhando para +Z).
-function direcoesSentado({ digitando, fase = 0 }) {
+export function direcoesSentado({ digitando, fase = 0 }) {
   const t = Math.sin(fase * Math.PI * 2), u = Math.sin(fase * Math.PI * 2 + Math.PI);
   return {
-    Spine: [0, 1, digitando ? 0.18 : -0.05],
-    Spine2: [0, 1, digitando ? 0.12 : -0.08],
-    Neck: [0, 1, digitando ? 0.25 : 0.05],
-    Head: [0, 1, digitando ? 0.18 + 0.03 * t : 0.08],
+    // Digitando (18/10/2026, calibrado com cinemática inversa de 2 ossos no próprio Xbot: braço 0,269 m + antebraço 0,274 m = 0,543 m de alcance):
+    // o teclado fica a 0,59 m do assento (cena.js: mesa a 0,72 m, teclado a 0,13 m do centro da mesa, tampo a 0,75 m) e a postura antiga (tronco a 10°)
+    // só alcançava 0,41 m: as mãos paravam na quina da mesa, abaixo do teclado. Com o tronco a ~20° as duas mãos pousam nas teclas (erro 0 cm).
+    Spine: [0, 1, digitando ? 0.36 : -0.05],
+    Spine2: [0, 1, digitando ? 0.252 : -0.08],
+    Neck: [0, 1, digitando ? 0.12 : 0.05],
+    Head: [0, 1, digitando ? 0.1 + 0.02 * t : 0.08],
     LeftUpLeg: [0.12, -0.05, 1], RightUpLeg: [-0.12, -0.05, 1],
     LeftLeg: [0.02, -1, 0.08], RightLeg: [-0.02, -1, 0.08],
     LeftFoot: [0, -0.35, 1], RightFoot: [0, -0.35, 1],
-    LeftArm: digitando ? [0.3, -0.85, 0.42] : [0.22, -0.95, 0.2],
-    RightArm: digitando ? [-0.3, -0.85, 0.42] : [-0.22, -0.95, 0.2],
-    LeftForeArm: digitando ? [-0.18, -0.08 + 0.06 * t, 1] : [-0.1, -0.35, 1],
-    RightForeArm: digitando ? [0.18, -0.08 + 0.06 * u, 1] : [0.1, -0.35, 1],
-    LeftHand: digitando ? [-0.05, -0.45 + 0.25 * Math.max(0, t), 1] : [0, -0.4, 1],
-    RightHand: digitando ? [0.05, -0.45 + 0.25 * Math.max(0, u), 1] : [0, -0.4, 1],
+    LeftArm: digitando ? [0.142, -0.63, 0.764] : [0.22, -0.95, 0.2],
+    RightArm: digitando ? [-0.142, -0.63, 0.764] : [-0.22, -0.95, 0.2],
+    LeftForeArm: digitando ? [-0.128, 0.156 + 0.05 * t, 0.98] : [-0.1, -0.35, 1],   // a oscilação de 0,05 é a tecla sendo apertada (~1,4 cm)
+    RightForeArm: digitando ? [0.128, 0.156 + 0.05 * u, 0.98] : [0.1, -0.35, 1],
+    LeftHand: digitando ? [0, -0.22 + 0.18 * Math.max(0, t), 1] : [0, -0.4, 1],
+    RightHand: digitando ? [0, -0.22 + 0.18 * Math.max(0, u), 1] : [0, -0.4, 1],
   };
 }
 
@@ -43,7 +46,7 @@ const FILHO = { Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head',
   LeftLeg: 'LeftFoot', LeftFoot: 'LeftToeBase', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot', RightFoot: 'RightToeBase' };
 
 // Calcula os quaternions locais de uma pose a partir da pose de repouso do modelo.
-function resolverPose(modelo, direcoes) {
+export function resolverPose(modelo, direcoes) {
   modelo.updateMatrixWorld(true);
   const raizInv = new THREE.Quaternion();
   modelo.getWorldQuaternion(raizInv).invert();
