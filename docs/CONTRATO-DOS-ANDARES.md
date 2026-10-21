@@ -31,7 +31,7 @@ Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **re
    Ordem fixa: decisões do painel → respostas da caixa → pedidos do Victor → iniciativa (só com equipe ativa) → produção (1 item por rodada) → perguntas novas.
 3. **Perguntas** = uma tabela "status → quem pergunta → 3 ações fechadas" (`andar-canais/src/caixa-nabu.mjs`). O agente que parou é quem pergunta. Pergunta velha é encerrada quando o Victor já resolveu no painel.
 4. **Batimento**: o laço grava `<runtime>/laco.json` a cada rodada; sem batimento de até 15 min a caixa diz "o laço deste andar não está rodando agora" em vez de prometer leitura. Sem batimento por mais de 30 min **com a equipe ativa**, a Alva pergunta na caixa (3 caixinhas) e não religa nada sozinha (`src/aviso-laco.mjs`); ela só vigia andar que declara `comandos` **e** `equipe_controle`, então o laço precisa bater a cada ≤10 min.
-5. **Launcher**: uma linha em `tools/atalhos/iniciar-alethe.bat` (`subir-oculto.vbs ...<laço>.cmd`); a trava do próprio `.cmd` impede cópia dupla.
+5. **Launcher**: uma linha na **2ª etapa** (`:predio`) de `tools/atalhos/iniciar-alethe.bat` (`start "" /low wscript.exe ...subir-oculto.vbs ...<laço>.cmd`); a trava do próprio `.cmd` impede cópia dupla. **Nunca na 1ª etapa**, que só abre a Alethe: o prédio sobe 90 s depois e em prioridade baixa. `test/launcher.test.mjs` reprova o laço na etapa errada.
 
 ### Andar 10 (Fábrica) — nível 3 (18/10/2026)
 Código: `andar-fabrica/src/laco.mjs` (uma rodada: decisões do painel → respostas da caixa → pedidos → ciclo → perguntas), `src/caixa-hefesto.mjs` (as regras) e `scripts/hefesto-laco.mjs` (`npm run laco`). Testes: `andar-fabrica/test/laco.test.mjs`.

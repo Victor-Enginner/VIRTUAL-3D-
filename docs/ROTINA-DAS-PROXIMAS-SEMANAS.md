@@ -4,7 +4,7 @@ Objetivo: ritmo fixo, pouco tempo seu por dia, e números que mostram se cada pa
 O Paraíso (andar 11) é a fonte de renda; o andar 9 (canais) e o 10 (vídeos de produto) são apostas que se validam por números simples, sem prometer ganho.
 
 ## Todo dia (10–15 min seus)
-1. Abrir o Alethe (`iniciar-alethe.bat`): o quadro final mostra o que está no ar (inclui os laços dos andares 9 e 10).
+1. Abrir o Alethe (`iniciar-alethe.bat`): o prédio (servidor e laços dos andares 9 e 10) sobe 90 s depois dela, em prioridade baixa. O quadro que aparece ao abrir mostra só a base (gateways e Ollama); o quadro completo, com o prédio e os laços, é `node "O:\DEV\A JORNADA\tools\atalhos\status-alethe.mjs"`.
 2. **Caixa (botão "Falar", `/` abre):** responder o que os agentes perguntaram — cada pergunta tem 3 caixinhas e o campo "ou digite".
    - Alva: "O que vamos prospectar hoje?" → um toque começa o dia (sem resposta, a equipe segue em espera).
    - Shamash: "Qual assunto eu faço no próximo vídeo?" (andar 9, só com a equipe ativa).

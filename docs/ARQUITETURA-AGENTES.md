@@ -11,10 +11,11 @@ resposta real registrados que sustentem número (ver §5, passo 1).
 ## 0. Duas correções ao ponto de partida
 
 1. **Quem liga tudo é o `iniciar-alethe.bat`, não o `iniciar-escritorio.bat`.** O atalho `ALETHE.lnk` da área de trabalho aponta
-   para `O:\DEV\A JORNADA\tools\atalhos\iniciar-alethe.bat`. Ele (a) confere os gateways 9router (41010) e OmniRoute (41030),
-   (b) sobe o servidor do Prospector na 4300 via `VIRTUAL-3D\scripts\servidor-com-religar.cmd` se a porta estiver livre e
-   (c) liga o ciclo do andar 10 (`andar-fabrica\scripts\hefesto-24h.cmd`, um ciclo por hora, com trava de cópia dupla).
-   O `iniciar-escritorio.bat` do VIRTUAL-3D só sobe o servidor e abre `/sala.html`; **não** liga o andar 10.
+   para `O:\DEV\A JORNADA\tools\atalhos\iniciar-alethe.bat`. Desde 21/10/2026 ele sobe em **duas etapas** (o PC engasgava com tudo junto, ver
+   `docs/DESEMPENHO-21-10-2026.md`). Na 1ª, (a) confere os gateways 9router (41010) e OmniRoute (41030) e abre a Alethe. Na 2ª (`:predio`),
+   **90 s depois e em prioridade baixa**, (b) sobe o servidor do Prospector na 4300 via `VIRTUAL-3D\scripts\servidor-com-religar.cmd` se a porta
+   estiver livre e (c) liga os laços dos andares 10 e 9 (`andar-fabrica\scripts\hefesto-24h.cmd`, `andar-canais\scripts\nabu-24h.cmd`, com trava de
+   cópia dupla). O Jev Showcase saiu do ícone (tem o próprio). O `iniciar-escritorio.bat` do VIRTUAL-3D só sobe o servidor e abre `/sala.html`; **não** liga os andares.
 2. **"Já prontos ao abrir" é falso por regra do projeto, e é de propósito.** `criarOrquestrador` (`src/agentes.mjs`, linha ~690)
    começa com `pausado = true` a menos que seja religamento depois de queda (`RELIGANDO=1`). A equipe do Paraíso
    (Atlas, Nova, Maia, Leo) sobe **em espera** e só trabalha depois de um comando de prospecção ou de "Retomar".
