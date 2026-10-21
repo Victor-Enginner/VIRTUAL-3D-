@@ -35,6 +35,22 @@ Medido na máquina do Victor com as ferramentas do próprio Windows e com o log 
 3. **Subir a RAM de 16 para 32 GB** (DDR3): a correção definitiva.
 4. **Se o PC apagar de novo**, anotar a hora: o Windows guarda o último sinal de vida e dá para cruzar com o que estava aberto. Ver temperatura e energia.
 
+## Terminais da Alethe: bugs achados nos logs (a corrigir no repositório dela, não aqui)
+Fonte: `%LOCALAPPDATA%\com.kc1t.alethe.dev\logs\frontend-*.log` (20 arquivos, 14 a 20/10) e leitura do código em `PROJETOS\alethe` (só leitura).
+1. **`window.confirm` está quebrado em todo o app.** O `tauri-plugin-dialog` 2.7.2 injeta um script (`init-iife.js`) que troca `window.confirm` por uma função
+   assíncrona que chama `plugin:dialog|confirm`, mas o plugin só registra `open`, `save` e `message`. O log mostra `dialog.confirm not allowed. Command not found` (8×) e,
+   como o código faz `if (!window.confirm(...)) return`, recebe uma Promise (verdadeira) e **segue como se o Victor tivesse clicado em OK**: excluir terminal, fechar aba,
+   descartar alterações do Git e até o reset de fábrica (`MainMenu`) passam sem perguntar. São mais de 20 pontos em `src/`. O `confirm` importado de `@tauri-apps/plugin-dialog`
+   (`TerminalPane`, `useCloseConfirmation`) funciona. Correção pequena: restaurar o `confirm` nativo cedo no `main.tsx` (ex.: pegar o de um iframe oculto), com teste; ou migrar os pontos.
+2. **xterm 5.5.0 dispara `Cannot read properties of undefined (reading 'dimensions')`** (16×) em `Viewport.syncScrollArea` quando o terminal é desmontado (trocar de página, fechar):
+   um timer do xterm roda depois do `terminal.dispose()` de `useXtermSession.ts`. Inofensivo sozinho, mas aparece a cada desmontagem.
+3. **`PTY not found: <id>`** (1×): a interface chama o backend para um PTY que ele já fechou (chamadas "dispara e esquece", como `void resizePty(...)`, sem `.catch`).
+4. **Digitação perdida (hipótese, sem prova):** `queueInput` descarta teclas enquanto `writeRecoveryPending`. Uma escrita no PTY que passe de 5 s (`PTY_WRITE_TIMEOUT_MS`) dispara
+   `alethe:terminal-restart-request`, que **reinicia o agente** (`TerminalPane` → `onRestart` → `relaunchAgentPty`) e ignora teclas por 5 s. Um terminal novo espera até 45 s por 400 MB livres
+   (`pty.rs`, `SPAWN_MIN_AVAILABLE_MB`). Nenhum desses caminhos grava log persistente (o `frontend-*.log` só guarda `window.error` e `unhandledrejection`), então hoje não dá para provar qual pega.
+   Primeiro passo: gravar esses eventos em `app-events.log`.
+Os erros de 20/10 ~00:00 (confirm, dimensions, PTY not found) aconteceram quando o Victor fechava terminais (5 → 4 → 2 vivos) e com 2 a 3 GB livres: são bugs de limpeza, não de falta de RAM.
+
 ## Como medir de novo
 - RAM livre e terminais da Alethe ao longo do tempo: `resource.log` (campos `windows_available_mb`, `app_total_mb`, `ptys_mb`, `live_ptys`).
 - Quedas: Visualizador de Eventos → Sistema → `Kernel-Power` 41 e `EventLog` 6008.
