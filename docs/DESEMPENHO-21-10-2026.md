@@ -35,8 +35,10 @@ Medido na máquina do Victor com as ferramentas do próprio Windows e com o log 
 3. **Subir a RAM de 16 para 32 GB** (DDR3): a correção definitiva.
 4. **Se o PC apagar de novo**, anotar a hora: o Windows guarda o último sinal de vida e dá para cruzar com o que estava aberto. Ver temperatura e energia.
 
-## Terminais da Alethe: bugs achados nos logs (a corrigir no repositório dela, não aqui)
+## Terminais da Alethe: bugs achados nos logs (corrigidos no repositório dela em 21/10/2026)
 Fonte: `%LOCALAPPDATA%\com.kc1t.alethe.dev\logs\frontend-*.log` (20 arquivos, 14 a 20/10) e leitura do código em `PROJETOS\alethe` (só leitura).
+**Status:** itens 1 a 3 corrigidos e o item 4 ganhou log (`[pty.*]` em `app-events.log`), em 5 commits locais da Alethe (`29e66f5`, `0b8bb13`, `3f3798f`, `18bf77d`, `59b282e`; nada enviado ao GitHub).
+`tsc` e os 1116 testes do vitest passam; **falta testar na interface**: na primeira exclusão de terminal a janela de confirmação precisa aparecer (se o `confirm` nativo faltar, o app nega a confirmação em vez de aceitar sem perguntar).
 1. **`window.confirm` está quebrado em todo o app.** O `tauri-plugin-dialog` 2.7.2 injeta um script (`init-iife.js`) que troca `window.confirm` por uma função
    assíncrona que chama `plugin:dialog|confirm`, mas o plugin só registra `open`, `save` e `message`. O log mostra `dialog.confirm not allowed. Command not found` (8×) e,
    como o código faz `if (!window.confirm(...)) return`, recebe uma Promise (verdadeira) e **segue como se o Victor tivesse clicado em OK**: excluir terminal, fechar aba,
