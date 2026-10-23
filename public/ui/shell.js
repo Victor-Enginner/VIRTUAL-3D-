@@ -31,7 +31,7 @@ let neural = null; // rede do fundo (não nas telas que já têm cena 3D)
 const PAGINAS = [
   ['inicio', '/inicio.html', 'Visão geral', 'workspace', 'Início'],
   ['painel', '/', 'Painel', 'workspace', 'Painel'],
-  ['producao', '/producao.html', 'Produção', 'workspace', 'Produção'],
+  ['producao', '/producao.html', 'CRM', 'workspace', 'CRM'],
   ['agentes', '/agentes.html', 'Agentes', 'workspace', 'Agentes'],
   ['nichos', '/nichos.html', 'Nichos', 'workspace', 'Nichos'],
   ['engine', '/engine.html', 'Engine', 'workspace', 'Engine'],
@@ -70,7 +70,7 @@ export function montarShell(ativa, { extra = false, fundoNeural = true } = {}) {
     </div>`;
   // celular: as 4 telas numa barra embaixo, ao alcance do polegar (o menu lateral fica para a equipe)
   if (!document.querySelector('.nav-inferior')) {
-    const curto = { inicio: 'Início', painel: 'Painel', producao: 'Produção', sala: 'Sala' };
+    const curto = { inicio: 'Início', painel: 'Painel', producao: 'CRM', sala: 'Sala' };
     const nav = document.createElement('nav');
     nav.className = 'nav-inferior';
     nav.setAttribute('aria-label', 'Seções');

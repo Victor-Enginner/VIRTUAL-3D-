@@ -1,0 +1,67 @@
+/* Janela do agente (ui/lead-agente.js). A cor do agente vem de --ag.
+   Movimento só em resposta ao seu clique (abrir, raciocínio da Maia, mensagem aparecendo); nada se mexe sozinho em repouso.
+   Modo calmo e "reduzir movimento" desligam tudo (fim do arquivo). */
+.la { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--linha); border-radius: var(--raio-bloco);
+  background: var(--superficie); color: var(--texto); box-shadow: var(--sombra-elevada); overflow: auto; }
+.la::backdrop { background: #000000b3; }
+.la-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-4); padding: var(--esp-5) var(--esp-5) var(--esp-3); }
+.la-topo h2 { font-size: var(--t-24); line-height: 1.2; }
+.la-etapa { margin: 0 0 var(--esp-1); color: var(--texto-3); font-size: var(--t-12); text-transform: uppercase; letter-spacing: .06em; }
+.la-agente { display: flex; gap: var(--esp-3); align-items: flex-start; margin: 0 var(--esp-5); }
+.la-avatar { position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 18px; overflow: hidden;
+  background: var(--superficie-3); border: 1px solid var(--ag); color: var(--ag); font: 700 var(--t-24)/1 var(--fonte-titulo); }
+.la-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: calc(var(--fx) * 100%) calc(var(--fy) * 100%);
+  transform: scale(2.1); transform-origin: calc(var(--fx) * 100%) calc(var(--fy) * 100%); }
+.la-ia { position: absolute; right: 3px; bottom: 3px; padding: 1px 5px; border-radius: 6px; background: var(--n-950); color: var(--ag);
+  font: 700 10px/1.4 var(--fonte-mono); letter-spacing: .04em; border: 1px solid var(--ag); }
+.la-balao { flex: 1; padding: var(--esp-3) var(--esp-4); border: 1px solid var(--ag); border-radius: 4px var(--raio-bloco) var(--raio-bloco) var(--raio-bloco);
+  background: var(--superficie-2); }
+.la-balao p { margin: 0; line-height: 1.6; }
+.la-quem { margin-bottom: var(--esp-1) !important; font-size: var(--t-13); }
+.la-quem span { color: var(--texto-3); }
+.la-conduta, .la-msg { margin: var(--esp-4) var(--esp-5) 0; }
+.la-conduta h3, .la-msg h3 { margin-bottom: var(--esp-2); color: var(--texto-2); font-size: var(--t-13); }
+.la-conduta ul { margin: 0; padding-left: var(--esp-5); display: grid; gap: var(--esp-1); color: var(--texto-2); }
+.la-aviso { color: var(--alerta); }
+.la-msg textarea { width: 100%; resize: vertical; padding: var(--esp-3); border: 1px solid var(--linha); border-radius: var(--raio-controle);
+  background: var(--superficie-2); line-height: 1.55; }
+.la-msg textarea[readonly] { color: var(--texto-2); }
+.la-vazio { margin: 0; color: var(--texto-3); }
+.la-angulo { display: grid; gap: var(--esp-1); margin-top: var(--esp-3); color: var(--texto-2); font-size: var(--t-13); }
+.la-angulo select { padding: var(--esp-2); border: 1px solid var(--linha); border-radius: var(--raio-controle); background: var(--superficie-2); }
+.la-status { min-height: 1.4em; margin: var(--esp-2) 0 0; color: var(--texto-2); font-size: var(--t-13); }
+.la-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2); padding: var(--esp-4) var(--esp-5) var(--esp-5); }
+.la-espaco { flex: 1; }
+
+/* visual técnico: grade fina no topo e etiquetas em mono, estáticas */
+.la-topo { background-image: linear-gradient(var(--linha-suave) 1px, transparent 1px), linear-gradient(90deg, var(--linha-suave) 1px, transparent 1px);
+  background-size: 22px 22px; background-position: -1px -1px; border-bottom: 1px solid var(--linha); margin-bottom: var(--esp-4); }
+.la-etapa { font-family: var(--fonte-mono); }
+.la-conduta h3, .la-msg h3 { font-family: var(--fonte-mono); text-transform: uppercase; letter-spacing: .08em; font-size: var(--t-12); }
+
+/* raciocínio da Maia: 4 passos; o ativo pulsa enquanto o servidor trabalha */
+.la-raciocinio { margin-top: var(--esp-3); padding: var(--esp-3) var(--esp-4); border: 1px solid var(--linha); border-radius: var(--raio-controle); background: var(--superficie-2); }
+.la-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-2); }
+.la-passos li { display: flex; gap: var(--esp-3); align-items: flex-start; color: var(--texto-3); }
+.la-passos li i { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; border: 1px solid currentColor; }
+.la-passos li span { display: grid; }
+.la-passos li small { font-family: var(--fonte-mono); font-size: var(--t-12); }
+.la-passos li[data-estado="ativo"] { color: var(--texto); }
+.la-passos li[data-estado="ativo"] i { background: var(--ag); border-color: var(--ag); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ag) 25%, transparent); animation: la-pulso 1s ease-in-out infinite alternate; }
+.la-passos li[data-estado="ativo"] b { background: linear-gradient(90deg, var(--texto) 0%, var(--ag) 50%, var(--texto) 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: la-brilho 1.4s linear infinite; }
+.la-passos li[data-estado="feito"] { color: var(--texto-2); }
+.la-passos li[data-estado="feito"] i { background: var(--ok); border-color: var(--ok); }
+.la-passos li[data-estado="erro"] { color: var(--perigo); }
+.la-passos li[data-estado="erro"] i { background: var(--perigo); border-color: var(--perigo); }
+.la.pensando .la-balao { border-style: dashed; }
+@keyframes la-pulso { from { transform: scale(.8); } to { transform: scale(1.15); } }
+@keyframes la-brilho { from { background-position: 200% 0; } to { background-position: 0 0; } }
+
+/* abrir: aparece por causa do clique */
+.la[open] { animation: la-entra var(--dur-base, 200ms) var(--curva-saida, ease-out); }
+@keyframes la-entra { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { .la[open], .la-passos li i, .la-passos li b { animation: none !important; } .la-passos li[data-estado="ativo"] b { color: var(--texto); background: none; } }
+html[data-calmo="1"] .la[open], html[data-calmo="1"] .la-passos li i, html[data-calmo="1"] .la-passos li b { animation: none !important; }
+html[data-calmo="1"] .la-passos li[data-estado="ativo"] b { color: var(--texto); background: none; }

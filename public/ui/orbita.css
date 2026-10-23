@@ -4,6 +4,7 @@
 
 .pagina { position: relative; padding: var(--esp-8) var(--esp-8) var(--esp-10); display: grid; gap: var(--esp-8); max-width: 1440px; width: 100%; margin: 0 auto; }
 .o-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--esp-5); flex-wrap: wrap; }
+.o-topo-acoes { display: flex; gap: var(--esp-3); flex-wrap: wrap; }
 .o-topo h1 { font-size: clamp(25px, 2.4vw, 36px); line-height: 1.2; letter-spacing: -0.035em; font-weight: 550; text-shadow: 0 2px 12px #000; }
 .o-sub { margin: var(--esp-2) 0 0; color: var(--texto-2); font-size: var(--t-14); line-height: 1.7; max-width: 64ch; }
 .eyebrow { margin: 0 0 var(--esp-2); font-size: 10px; font-weight: 550; letter-spacing: 1.5px; text-transform: uppercase; color: var(--texto-3); }

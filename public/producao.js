@@ -1,7 +1,8 @@
-// Produção — o "quadro de produção" do Órbita, aqui é o pipeline real: uma coluna por etapa,
-// com a cor do agente que está com o lead. Clicar abre o lead na gaveta do Painel.
+// CRM — o pipeline real: uma coluna por etapa, com a cor do agente que está com o lead.
+// Clicar abre a janela do agente (ui/lead-agente.js); Ctrl/clique do meio ainda abre a ficha completa no Painel.
 import { montarShell, atualizarShell, ICONES, ic } from './ui/shell.js';
 import { api, esc, aCada, ETAPAS, ETAPAS_FORA } from './ui/util.js';
+import { abrirLeadAgente } from './ui/lead-agente.js';
 
 montarShell('producao');
 const $ = (s) => document.querySelector(s);
@@ -12,9 +13,9 @@ let verFora = false;
 const POR_COLUNA = 40; // acima disso a coluna mostra "+N" (a API devolve até 300 leads)
 
 $('#pagina').innerHTML = `
-  <div class="o-topo"><div><p class="eyebrow ciano">PIPELINE</p><h1>Seu quadro de produção.</h1>
+  <div class="o-topo"><div><p class="eyebrow ciano">PIPELINE</p><h1>Seu CRM.</h1>
     <p class="o-sub">Cada lead na etapa em que está. A cor da faixa é o agente que está com ele agora.</p></div>
-    <a class="btn primario" href="/?cartoes=1">Aprovar mensagens</a></div>
+    <div class="o-topo-acoes"><a class="btn" id="btn-enviar" href="/?enviar=1" hidden>Enviar</a><a class="btn primario" href="/?cartoes=1">Aprovar mensagens</a></div></div>
   <div class="o-ferramentas">
     <div class="o-modo">${ICONES.producao}Quadro do pipeline <span class="selo-o" id="total">…</span></div>
     <div class="filtros">
@@ -40,7 +41,7 @@ const COR_SITUACAO = { sem_site: 'perigo', site_fora_do_ar: 'perigo', so_rede_so
 
 function cartao(l) {
   const zona = l.decisao?.zona?.zona === 'meio' && ['qualificado', 'mensagem'].includes(l.etapa) ? '<span class="selo-o lima">pediu sua opinião</span>' : '';
-  return `<a class="o-card" href="/#lead=${encodeURIComponent(l.id)}" title="Abrir ${esc(l.nome)}">
+  return `<a class="o-card" href="/#lead=${encodeURIComponent(l.id)}" data-lead="${esc(l.id)}" title="Abrir ${esc(l.nome)}">
     <strong>${esc(l.nome)}</strong>
     <small>${esc(l.categoria || estado?.nichos?.[l.nicho] || '')} · ${esc(l.cidade)}-${esc(l.uf)}</small>
     <span class="linha">${l.situacao_rotulo ? `<span class="selo-o ${COR_SITUACAO[l.situacao_site] || ''}">${esc(l.situacao_rotulo)}</span>` : ''}${zona}${l.score != null ? `<span class="prio-n">${esc(l.score)}</span>` : ''}</span>
@@ -65,6 +66,10 @@ async function atualizar() {
   const [e, r] = await Promise.all([api('/api/estado'), api('/api/leads')]);
   estado = e; leads = r.leads;
   atualizarShell(estado);
+  // a fila de envio também sai daqui: abre o envio guiado do Painel (um lead por vez, você envia no WhatsApp)
+  const naFila = estado.envio?.na_fila || 0;
+  $('#btn-enviar').hidden = !naFila;
+  $('#btn-enviar').textContent = `Enviar ${naFila}`;
   const sel = $('#f-nicho');
   if (sel.options.length === 1) {
     const usados = new Set(leads.map((l) => l.nicho));
@@ -74,3 +79,10 @@ async function atualizar() {
   desenhar();
 }
 aCada(5000, atualizar);
+
+$('#quadro').addEventListener('click', (e) => {
+  const card = e.target.closest('a.o-card[data-lead]');
+  if (!card || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  abrirLeadAgente(card.dataset.lead, { aoMudar: atualizar }).catch(() => {});
+});

@@ -6,7 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { CONFIG, ROOT } from './config.mjs';
-import { abrirBanco, agora, enfileirar, lerAjustes, lerFlag, parse, salvarAjustes, salvarFlag } from './db.mjs';
+import { abrirBanco, agora, enfileirar, json, lerAjustes, lerFlag, parse, salvarAjustes, salvarFlag } from './db.mjs';
 import { decide, estatisticasDecide } from './decide/index.mjs';
 import { resumoRejeicoes } from './rejeicoes.mjs';
 import { canal, lerEvento } from './envio/canal.mjs';
@@ -29,7 +29,7 @@ import { ativarSessao, novaSessaoDeRastreio, idSessaoAtiva, listarSessoes, sessa
 import { barramento, registrar } from './eventos.mjs';
 import { NICHOS, FONTES, GRUPOS, TERMOS_MAPS_POR_VARREDURA, catalogo, nichosDoGrupo } from './nichos.mjs';
 import { SITUACOES, formatarTelefone } from './regras.mjs';
-import { AGENTES, ROTULO_ABORDAGEM, reavaliarBloqueados, aprovarEnvio, briefing, criarOrquestrador, receberMensagem, situacaoDoEnvio, marcarRespondeu, fecharNegocio, marcarPerdido } from './agentes.mjs';
+import { AGENTES, ROTULO_ABORDAGEM, reavaliarBloqueados, aprovarEnvio, briefing, criarOrquestrador, receberMensagem, situacaoDoEnvio, marcarRespondeu, fecharNegocio, marcarPerdido, redigir } from './agentes.mjs';
 import { interpretar, extrairLiterais, alternativasDe, LIMIAR_COMANDO, SUGESTAO } from './comando.mjs';
 import { saudeOllama } from './llm.mjs';
 import { definirSessao, enviarTexto, garantirSessao, garantirWebhook, iniciarSessao, lerMensagemRecebida, qrSessao, saudeOpenwa, sessaoId, temChave } from './envio/openwa.mjs';
@@ -195,6 +195,22 @@ rota('POST', '/api/leads/:id/mensagem', async ({ params, body }) => {
   const r = db.prepare("UPDATE leads SET mensagem = ?, mensagem_origem = 'operador', atualizado_em = ? WHERE id = ?").run(t, agora(), params.id);
   if (!r.changes) throw new HttpError(404, 'lead não encontrado');
   return { ok: true };
+});
+
+// Você pediu para a Maia escrever (ou reescrever) ESTE lead agora, opcionalmente com outro ângulo dentre os que a Nova permitiu.
+// Roda na hora, fora da fila: o controlador de estoque só segura o trabalho automático, não um pedido seu para um lead.
+rota('POST', '/api/leads/:id/refinar', async ({ params, body }) => {
+  const l = db.prepare('SELECT * FROM leads WHERE id = ?').get(params.id);
+  if (!l) throw new HttpError(404, 'lead não encontrado');
+  if (!['qualificado', 'mensagem'].includes(l.etapa)) throw new HttpError(409, 'só dá para refinar antes de aprovar o envio');
+  const dec = parse(l.decisao) || {};
+  if (body.angulo) {
+    if (!(dec.angulos_permitidos || []).includes(body.angulo)) throw new HttpError(400, 'esse ângulo não vale para este lead');
+    dec.answers = { ...(dec.answers || {}), abordagem: { ...(dec.answers?.abordagem || {}), choice: body.angulo, origem: 'operador' } };
+  }
+  db.prepare("UPDATE leads SET decisao = ?, etapa = 'qualificado', atualizado_em = ? WHERE id = ?").run(json(dec), agora(), l.id);
+  await redigir(db, { ref: l.id }, { tarefa() {}, usar() {} });
+  return { ok: true, ...db.prepare('SELECT etapa, mensagem, mensagem_origem FROM leads WHERE id = ?').get(l.id) };
 });
 
 rota('POST', '/api/leads/:id/aprovar', ({ params, body }) => {
