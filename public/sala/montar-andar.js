@@ -269,7 +269,7 @@ export async function montarAndar({ id, numero, tema, extras = null }) {
   fetch('/api/saude').then((r) => r.json()).then((s) => {
     const item = (cls, txt) => `<span class="estado-linha"><span class="ponto ${cls}"></span>${esc(txt)}</span>`;
     const r = andarVivo?.resumo;
-    $('#chips').innerHTML = [item(s.ok ? 'ok' : 'erro', s.ok ? 'Servidor ligado' : 'Servidor com problema'), item(r ? (r.ok ? 'ok' : 'erro') : 'alerta', r ? `Último ciclo: ${r.fichas ?? 0} no andar, ${r.produtos?.pronto_para_victor ?? 0} esperando você` : 'Nenhum ciclo rodado ainda')].join('');
+    $('#chips').innerHTML = [item(s.ok ? 'ok' : 'erro', s.ok ? 'Servidor ligado' : 'Servidor com problema'), item(r ? (r.ok ? 'ok' : 'erro') : 'alerta', r ? (r.frase ? `Último ciclo: ${r.frase}` : `Último ciclo: ${r.fichas ?? 0} no andar, ${r.produtos?.pronto_para_victor ?? 0} esperando você`) : 'Nenhum ciclo rodado ainda')].join('');
   }).catch(() => { $('#chips').textContent = 'Sem resposta do servidor'; });
   elevador.etapa('Compilando os gráficos');
   try { await renderer.compileAsync(cena, camera); } catch { /* compila no primeiro quadro */ }

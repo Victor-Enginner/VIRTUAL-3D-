@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andar 6 · Trabalhos Freelance</title>
+<meta name="description" content="Andar 6 da Torre: Trabalhos Freelance, o escritório dos agentes que buscam vagas em fontes públicas, dão nota de aderência e deixam o rascunho da proposta para você revisar.">
+<link rel="icon" type="image/png" href="/icone/prospector.png">
+<link rel="stylesheet" href="/ui/base.css">
+<link rel="stylesheet" href="/sala.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  .rotulo-andar { padding: 3px 9px; border-radius: 8px; background: #0b0d14d9; border: 1px solid var(--cor); color: #f8fafc; font-size: 12px; white-space: nowrap; }
+  .rotulo-andar { pointer-events: auto; cursor: pointer; }
+  .rotulo-andar:focus-visible { outline: 2px solid #b7ff00; outline-offset: 2px; }
+  .ficha-agente ul.lista { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: #f5f5f7c4; }
+  .ficha-agente .proibido { font-size: 12.5px; color: #f5f5f7a6; margin: 0; }
+  .rotulo-andar small { display: block; color: #94a3b8; font-size: 10px; }
+  html[data-sem-textos="1"] .rotulo-andar { display: none; }
+  .andar-fps { font-size: .75rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lateral" id="lateral" aria-label="Navegação e equipe"></aside>
+
+  <!-- mesmo cabeçalho, mesmos botões e mesma barra de vistas do Paraíso (pedido do Victor: iguais em todos os andares) -->
+  <main class="principal sala">
+    <header class="cabecalho">
+      <button class="btn icone fantasma abrir-menu" data-abrir-menu aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="titulo"><h1>Trabalhos Freelance</h1><p id="chips" class="saude">Montando o andar…</p></div>
+      <div class="acoes">
+        <button class="btn" id="btn-torre" aria-expanded="false" aria-controls="torre-hud" title="A Torre: todos os andares de agentes">Torre</button>
+        <a class="btn" href="/andar7.html" title="Sobe para o andar 7 (Templates de Automação)">↑ Andar 7</a>
+        <button class="btn" id="btn-textos" aria-pressed="false" title="Esconde os nomes sobre os agentes, para ver só o ambiente">Ocultar textos</button>
+        <button class="btn" id="btn-tv" disabled title="A TV deste andar ainda não tem canal">TV</button>
+        <button class="btn" id="btn-som" disabled title="Sem som neste andar: nada toca sozinho">Som desligado</button>
+        <button class="btn" id="btn-pausa" disabled title="A busca de vagas roda uma vez por dia pelo ícone da Alethe; não há laço para pausar aqui">Pausar agentes</button>
+      </div>
+    </header>
+
+    <div class="palco">
+      <div id="cena" class="cena" aria-label="Andar 6 em 3D: Trabalhos Freelance. O painel de vagas fica em localhost:4174."></div>
+      <nav class="vistas" id="vistas" aria-label="Pontos de vista da câmera"></nav>
+      <p class="dica" id="dica">Arraste para andar · botão direito gira · role para aproximar · <span class="andar-fps" id="andar-fps"></span></p>
+      <aside class="ficha-agente" id="ficha" hidden aria-live="polite">
+        <button class="fechar-vidro" id="fechar-ficha" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div id="ficha-conteudo"></div>
+      </aside>
+      <aside class="ficha-agente torre-hud" id="torre-hud" hidden aria-label="A Torre: andares de agentes">
+        <button class="fechar-vidro" id="fechar-torre" aria-label="Fechar a Torre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div id="th-conteudo"><p class="th-vazio">Subindo o elevador…</p></div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script type="module" src="/andar6.js"></script>
+</body>
+</html>

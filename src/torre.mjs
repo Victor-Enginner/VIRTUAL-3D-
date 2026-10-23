@@ -47,6 +47,7 @@ export function resumoDoAndar(nome, vivo) {
   if (!vivo?.resumo) return `${nome}: nenhum ciclo rodado ainda.`;
   const r = vivo.resumo;
   if (!r.ok) return `${nome}: o último ciclo falhou (${r.erro || 'sem motivo registrado'}).`;
+  if (r.frase) return `${nome}: ${r.frase}.`; // andar que descreve a própria rodada (ex.: andar 6, vagas)
   const prontos = r.produtos?.pronto_para_victor ?? 0, parados = r.parados?.length ?? 0;
   return `${nome}: ${r.fichas ?? 0} fichas, ${r.construir ?? 0} para construir, ${prontos} pronto(s) para você aprovar${parados ? `, ${parados} parado(s) com motivo` : ''}.`;
 }

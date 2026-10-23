@@ -17,5 +17,7 @@ export const TEMAS = {
   fabrica: { piso: { cor: 0x111318 }, parede: 0x15151c, tapete: 0x23283a, fundo: 0x05060a, horaFachada: 0.15, fachadaAnimada: true, exposicao: 0.95,
     luz: { hemi: [0xa9b8ff, 0x1a1024, 1.1], sol: [0xc9d4ff, 0.9, [8, 16, 10]] }, hdr: { url: '/assets/andar10/hdri/blue_lagoon_night_2k.hdr', intensidade: 0.6 } },
   // Andar 7 · Templates de Automação (astecas: calendários, ciclos e códices): pedra vulcânica polida e tapetes de jade
+  // Andar 6 · Trabalhos Freelance (maias: códices e mercadores): calcário claro e tapetes verde-floresta
+  freelance: { piso: { cor: 0xcfc6b4, junta: '#b3a993', rugosidade: 0.6, veios: ['#6b5d45', '#ffffff'] }, tapete: 0x1f4d3a, ceu: [0xfff3e2, 0x8a7a68], sol: 0xffe2b8, fundo: 0xdfe9f2 },
   automacao: { piso: { cor: 0x6a625a, junta: '#4a443f', rugosidade: 0.45, veios: ['#2a2420', '#d9cfc2'] }, tapete: 0x0e6b55, ceu: [0xfff3e2, 0x8a7a68], sol: 0xffe2b8, fundo: 0xdfe9f2 },
 };

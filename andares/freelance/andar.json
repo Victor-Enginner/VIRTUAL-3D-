@@ -4,8 +4,8 @@
   "rotulo": "Andar 6",
   "nome": "Trabalhos Freelance",
   "tipo": "pessoal",
-  "status": "em_construcao",
-  "cena": null,
+  "status": "ativo",
+  "cena": "/andar6.html",
   "missao": "Encontrar vagas freelance que casam com o que a Torre sabe fazer (automação, n8n, WhatsApp, APIs, agentes de IA), triar, preparar a proposta e entregar o trabalho conferido.",
   "cultura": "Maias — códices, mercadores e os heróis gêmeos do Popol Vuh",
   "base": "Pages Freelances/MAPA PROFUNDO DE TRABALHO/dashboard (mapa semântico: skills × plataformas × etapa)",
@@ -36,7 +36,7 @@
       "nome": "Hunahpu",
       "papel": "Proposta",
       "epiteto": "o gêmeo que convence: escreve a proposta com o que já foi entregue de verdade",
-      "cor": "#f472b6"
+      "cor": "#38bdf8"
     },
     {
       "id": "xbalanque",
@@ -51,5 +51,10 @@
     "Coleta respeita os termos de cada plataforma",
     "Proposta só cita trabalho que existe",
     "O Victor aprova cada proposta antes de enviar"
-  ]
+  ],
+  "repositorio": "Trabalhos reais/dashboard (Verde Fluxo, repositório local ao lado)",
+  "runtime": {
+    "estado": "../Trabalhos reais/dashboard/runtime",
+    "ciclo": "python -m backend.scan (em Trabalhos reais/dashboard); o ícone da Alethe roda uma vez por dia"
+  }
 }

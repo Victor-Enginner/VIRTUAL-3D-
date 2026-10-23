@@ -8,6 +8,7 @@ export const ANDARES = {
   '10': { url: '/andar10.html', nome: 'Fábrica de Produtos', rotulo: 'Andar 10', ordem: 10 },
   '9': { url: '/andar9.html', nome: 'Fábrica de Canais Dark', rotulo: 'Andar 9', ordem: 9 },
   '7': { url: '/andar7.html', nome: 'Templates de Automação', rotulo: 'Andar 7', ordem: 7 },
+  '6': { url: '/andar6.html', nome: 'Trabalhos Freelance', rotulo: 'Andar 6', ordem: 6 },
 };
 const CHAVE = 'prospector.elevador';
 const armazem = (() => { try { return window.sessionStorage; } catch { return null; } })();

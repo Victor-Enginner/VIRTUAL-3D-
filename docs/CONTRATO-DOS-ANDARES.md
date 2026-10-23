@@ -22,7 +22,7 @@ Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **re
 | 9 Canais (Nabu) | **3** | nada: `src/laco.mjs` (rodada a cada 5 min, `scripts/nabu-24h.cmd`) |
 | 8 E-commerce | 0 (em construção) | contratos .md dos 5 agentes → estado → sala → laço |
 | 7 Automação (Quetzalcoatl) | 2 | laço de 24 h (hoje só roda quando alguém aciona `npm run quetzalcoatl`) · caixa · botão de equipe |
-| 6 Freelance | 0 (em construção) | igual ao 8 |
+| 6 Freelance | **2** (23/10/2026) | o código é o Verde Fluxo (`Trabalhos reais/dashboard`), que grava `runtime/estado.json` a cada busca; o ícone da Alethe roda a busca uma vez por dia. Falta para o 3: laço curto com batimento, caixa e botão de equipe |
 
 ## Como um andar sobe de nível (o jeito já provado no andar 9)
 

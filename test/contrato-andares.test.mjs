@@ -15,7 +15,7 @@ const porId = (lista) => Object.fromEntries(lista.map((r) => [r.id, r]));
 
 // Nível esperado HOJE (18/10/2026). Subir um andar é bom e este número sobe junto com o código; descer sem querer é o que o teste pega.
 // Quando mudar, atualize também docs/CONTRATO-DOS-ANDARES.md (a tabela e o plano do andar).
-const ESPERADO = { paraiso: 3, canais: 3, fabrica: 3, automacao: 2, comercio: 0, freelance: 0 };
+const ESPERADO = { paraiso: 3, canais: 3, fabrica: 3, automacao: 2, comercio: 0, freelance: 2 };
 
 test('o prédio hoje: cada andar no nível medido, e o que falta para subir é exatamente a lista combinada', () => {
   const r = porId(real());

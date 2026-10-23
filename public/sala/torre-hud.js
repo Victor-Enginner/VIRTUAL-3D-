@@ -17,6 +17,8 @@ function numeros(r) {
   const item = (rot, val) => `<div><dt>${rot}</dt><dd>${esc(String(val))}</dd></div>`;
   if (r.leads != null) return `<dl class="th-numeros">${item('Leads (sessão / total)', `${v(r.leads)} / ${v(r.leads_total)}`)}${item('Para aprovar', v(r.para_aprovar))}${item('Enviados hoje', `${v(r.enviados_hoje)}/${v(r.limite)}`)}${item('Responderam', v(r.responderam))}</dl>`;
   if (!r.ok) return `<p class="th-vazio">Último ciclo falhou: ${esc(r.erro || 'sem motivo registrado')}</p>`;
+  // andar de vagas (6): os números dele são outros, então mostra os dele
+  if (r.avaliados != null) return `<dl class="th-numeros">${item('Vagas avaliadas', v(r.avaliados))}${item('Novas', v(r.novos))}${item('Aderência alta', v(r.alta_aderencia))}</dl>`;
   return `<dl class="th-numeros">${item('Fichas', v(r.fichas))}${item('Para construir', v(r.construir))}${item('Prontos para você', v(r.produtos?.pronto_para_victor))}${item('Parados (com motivo)', v(r.parados?.length))}</dl>`;
 }
 
