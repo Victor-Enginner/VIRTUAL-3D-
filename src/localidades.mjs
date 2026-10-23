@@ -113,3 +113,19 @@ export function resolverLocal(texto, { uf = null, pais = null } = {}) {
   const sugestoes = por.flatMap((x) => (x.r.sugestoes || []).map((s) => ({ ...s, pais: x.p }))).slice(0, 5);
   return { ok: false, motivo: sugestoes.length ? 'incerta' : 'desconhecida', sugestoes };
 }
+
+// Endereço do Google Maps no Brasil termina em "..., Cidade - UF, 00000-000". Devolve a cidade e a UF desse trecho, ou null
+// quando o endereço não traz esse formato (aí não dá para afirmar nada e ninguém é descartado por isso).
+export function cidadeDoEndereco(endereco) {
+  const m = String(endereco ?? '').match(/,\s*([^,]+?)\s+-\s+([A-Z]{2})\s*(?:,\s*\d{5}-?\d{3})?\s*$/);
+  return m ? { cidade: m[1].trim(), uf: m[2] } : null;
+}
+
+// O Maps devolve vizinhos de outras cidades. Só afirma "fora" quando o endereço é brasileiro e nomeia outra cidade.
+export function foraDaCidade(lead) {
+  if ((lead?.pais || 'BR') !== 'BR') return null;
+  const achada = cidadeDoEndereco(lead?.endereco);
+  if (!achada) return null;
+  const mesma = normalizar(achada.cidade) === normalizar(lead.cidade) && (!lead.uf || achada.uf === lead.uf);
+  return mesma ? null : achada;
+}

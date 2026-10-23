@@ -43,6 +43,7 @@ import { CONTROLADOS, criarControlador } from './tocomas/controlador.mjs';
 import { aplicar as aplicarHabilidades } from './tocomas/habilidades.mjs';
 import { idSessaoAtiva } from './sessoes.mjs';
 import { gerarDemonstracao } from './demonstracao.mjs';
+import { foraDaCidade } from './localidades.mjs';
 
 export const AGENTES = {
   alva: { nome: 'Alva', papel: 'Assistente executiva', funcao: 'Abre o expediente, reabre varreduras e resume o dia', cor: '#d9468f' },
@@ -273,6 +274,14 @@ async function qualificar(db, job, ctx) {
   const sinais = aud?.sinais || [];
   const motivo = [SITUACOES[lead.situacao_site], ...sinais].filter(Boolean).join(' · ');
   const nivel = nivelOportunidade(lead.situacao_site, sinais);
+  // fato antes de julgamento: o Maps devolve negócios de cidades vizinhas, e a Maia escreveria a cidade errada na mensagem
+  const fora = foraDaCidade(lead);
+  if (fora) {
+    db.prepare("UPDATE leads SET score = 0, motivo = ?, etapa = 'descartado', atualizado_em = ? WHERE id = ?")
+      .run(`fora da cidade buscada: fica em ${fora.cidade} - ${fora.uf}`, agora(), lead.id);
+    registrar(db, 'nova', 'decisao', `${lead.nome}: descartado (fica em ${fora.cidade} - ${fora.uf}, não em ${lead.cidade})`, { lead_id: lead.id });
+    return;
+  }
   // regras que você aceitou na Base do Mestre (meta-skills) entram antes de qualquer decisão
   const hab = aplicarHabilidades(db, lead, angulosPermitidos(lead, sinais));
   if (hab.descartar) {
