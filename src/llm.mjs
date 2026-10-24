@@ -1,6 +1,17 @@
 // Geração de texto (só onde texto é o produto: a mensagem de abordagem).
 import { CONFIG } from './config.mjs';
 
+// O modelo de escrita (4B, ~3 GB) sai da memória depois de 5 min parado e voltar a ler do HD leva dezenas de segundos.
+// Fica 30 min carregado depois do último uso; `aquecerEscrita` o carrega quando você abre a janela do agente.
+const MANTER_CARREGADO = '30m';
+
+export async function aquecerEscrita(modelo = CONFIG.modelos.escrita.modelo) {
+  if (!modelo) return { ok: false, motivo: 'escrita desligada em modelos.json' };
+  // prompt vazio só carrega o modelo, sem gerar nada
+  const r = await fetch(`${CONFIG.ollamaUrl}/api/generate`, { method: 'POST', body: JSON.stringify({ model: modelo, prompt: '', keep_alive: MANTER_CARREGADO }), signal: AbortSignal.timeout(180_000) }).catch((e) => ({ ok: false, erro: e.message }));
+  return { ok: Boolean(r?.ok) };
+}
+
 export async function gerarTexto({ sistema, usuario, maxTokens = 300, temperatura = 0.6, modelo = CONFIG.modelos.escrita.modelo }) {
   if (!modelo) throw new Error('o LLM da escrita está desligado em modelos.json');
   const r = await fetch(`${CONFIG.ollamaUrl}/api/chat`, {
@@ -10,6 +21,7 @@ export async function gerarTexto({ sistema, usuario, maxTokens = 300, temperatur
       model: modelo, stream: false, think: false,
       messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }],
       options: { num_predict: maxTokens, temperature: temperatura },
+      keep_alive: MANTER_CARREGADO,
     }),
   });
   const j = await r.json().catch(() => ({}));

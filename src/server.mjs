@@ -31,7 +31,7 @@ import { NICHOS, FONTES, GRUPOS, TERMOS_MAPS_POR_VARREDURA, catalogo, nichosDoGr
 import { SITUACOES, formatarTelefone } from './regras.mjs';
 import { AGENTES, ROTULO_ABORDAGEM, reavaliarBloqueados, aprovarEnvio, briefing, criarOrquestrador, receberMensagem, situacaoDoEnvio, marcarRespondeu, fecharNegocio, marcarPerdido, redigir } from './agentes.mjs';
 import { interpretar, extrairLiterais, alternativasDe, LIMIAR_COMANDO, SUGESTAO } from './comando.mjs';
-import { saudeOllama } from './llm.mjs';
+import { aquecerEscrita, saudeOllama } from './llm.mjs';
 import { definirSessao, enviarTexto, garantirSessao, garantirWebhook, iniciarSessao, lerMensagemRecebida, qrSessao, saudeOpenwa, sessaoId, temChave } from './envio/openwa.mjs';
 import { aprender, resumoAprendizado } from './aprendizado.mjs';
 import { LIMITE_ANEXO, registrarRotasConfigurador } from './rotas-configurador.mjs';
@@ -196,6 +196,9 @@ rota('POST', '/api/leads/:id/mensagem', async ({ params, body }) => {
   if (!r.changes) throw new HttpError(404, 'lead não encontrado');
   return { ok: true };
 });
+
+// Abrir a janela do agente já carrega o modelo de escrita, para o "Pedir para a Maia escrever" não esperar o HD.
+rota('POST', '/api/maia/aquecer', () => { aquecerEscrita().catch(() => {}); return { ok: true }; });
 
 // Você pediu para a Maia escrever (ou reescrever) ESTE lead agora, opcionalmente com outro ângulo dentre os que a Nova permitiu.
 // Roda na hora, fora da fila: o controlador de estoque só segura o trabalho automático, não um pedido seu para um lead.

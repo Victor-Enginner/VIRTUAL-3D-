@@ -68,10 +68,20 @@ function mostrarRaciocinio(alvo) {
   const marcar = (n) => itens.forEach((li, i) => { li.dataset.estado = i < n ? 'feito' : i === n ? 'ativo' : 'espera'; });
   marcar(0);
   alvo.scrollIntoView({ block: 'nearest', behavior: calmo() ? 'auto' : 'smooth' });
-  const relogios = [1400, 3600].map((ms, i) => setTimeout(() => { if (atual <= i) { atual = i + 1; marcar(atual); } }, ms));
+  // Só "Pensando" → "Escrevendo" avança no relógio; conferir e gravar acontecem no servidor e só são marcados quando ele responde.
+  const relogios = [setTimeout(() => { if (atual === 0) { atual = 1; marcar(1); } }, 1400)];
+  const inicio = Date.now();
+  const nota = document.createElement('p');
+  nota.className = 'la-tempo';
+  alvo.append(nota);
+  const tique = setInterval(() => {
+    const s = Math.round((Date.now() - inicio) / 1000);
+    nota.textContent = s < 12 ? `${s} s` : `${s} s · o modelo local (4B) está sendo carregado do disco; da próxima vez é rápido`;
+  }, 1000);
+  const parar = () => { relogios.forEach(clearTimeout); clearInterval(tique); };
   return {
-    entregar() { relogios.forEach(clearTimeout); marcar(3); setTimeout(() => marcar(4), calmo() ? 0 : 450); },
-    falhou(msg) { relogios.forEach(clearTimeout); itens[atual].dataset.estado = 'erro'; itens[atual].querySelector('small').textContent = msg; },
+    entregar() { parar(); marcar(2); setTimeout(() => marcar(3), calmo() ? 0 : 350); setTimeout(() => marcar(4), calmo() ? 0 : 700); nota.textContent = `${Math.round((Date.now() - inicio) / 1000)} s`; },
+    falhou(msg) { parar(); itens[atual].dataset.estado = 'erro'; itens[atual].querySelector('small').textContent = msg; },
   };
 }
 
@@ -168,6 +178,7 @@ export async function abrirLeadAgente(id, { aoMudar, revelarMensagem = false } =
   $('#la-aprovar')?.addEventListener('click', (e) => agir(e.currentTarget, () => api(`/api/leads/${encodeURIComponent(id)}/aprovar`, { texto: $('#la-texto').value }), 'Aprovado'));
   $('#la-enviei')?.addEventListener('click', (e) => agir(e.currentTarget, () => api(`/api/leads/${encodeURIComponent(id)}/enviado-manual`, {}), 'Marcado como enviado'));
   $('#la-respondeu')?.addEventListener('click', (e) => agir(e.currentTarget, () => api(`/api/leads/${encodeURIComponent(id)}/respondeu`, {}), 'Marcado como respondeu'));
+  if (['qualificado', 'mensagem'].includes(l.etapa)) api('/api/maia/aquecer', {}).catch(() => {});
   dlg.showModal();
   if (revelarMensagem && l.mensagem) revelar($('#la-texto'), l.mensagem);
 }

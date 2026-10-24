@@ -58,6 +58,8 @@
 @keyframes la-pulso { from { transform: scale(.8); } to { transform: scale(1.15); } }
 @keyframes la-brilho { from { background-position: 200% 0; } to { background-position: 0 0; } }
 
+.la-tempo { margin: var(--esp-2) 0 0; color: var(--texto-3); font: var(--t-12)/1.4 var(--fonte-mono); }
+
 /* abrir: aparece por causa do clique */
 .la[open] { animation: la-entra var(--dur-base, 200ms) var(--curva-saida, ease-out); }
 @keyframes la-entra { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
