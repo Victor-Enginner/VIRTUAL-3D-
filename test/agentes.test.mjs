@@ -66,8 +66,9 @@ test('texto fixo varia entre leads e passa na própria checagem', () => {
     const l = lead({ id: idDoLead(nome, 'Franca', 'SP'), nome, situacao_site: 'so_rede_social' });
     const t = mensagemFallback(l, AJUSTES_PADRAO, 'independencia');
     assert.deepEqual(contradicoes(t, l, AJUSTES_PADRAO), [], t);
-    assert.ok(carregaObservacao(t, 'independencia'));
-    textos.add(t.split(' Vi que')[0]);
+    assert.match(t, /Google/, 'o 1º contato diz que achou pelo Google');
+    assert.deepEqual(validarMensagem(t, AJUSTES_PADRAO).problemas, [], 'o texto fixo está no tom combinado');
+    textos.add(t.split('\n')[2]);
   }
   assert.ok(textos.size >= 2);
 });

@@ -60,6 +60,8 @@ export const CONFIG = {
 export const AJUSTES_PADRAO = {
   remetente_nome: 'Victor',
   remetente_oferta: 'faço site, Google e agentes de IA sob medida para empresas',
+  // como o Victor se apresenta no 1º contato ("Me chamo Victor, trabalho com ..."), decisão de 24/10/2026
+  remetente_area: 'design digital, tecnologia e inovação',
   remetente_portfolio: '',
   envio: {
     limite_diario: 10,

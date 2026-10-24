@@ -11,11 +11,13 @@ import { AJUSTES_PADRAO } from '../src/config.mjs';
 const lead = (extra = {}) => ({ id: 'L1', nome: 'Clínica Sol', categoria: 'Dentista', cidade: 'Lisboa', nicho: 'odontologia', situacao_site: 'sem_site', ...extra });
 const ajustes = { ...AJUSTES_PADRAO, remetente_nome: 'Victor', remetente_portfolio: '' };
 
-test('Brasil: a mensagem pronta é a de sempre (não mudou nada para quem não diz país)', () => {
+test('Brasil: 1º contato é apresentação sutil (24/10/2026): quem é, achou pelo Google, ideias; sem diagnóstico nem preço', () => {
   const t = mensagemFallback(lead({ pais: 'BR', cidade: 'Franca' }), ajustes, 'ser_encontrado');
-  assert.match(t, /Aqui é o Victor|Meu nome é Victor|Sou o Victor/);
+  assert.match(t, /^(Oi|Olá), tudo (bem|certo)\?\nMe chamo Victor, trabalho com design digital, tecnologia e inovação\./);
+  assert.match(t, /pesquisa no Google/);
+  assert.match(t, /Clínica Sol/);
   assert.match(t, /Se não quiser receber mensagens, é só responder SAIR\./);
-  assert.match(t, /no Google não encontra um site da Clínica Sol/);
+  assert.doesNotMatch(t, /não encontra|porcentagem|mensalidade|[—–]/);
   assert.equal(mensagemFallback(lead({ cidade: 'Franca' }), ajustes, 'ser_encontrado'), t); // sem `pais` = Brasil
 });
 
@@ -45,7 +47,8 @@ test('cada ângulo tem observação nos três idiomas e o texto pronto passa na 
       assert.ok(observacao(l, ang).includes('Clínica Sol'), `${pais}/${ang}`);
       const t = mensagemFallback(l, ajustes, ang);
       assert.deepEqual(contradicoes(t, l, ajustes), [], `${pais}/${ang}: ${t}`);
-      assert.ok(carregaObservacao(t, ang, idiomaDoPais(pais)), `${pais}/${ang} carrega a observação`);
+      // o Brasil não leva a observação no 1º contato (só a apresentação); PT e PY seguem levando
+      if (pais !== 'BR') assert.ok(carregaObservacao(t, ang, idiomaDoPais(pais)), `${pais}/${ang} carrega a observação`);
     }
   }
 });

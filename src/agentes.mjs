@@ -407,6 +407,7 @@ export function mensagemFallback(lead, ajustes, angulo) {
   const obs = observacao(lead, angulo);
   const h = parseInt(crypto.createHash('sha1').update(String(lead.id || lead.nome)).digest('hex').slice(0, 6), 16);
   const port = rem.portfolio ? `\n${I.portfolio} ${rem.portfolio}` : '';
+  if (I.primeiraMensagem) return `${I.primeiraMensagem(rem, { ...lead, nome: nomeCurto(lead.nome) }, h)}${port}\n\n${I.sair.linha}`;
   return `${I.aberturas[h % 3](rem, lead)} ${I.vi} ${obs}. ${I.fechos[Math.floor(h / 3) % 3]}${port}\n\n${I.sair.linha}`;
 }
 
@@ -419,6 +420,7 @@ export function validarMensagem(texto, ajustes, idioma = IDIOMAS['pt-BR']) {
   if (t.length > 700) problemas.push('longa demais');
   if (idioma.promessa.test(t)) problemas.push('promete algo que não foi feito');
   if (idioma.cliches?.test(t)) problemas.push('clichê de mensagem automática');
+  if (idioma.foraDoTom?.test(t)) problemas.push('fora do tom do primeiro contato');
   return { texto: t, problemas };
 }
 
@@ -446,7 +448,9 @@ export async function redigir(db, job, ctx) {
     const idioma = idiomaDoLead(lead);
     const v = validarMensagem(bruto, ajustes, idioma);
     const contra = contradicoes(v.texto, lead, ajustes);
-    const semObs = carregaObservacao(v.texto, angulo, idioma) ? [] : ['não traz a observação concreta'];
+    // no Brasil o 1º contato é só apresentação: em vez da observação do ângulo, precisa dizer que achou pelo Google
+    const semObs = idioma.primeiraMensagem ? (/google/.test(norm(v.texto)) ? [] : ['não diz que achou pelo Google'])
+      : carregaObservacao(v.texto, angulo, idioma) ? [] : ['não traz a observação concreta'];
     registrarRejeicoes(db, lead, 'maia_validacao', v.problemas);
     registrarRejeicoes(db, lead, 'maia_contradicao', contra);
     registrarRejeicoes(db, lead, 'maia_observacao', semObs);

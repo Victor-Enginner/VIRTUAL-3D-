@@ -39,16 +39,34 @@ const PT_BR = {
     'Eu monto o site, arrumo o Google e crio agentes de IA personalizados que cuidam do atendimento e das tarefas repetitivas, num sistema próprio, sem mensalidade de plataforma. Faz sentido eu te mostrar em 5 minutos como ficaria aí?',
   ],
   vi: 'Dei uma olhada em vocês e vi que',
+  // 24/10/2026 (Victor): o 1º contato é só uma apresentação sutil. Diz quem é, que achou a empresa pesquisando no Google
+  // e que gostaria de mostrar ideias de site, Google e atendimento. Sem diagnóstico, sem preço, sem "sem mensalidade",
+  // sem emoji e sem travessão. Proposta e detalhes só DEPOIS que a pessoa responder.
+  primeiraMensagem: (a, l, h) => {
+    const oi = ['Oi, tudo bem?', 'Olá, tudo bem?', 'Oi, tudo certo?'][h % 3];
+    const meio = [
+      `Estava fazendo uma pesquisa no Google e encontrei a ${l.nome}. Eu gostaria muito de mostrar pra vocês algumas ideias de site, de como aparecer melhor no Google e de melhorar o atendimento.`,
+      `Fazendo uma pesquisa no Google, encontrei a ${l.nome} e gostei muito do que vi. Queria mostrar pra vocês umas ideias de site, de presença no Google e de atendimento.`,
+      `Encontrei a ${l.nome} numa pesquisa no Google e fiquei com vontade de mostrar pra vocês algumas ideias de site, Google e atendimento.`,
+    ][Math.floor(h / 3) % 3];
+    const fim = ['Posso te mandar?', 'Posso te mostrar?', 'Faz sentido eu te mandar?'][Math.floor(h / 9) % 3];
+    return `${oi}
+Me chamo ${a.nome}, trabalho com ${a.area}.
+${meio} ${fim}`;
+  },
+  // fora do tom do 1º contato: se o modelo escrever isto, entra o texto fixo acima
+  foraDoTom: /[—–]|\p{Extended_Pictographic}|porcentagem|mensalidade|or[cç]amento|pre[cç]o|R\$/u,
   // clichê de mensagem automática: se aparecer, o texto do modelo é trocado pelo modelo fixo (regra, não pedido)
   cliches: /solu[cç](ão|ões) (inovador|completa|personalizada)|alavanc|transforma[cç][aã]o digital|potencializ|eleve seu neg|presen[cç]a digital|no mundo digital|parceria de sucesso|venho por meio/i,
-  prompt: (a, l, obs) => ({
-    sistema: `Primeira mensagem de WhatsApp de ${a.nome} para um negócio local, como gente de verdade escreve.
-${a.nome} faz site, Google e agentes de IA sob medida (atendimento, agenda, tarefas repetitivas), num sistema da empresa, sem porcentagem nem mensalidade de plataforma.
-Regras: português do Brasil falado, 3 ou 4 frases curtas, até 1 emoji, sem links, sem clichê de agência.
-Abra com um oi e se apresente como ${a.nome}. Cite o negócio. O único fato sobre eles é a OBSERVAÇÃO; não invente números, resultados nem trabalhos feitos.
-Feche com uma pergunta aberta sobre o dia a dia deles. Sem assinatura.`,
+  prompt: (a, l) => ({
+    sistema: `Primeira mensagem de WhatsApp de ${a.nome} para um negócio local, em português do Brasil falado. É só uma apresentação, sutil e simpática, como gente de verdade escreve.
+Estrutura, nesta ordem, em 3 ou 4 frases curtas:
+1. Cumprimente: "Oi, tudo bem?"
+2. Apresente-se: "Me chamo ${a.nome}, trabalho com ${a.area}."
+3. Diga que encontrou o negócio fazendo uma pesquisa no Google (cite o nome do negócio) e que gostaria muito de mostrar ideias de site, de aparecer melhor no Google e de melhorar o atendimento.
+4. Termine perguntando, de leve, se pode mandar.
+Proibido: diagnóstico ou crítica ao negócio, preço, orçamento, "sem mensalidade", "sem porcentagem", emoji, travessão, links, assinatura e clichê de agência.`,
     usuario: `NEGÓCIO: ${l.nome} (${l.categoria}, ${l.cidade})
-OBSERVAÇÃO: ${obs}
 
 Escreva só a mensagem.`,
   }),
@@ -57,6 +75,9 @@ Escreva só a mensagem.`,
 const PT_PT = {
   ...PT_BR,
   id: 'pt-PT',
+  // Portugal segue no formato antigo (observação + oferta): a apresentação sutil de 24/10 é só do Brasil
+  primeiraMensagem: null,
+  foraDoTom: null,
   oferta: 'crio websites e landing pages modernos para negócios locais',
   sair: { linha: 'Se não pretender receber mensagens, basta responder SAIR.', ja: /responder SAIR/i,
     pedido: /\b(sair|parar|pare|remover|remova|n[aã]o (tenho interesse|pretendo|quero|me envie|envie)|stop)\b/i },
@@ -143,5 +164,5 @@ export const idiomaDoLead = (lead) => idiomaDoPais(lead?.pais);
 // remetente com a oferta certa para o idioma (BR usa a dos Ajustes; os outros têm a sua, que ajustes.ofertas[idioma] sobrescreve)
 export function remetenteDoIdioma(ajustes, idioma) {
   const oferta = ajustes?.ofertas?.[idioma.id] || idioma.oferta || ajustes?.remetente_oferta;
-  return { nome: ajustes.remetente_nome, oferta, portfolio: ajustes.remetente_portfolio };
+  return { nome: ajustes.remetente_nome, oferta, area: ajustes?.remetente_area || 'design digital, tecnologia e inovação', portfolio: ajustes.remetente_portfolio };
 }
