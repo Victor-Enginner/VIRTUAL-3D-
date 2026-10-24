@@ -3,7 +3,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { N_OPCOES, lerCaixa, lerComandos, registrarComando, registrarPergunta, registrarResposta } from './caixa.mjs';
-import { interpretarComando, tresOpcoes } from './comando-agente.mjs';
+import { interpretarComando, opcoesDoAgente, tresOpcoes } from './comando-agente.mjs';
 import { carregarAgentesMd } from './agente-md.mjs';
 import { controlavel, definirEquipe } from './equipe-andar.mjs';
 import { ACOES as ACOES_DO_LACO } from './aviso-laco.mjs';
@@ -40,7 +40,9 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
     }
     return lista;
   }
-  const publico = ({ contrato, ...resto }) => ({ ...resto, habilidades: (contrato?.habilidades || []).map((h) => ({ id: h.id, descricao: h.descricao })) });
+  const publico = ({ contrato, ...resto }) => ({ ...resto, habilidades: (contrato?.habilidades || []).map((h) => ({ id: h.id, descricao: h.descricao })),
+    // as 3 coisas que dá para pedir a este agente com um clique: o que está fazendo, por que parou e a 1ª habilidade dele
+    atalhos: [...opcoesDoAgente(contrato).filter((o) => ['status', 'motivo'].includes(o.id)), ...opcoesDoAgente(contrato).filter((o) => o.id.startsWith('hab:'))].slice(0, 3).map((o) => ({ id: o.id, rotulo: o.rotulo, efeito: o.efeito })) });
   const achar = (id) => { const ag = agentesDoPredio().find((x) => x.id === id); if (!ag) throw new HttpError(404, 'agente desconhecido'); return ag; };
   const andarPorId = (id) => { const a = carregarAndares().find((x) => x.id === id); if (!a) throw new HttpError(404, 'andar desconhecido'); return a; };
   // quem tem botão de equipe vem dos andar.json (runtime.equipe_controle), nunca de uma lista escrita à mão que envelhece a cada andar que sobe de nível
@@ -167,6 +169,13 @@ export function registrarRotasCaixa({ rota, HttpError, db, dataDir, carregarAnda
 
   // ---- POST /api/agentes/:id/comando { texto, via }
   rota('POST', '/api/agentes/:id/comando', async ({ params, body }) => {
+    // botão da conversa focada num agente: a opção já vem escolhida, sem interpretar texto
+    if (body.opcao) {
+      const ag = achar(params.id);
+      const op = opcoesDoAgente(ag.contrato).find((o) => o.id === String(body.opcao));
+      if (!op) throw new HttpError(400, 'esse agente não tem essa opção');
+      return { card: await executar({ ag, valor: op.id, texto: op.rotulo, via: 'botao' }) };
+    }
     const texto = txt(body.texto, 300);
     if (!texto) throw new HttpError(400, 'comando vazio');
     return { card: await comandoParaAgente(achar(params.id), texto, body.via === 'voz' ? 'voz' : 'texto') };

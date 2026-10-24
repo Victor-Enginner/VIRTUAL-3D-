@@ -15,18 +15,19 @@ export function montarCaixa() {
   montada = true;
   if (!document.querySelector('link[href="/ui/caixa.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/ui/caixa.css'; document.head.append(l); }
 
-  const estado = { aberta: false, alvo: null, dados: { abertas: [], recentes: [], comandos: [], agentes: [] }, aviso: null };
+  // foco: aberta pelo "Falar com X" da ficha de um agente, a caixa mostra só aquele agente (as perguntas dele ou as 3 opções dele)
+  const estado = { aberta: false, alvo: null, foco: null, dados: { abertas: [], recentes: [], comandos: [], agentes: [] }, aviso: null };
   const aside = document.createElement('aside');
   aside.className = 'caixa'; aside.id = 'caixa'; aside.hidden = true; aside.setAttribute('aria-label', 'Falar com o prédio');
   aside.innerHTML = `
-    <header class="caixa-topo"><h2>Falar com o prédio</h2><button type="button" class="caixa-fechar" aria-label="Fechar" data-caixa-fechar>×</button></header>
+    <header class="caixa-topo"><h2 id="caixa-h">Falar com o prédio</h2><button type="button" class="caixa-todos" id="caixa-todos" hidden>Ver o prédio todo</button><button type="button" class="caixa-fechar" aria-label="Fechar" data-caixa-fechar>×</button></header>
     <div class="caixa-rolagem">
       <div id="caixa-resposta" class="caixa-resposta" aria-live="polite"></div>
       <section class="caixa-sec" id="caixa-perguntas" aria-live="polite"></section>
       <section class="caixa-sec" id="caixa-historico" aria-label="Pedidos recentes"></section>
     </div>
     <section class="caixa-sec caixa-falar" aria-label="Falar com um agente">
-      <label class="caixa-rotulo" for="caixa-alvo">Falar com</label>
+      <label class="caixa-rotulo" id="caixa-alvo-rotulo" for="caixa-alvo">Falar com</label>
       <select id="caixa-alvo" class="caixa-alvo"></select>
       <form id="caixa-form" class="caixa-form" autocomplete="off">
         <input id="caixa-texto" type="text" maxlength="300" placeholder='Ex.: "o que você está fazendo?", "pausar", "faça um vídeo sobre…"' aria-label="Comando para o agente">
@@ -69,9 +70,23 @@ export function montarCaixa() {
   // só redesenha o que mudou: o refresh de 8 s não pode apagar o que o Victor está digitando numa caixinha nem trocar o agente que ele escolheu
   const assinaturas = {};
   const trocar = (el, chave, html) => { if (assinaturas[chave] !== html) { assinaturas[chave] = html; el.innerHTML = html; } };
+  // conversa com UM agente: as perguntas dele; sem pergunta, as 3 coisas que dá para pedir a ele com um clique
+  function desenharFoco(ag) {
+    const minhas = estado.dados.abertas.filter((p) => (p.agente?.id || p.agente) === ag.id);
+    const atalhos = (ag.atalhos || []).map((o) => `<button type="button" class="cx-opcao" data-atalho="${esc(o.id)}"><span>${esc(o.rotulo)}</span></button>`).join('');
+    trocar($('#caixa-perguntas'), 'perguntas', minhas.length ? minhas.map(perguntaHtml).join('')
+      : `<article class="cx-pergunta cx-atalhos"><header>${avatar(ag)}<div><strong>${esc(ag.nome)}</strong><small>${esc(ag.papel || '')}${ag.andar?.numero ? ` · andar ${esc(ag.andar.numero)}` : ''}</small></div></header>
+         <p class="cx-texto">O que você quer de mim agora?</p><div class="cx-opcoes">${atalhos}</div></article>`);
+  }
   function desenhar() {
     const d = estado.dados;
-    trocar($('#caixa-perguntas'), 'perguntas', d.abertas.length
+    const foco = estado.foco && d.agentes.find((a) => a.id === estado.foco);
+    $('#caixa-h').textContent = foco ? `Falar com ${foco.nome}` : 'Falar com o prédio';
+    $('#caixa-todos').hidden = !foco;
+    $('#caixa-alvo').hidden = Boolean(foco); $('#caixa-alvo-rotulo').hidden = Boolean(foco);
+    $('#caixa-historico').hidden = Boolean(foco);
+    if (foco) desenharFoco(foco);
+    else trocar($('#caixa-perguntas'), 'perguntas', d.abertas.length
       ? `<h3 class="caixa-titulo">Esperando você <b>${d.abertas.length}</b></h3>${d.abertas.map(perguntaHtml).join('')}`
       : '<p class="caixa-vazio">Nenhum agente está esperando uma resposta sua.</p>');
     // seletor de agente, agrupado por andar; só os que existem de verdade
@@ -118,6 +133,11 @@ export function montarCaixa() {
     try { const j = await post(`/api/agentes/${encodeURIComponent(alvo)}/comando`, { texto: t, via }); $('#caixa-texto').value = ''; $('#caixa-aviso').textContent = ''; mostrar(j.card); await carregar(); }
     catch (e) { $('#caixa-aviso').textContent = e.message; }
   }
+  async function atalho(opcao) {
+    $('#caixa-aviso').textContent = 'Enviando…';
+    try { const j = await post(`/api/agentes/${encodeURIComponent(estado.foco)}/comando`, { opcao }); $('#caixa-aviso').textContent = ''; mostrar(j.card); await carregar(); }
+    catch (e) { $('#caixa-aviso').textContent = e.message; }
+  }
   async function responder(art, corpo) {
     try { const j = await post('/api/caixa/responder', { andar: art.dataset.andar, id: art.dataset.id, ...corpo }); mostrar(j.card); await carregar(); }
     catch (e) { $('#caixa-aviso').textContent = e.message; }
@@ -125,6 +145,8 @@ export function montarCaixa() {
 
   aside.addEventListener('click', (e) => {
     if (e.target.closest('[data-caixa-fechar]')) return fechar();
+    if (e.target.closest('#caixa-todos')) { estado.foco = null; return desenhar(); }
+    const at = e.target.closest('[data-atalho]'); if (at) return atalho(at.dataset.atalho);
     const op = e.target.closest('.cx-opcao'); if (op) responder(op.closest('.cx-pergunta'), { opcao: op.dataset.opcao });
   });
   aside.addEventListener('submit', (e) => {
@@ -138,6 +160,8 @@ export function montarCaixa() {
 
   function abrir({ alvo = null } = {}) {
     if (alvo) estado.alvo = alvo;
+    estado.foco = alvo; // pelo botão "Falar" do topo (sem alvo) volta a ser a caixa do prédio inteiro
+    assinaturas.perguntas = null; $('#caixa-resposta').innerHTML = '';
     estado.aberta = true; aside.hidden = false; botao.setAttribute('aria-expanded', 'true'); document.body.classList.add('caixa-aberta');
     carregar().then(() => {
       const seletor = $('#caixa-alvo');

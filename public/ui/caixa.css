@@ -18,6 +18,9 @@
 .caixa[hidden] { display: none; }
 .caixa-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .caixa-topo h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+.caixa-topo h2 { flex: 1; }
+.caixa-todos { border: 0; background: none; color: inherit; opacity: .75; font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.caixa-todos:hover, .caixa-todos:focus-visible { opacity: 1; }
 .caixa-fechar { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgb(255 255 255 / .1); color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
 .caixa-fechar:hover { background: rgb(255 255 255 / .18); }
 .caixa-sec { display: grid; gap: 10px; }
