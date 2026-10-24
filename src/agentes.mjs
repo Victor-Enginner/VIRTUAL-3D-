@@ -414,7 +414,7 @@ export function mensagemFallback(lead, ajustes, angulo) {
 export function validarMensagem(texto, ajustes, idioma = IDIOMAS['pt-BR']) {
   let t = String(texto || '').trim().replace(/^["“']|["”']$/g, '').trim();
   // remove links que o modelo possa ter inventado; o único permitido é o portfólio do operador
-  t = t.replace(/https?:\/\/\S+/g, (u) => (ajustes.remetente_portfolio && u.startsWith(ajustes.remetente_portfolio) ? u : '')).replace(/[ \t]{2,}/g, ' ');
+  t = t.replace(/https?:\/\/\S+/g, (u) => (ajustes.remetente_portfolio && u.startsWith(ajustes.remetente_portfolio) ? u : '')).replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+\n/g, '\n'); // o modelo fecha linha com "  \n" de markdown
   if (!idioma.sair.ja.test(t)) t = `${t}\n\n${idioma.sair.linha}`;
   const problemas = [];
   if (t.length > 700) problemas.push('longa demais');
