@@ -56,6 +56,9 @@
   "repositorio": "andar-automacao (repositório local ao lado) · venda: Notion + site Systèmes Cyber-Physiques",
   "runtime": {
     "estado": "../andar-automacao/data",
-    "ciclo": "npm run quetzalcoatl -- <processo.json> (em andar-automacao)"
+    "equipe_controle": true,
+    "comandos": true,
+    "laco": "../andar-automacao/scripts/quetzalcoatl-24h.cmd",
+    "ciclo": "npm run quetzalcoatl -- <processo.json> (em andar-automacao) | laço 24 h: scripts/quetzalcoatl-24h.cmd, uma rodada a cada 5 min (npm run laco; lê comandos e respostas da caixa; batimento em data/laco.json)"
   }
 }

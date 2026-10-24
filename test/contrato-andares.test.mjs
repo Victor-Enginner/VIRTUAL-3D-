@@ -15,13 +15,13 @@ const porId = (lista) => Object.fromEntries(lista.map((r) => [r.id, r]));
 
 // Nível esperado HOJE (18/10/2026). Subir um andar é bom e este número sobe junto com o código; descer sem querer é o que o teste pega.
 // Quando mudar, atualize também docs/CONTRATO-DOS-ANDARES.md (a tabela e o plano do andar).
-const ESPERADO = { paraiso: 3, canais: 3, fabrica: 3, automacao: 2, comercio: 0, freelance: 2 };
+const ESPERADO = { paraiso: 3, canais: 3, fabrica: 3, automacao: 3, comercio: 0, freelance: 2 };
 
 test('o prédio hoje: cada andar no nível medido, e o que falta para subir é exatamente a lista combinada', () => {
   const r = porId(real());
   assert.deepEqual(Object.fromEntries(Object.entries(r).map(([id, x]) => [id, x.nivel])), ESPERADO);
   assert.deepEqual(r.fabrica.falta, [], 'andar 10 cumpre tudo: laço de 24 h, lê a caixa, pergunta com 3 caixinhas e tem botão de equipe');
-  assert.deepEqual(r.automacao.itens.filter((i) => !i.ok).map((i) => i.id), ['laco-24h', 'caixa-comandos', 'caixa-perguntas', 'equipe'], 'andar 7: só roda quando alguém aciona; falta o laço inteiro');
+  assert.deepEqual(r.automacao.itens.filter((i) => !i.ok).map((i) => i.id), [], 'andar 7 (24/10/2026): laço, caixa e equipe completos');
   assert.deepEqual(r.canais.falta, [], 'andar 9 cumpre tudo');
   assert.deepEqual(r.paraiso.falta, []);
   assert.deepEqual(r.comercio.itens.map((i) => i.id), ['andar-json'], 'andar em construção: só o papel é cobrado');
