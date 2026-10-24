@@ -3,7 +3,7 @@
 // 40 mensagens quando só 10 saem por dia gera fila velha; varrer mais quando já há leads para dias
 // só gasta o Maps. O paper avisa que controle sofisticado pode não compensar com orçamento pequeno,
 // então o modo é "regra": limites de estoque explícitos, com as opções e valores registrados.
-import { lerAjustes, salvarFlag } from '../db.mjs';
+import { lerAjustes, salvarFlag, SESSAO_ATIVA_SQL } from '../db.mjs';
 import { registrar } from '../eventos.mjs';
 import { exigir } from './contratos.mjs';
 
@@ -16,9 +16,10 @@ export function orcamento(db) {
   const limite = lerAjustes(db).envio.limite_diario;
   return {
     envios_por_dia: limite,
-    aguardando_aprovacao: conta(db, "SELECT COUNT(*) n FROM leads WHERE etapa = 'mensagem'")
-      + conta(db, "SELECT COUNT(*) n FROM envios WHERE status = 'aprovado'"),
-    prontos_para_escrever: conta(db, "SELECT COUNT(*) n FROM leads WHERE etapa IN ('descoberto', 'auditado', 'qualificado')"),
+    // só a sessão ativa: o estoque de uma sessão antiga não segura a Maia nem o Atlas numa sessão nova
+    aguardando_aprovacao: conta(db, `SELECT COUNT(*) n FROM leads WHERE etapa = 'mensagem' AND sessao_id IS ${SESSAO_ATIVA_SQL}`)
+      + conta(db, `SELECT COUNT(*) n FROM envios e JOIN leads l ON l.id = e.lead_id WHERE e.status = 'aprovado' AND l.sessao_id IS ${SESSAO_ATIVA_SQL}`),
+    prontos_para_escrever: conta(db, `SELECT COUNT(*) n FROM leads WHERE etapa IN ('descoberto', 'auditado', 'qualificado') AND sessao_id IS ${SESSAO_ATIVA_SQL}`),
   };
 }
 

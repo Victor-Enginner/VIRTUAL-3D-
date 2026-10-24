@@ -4,7 +4,7 @@
 //
 // "Lote tratado" = nenhum lead dele está esperando alguém: nem agente (descoberto, auditado, qualificado) nem você (mensagem, aprovado).
 // É calculado olhando os leads; não depende de ninguém lembrar de "fechar" o lote.
-import { agora } from './db.mjs';
+import { agora, SESSAO_ATIVA_SQL } from './db.mjs';
 
 export const META_PADRAO = 50;
 export const META_MAXIMA = 100;
@@ -20,11 +20,12 @@ export const ultimoLote = (db, varreduraId) => db.prepare('SELECT * FROM lotes W
 const SO_POLITICA = `EXISTS (SELECT 1 FROM crencas c WHERE c.lead_id = leads.id AND c.bloqueio IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM json_each(c.bloqueio, '$.falta') f WHERE json_extract(f.value, '$.tipo') IS NOT 'politica'))`;
 
+// só conta leads da sessão ativa: numa sessão nova, o que ficou aberto na anterior não trava a próxima busca
 export function pendenciasDoLote(db, loteId) {
   const linhas = db.prepare(`SELECT etapa, COUNT(*) n FROM leads WHERE lote_id = ? AND etapa IN ${EM}
-    AND NOT (etapa = 'qualificado' AND ${SO_POLITICA}) GROUP BY etapa`).all(loteId);
+    AND NOT (etapa = 'qualificado' AND ${SO_POLITICA}) AND sessao_id IS ${SESSAO_ATIVA_SQL} GROUP BY etapa`).all(loteId);
   const porEtapa = Object.fromEntries(linhas.map((r) => [r.etapa, r.n]));
-  const barrados = db.prepare(`SELECT COUNT(*) n FROM leads WHERE lote_id = ? AND etapa = 'qualificado' AND ${SO_POLITICA}`).get(loteId).n;
+  const barrados = db.prepare(`SELECT COUNT(*) n FROM leads WHERE lote_id = ? AND etapa = 'qualificado' AND ${SO_POLITICA} AND sessao_id IS ${SESSAO_ATIVA_SQL}`).get(loteId).n;
   return { total: linhas.reduce((a, r) => a + r.n, 0), porEtapa, barrados };
 }
 
@@ -80,8 +81,14 @@ export function destravarLotesOrfaos(db) {
 }
 
 // Cobertura: uma linha por busca (cidade x ramo x fonte), com o que já foi feito e o que dá para fazer agora.
+// Buscas da sessão ativa: as que têm lead nela ou um lote aberto depois que ela começou. As outras continuam no banco
+// e voltam a aparecer quando aquela sessão for reativada.
 export function cobertura(db) {
-  const varreduras = db.prepare('SELECT * FROM varreduras ORDER BY id DESC').all();
+  const sessao = db.prepare(`SELECT * FROM sessoes WHERE id IS ${SESSAO_ATIVA_SQL}`).get();
+  const varreduras = sessao
+    ? db.prepare(`SELECT * FROM varreduras v WHERE EXISTS (SELECT 1 FROM leads l WHERE l.varredura_id = v.id AND l.sessao_id = ?)
+        OR EXISTS (SELECT 1 FROM lotes o WHERE o.varredura_id = v.id AND o.iniciado_em >= ?) ORDER BY id DESC`).all(sessao.id, sessao.criada_em)
+    : db.prepare('SELECT * FROM varreduras ORDER BY id DESC').all();
   return varreduras.map((v) => {
     const lotes = db.prepare('SELECT * FROM lotes WHERE varredura_id = ? ORDER BY numero').all(v.id).map((l) => {
       const p = pendenciasDoLote(db, l.id);
@@ -93,7 +100,7 @@ export function cobertura(db) {
       SUM(CASE WHEN etapa IN ('enviado', 'respondeu', 'sem_resposta', 'fechado', 'perdido') THEN 1 ELSE 0 END) enviados,
       SUM(CASE WHEN etapa IN ('respondeu', 'fechado', 'perdido') THEN 1 ELSE 0 END) responderam,
       SUM(CASE WHEN etapa = 'fechado' THEN 1 ELSE 0 END) fechados
-      FROM leads WHERE varredura_id = ?`).get(v.id);
+      FROM leads WHERE varredura_id = ? AND sessao_id IS ${SESSAO_ATIVA_SQL}`).get(v.id);
     return { varredura_id: v.id, cidade: v.cidade, uf: v.uf, pais: v.pais || 'BR', nicho: v.nicho, fonte: v.fonte, meta: v.limite, criado_em: v.criado_em,
       lotes, ...Object.fromEntries(Object.entries(c).map(([k, n]) => [k, n || 0])), proximo: podeAbrirLote(db, v.id) };
   });

@@ -340,8 +340,14 @@ export function enfileirar(db, tipo, ref, payload = {}, atrasoMs = 0) {
   return r.changes > 0;
 }
 
+// Sessão ativa em SQL (a mesma regra de src/sessoes.mjs e do gatilho leads_na_sessao): a escolhida, senão a mais nova.
+export const SESSAO_ATIVA_SQL = "(SELECT COALESCE((SELECT CAST(v AS INTEGER) FROM config WHERE k = 'sessao_ativa'), (SELECT MAX(id) FROM sessoes)))";
+
+// Os agentes só trabalham a sessão ativa: job de um lead de outra sessão fica parado na fila e volta quando aquela
+// sessão for reativada. Job que não é de lead (varrer) e lead que sumiu passam normalmente.
 export function pegarJob(db, tipo) {
   const job = db.prepare(`SELECT * FROM jobs WHERE tipo = ? AND status = 'pendente' AND disponivel_em <= ?
+    AND (tipo = 'varrer' OR ref NOT IN (SELECT id FROM leads) OR ref IN (SELECT id FROM leads WHERE sessao_id IS ${SESSAO_ATIVA_SQL}))
     ORDER BY disponivel_em, id LIMIT 1`).get(tipo, agora());
   if (!job) return null;
   const r = db.prepare("UPDATE jobs SET status = 'rodando', tentativas = tentativas + 1, atualizado_em = ? WHERE id = ? AND status = 'pendente'").run(agora(), job.id);
