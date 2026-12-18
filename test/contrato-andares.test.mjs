@@ -13,16 +13,18 @@ const LAUNCHER = path.resolve(RAIZ, '..', '..', 'tools', 'atalhos', 'iniciar-ale
 const real = () => conformidadeDoPredio({ raiz: RAIZ, andares: carregarAndares(), launcher: LAUNCHER });
 const porId = (lista) => Object.fromEntries(lista.map((r) => [r.id, r]));
 
-// Nível esperado HOJE (18/10/2026). Subir um andar é bom e este número sobe junto com o código; descer sem querer é o que o teste pega.
-// Quando mudar, atualize também docs/CONTRATO-DOS-ANDARES.md (a tabela e o plano do andar).
-const ESPERADO = { paraiso: 3, canais: 3, fabrica: 3, automacao: 3, comercio: 0, freelance: 2 };
+// Estado medido em 18/12/2026. O launcher deixou de iniciar o prédio em 09/11; os três laços ficam fora do nível administrável.
+// Quando mudar, atualize também docs/CONTRATO-DOS-ANDARES.md.
+const ESPERADO = { paraiso: 3, canais: 2, fabrica: 2, automacao: 2, comercio: 0, freelance: 2 };
+const faltasDoNivel3 = (andar) => andar.itens.filter((i) => i.nivel === 3 && !i.ok).map((i) => i.id);
 
 test('o prédio hoje: cada andar no nível medido, e o que falta para subir é exatamente a lista combinada', () => {
   const r = porId(real());
   assert.deepEqual(Object.fromEntries(Object.entries(r).map(([id, x]) => [id, x.nivel])), ESPERADO);
-  assert.deepEqual(r.fabrica.falta, [], 'andar 10 cumpre tudo: laço de 24 h, lê a caixa, pergunta com 3 caixinhas e tem botão de equipe');
-  assert.deepEqual(r.automacao.itens.filter((i) => !i.ok).map((i) => i.id), [], 'andar 7 (24/10/2026): laço, caixa e equipe completos');
-  assert.deepEqual(r.canais.falta, [], 'andar 9 cumpre tudo');
+  assert.deepEqual(faltasDoNivel3(r.fabrica), ['laco-24h'], 'o launcher atual não inicia o laço da Fábrica');
+  assert.deepEqual(faltasDoNivel3(r.automacao), ['laco-24h'], 'o launcher atual não inicia o laço da Automação');
+  assert.deepEqual(faltasDoNivel3(r.canais), ['laco-24h'], 'o launcher atual não inicia o laço de Canais');
+  for (const id of ['fabrica', 'automacao', 'canais']) assert.match(r[id].falta[0], /launcher não o sobe/);
   assert.deepEqual(r.paraiso.falta, []);
   assert.deepEqual(r.comercio.itens.map((i) => i.id), ['andar-json'], 'andar em construção: só o papel é cobrado');
 });

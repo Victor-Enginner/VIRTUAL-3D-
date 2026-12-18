@@ -1,7 +1,7 @@
 # Contrato dos andares — o que cada andar precisa para você conversar e administrar os agentes
 
 Medido no disco, nunca declarado: `npm run contrato` (ou `GET /api/contrato-andares`) mostra o nível de cada andar e o que falta.
-Código: `src/contrato-andar.mjs`. Teste: `test/contrato-andares.test.mjs` (o nível esperado de cada andar está lá; descer sem querer reprova).
+Código: `src/contrato-andar.mjs`. Teste: `test/contrato-andares.test.mjs` (níveis e pendências medidos; regressões inesperadas reprovam).
 Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **reprova**: a caixa nunca promete o que o andar não faz.
 
 ## Os 4 níveis
@@ -13,15 +13,15 @@ Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **re
 | 2 | vivo | `estado.json` do andar com todos os agentes + página da sala 3D |
 | 3 | administrável | laço de 24 h que o launcher sobe · lê os **pedidos** da caixa · os agentes **perguntam** pela caixa (3 opções) · botão de equipe (espera/ativa) |
 
-## Onde cada andar está hoje (18/10/2026)
+## Onde cada andar está hoje (18/12/2026)
 
-| Andar | Nível | O que falta para o 3 |
+| Andar | Nível medido | O que falta para o 3 |
 |---|---|---|
 | 11 Paraíso | **3** | nada: pedidos pelo interpretador do prédio, a Alva pergunta "O que vamos prospectar hoje?" (`src/pergunta-do-dia.mjs`) e avisa se o laço de um andar sumir (`src/aviso-laco.mjs`), sobe em espera |
-| 10 Fábrica (Hefesto) | **3** | nada no contrato: `andar-fabrica/src/laco.mjs` (rodada a cada 5 min) e `src/caixa-hefesto.mjs`; sobe em espera (assumido, ver abaixo). Falta só a troca segura do `hefesto-24h.cmd` (hoje ainda o de hora em hora) |
-| 9 Canais (Nabu) | **3** | nada: `src/laco.mjs` (rodada a cada 5 min, `scripts/nabu-24h.cmd`) |
+| 10 Fábrica (Hefesto) | **2** | `hefesto-24h.cmd` existe, mas o launcher atual não inicia o prédio |
+| 9 Canais (Nabu) | **2** | `nabu-24h.cmd` existe, mas o launcher atual não inicia o prédio |
 | 8 E-commerce | 0 (em construção) | contratos .md dos 5 agentes → estado → sala → laço |
-| 7 Automação (Quetzalcoatl) | **3** (24/10/2026) | nada: `andar-automacao/src/laco.mjs` (rodada a cada 5 min, `scripts/quetzalcoatl-24h.cmd`): pedidos da caixa rodam o ciclo do processo; com a equipe ativa o Quetzalcóatl pergunta qual processo fazer (3 caixinhas) |
+| 7 Automação (Quetzalcoatl) | **2** | `quetzalcoatl-24h.cmd` existe, mas o launcher atual não inicia o prédio |
 | 6 Freelance | **2** (23/10/2026) | o código é o Verde Fluxo (`Trabalhos reais/dashboard`), que grava `runtime/estado.json` a cada busca; o ícone da Alethe roda a busca uma vez por dia. Falta para o 3: laço curto com batimento, caixa e botão de equipe |
 
 ## Como um andar sobe de nível (o jeito já provado no andar 9)
@@ -31,10 +31,11 @@ Flag sem código atrás (ex.: `runtime.comandos` sem nada que leia a caixa) **re
    Ordem fixa: decisões do painel → respostas da caixa → pedidos do Victor → iniciativa (só com equipe ativa) → produção (1 item por rodada) → perguntas novas.
 3. **Perguntas** = uma tabela "status → quem pergunta → 3 ações fechadas" (`andar-canais/src/caixa-nabu.mjs`). O agente que parou é quem pergunta. Pergunta velha é encerrada quando o Victor já resolveu no painel.
 4. **Batimento**: o laço grava `<runtime>/laco.json` a cada rodada; sem batimento de até 15 min a caixa diz "o laço deste andar não está rodando agora" em vez de prometer leitura. Sem batimento por mais de 30 min **com a equipe ativa**, a Alva pergunta na caixa (3 caixinhas) e não religa nada sozinha (`src/aviso-laco.mjs`); ela só vigia andar que declara `comandos` **e** `equipe_controle`, então o laço precisa bater a cada ≤10 min.
-5. **Launcher**: uma linha na **2ª etapa** (`:predio`) de `tools/atalhos/iniciar-alethe.bat` (`start "" /low wscript.exe ...subir-oculto.vbs ...<laço>.cmd`); a trava do próprio `.cmd` impede cópia dupla. **Nunca na 1ª etapa**, que só abre a Alethe: o prédio sobe 90 s depois e em prioridade baixa. `test/launcher.test.mjs` reprova o laço na etapa errada.
+5. **Launcher**: a decisão atual (09/11/2026) é iniciar apenas os gateways e a Alethe pelo ícone. O servidor do prédio e os laços dos andares foram removidos do launcher porque o computador ficava pesado. Por isso, Fábrica, Canais e Automação medem nível 2, embora seus scripts existam. `test/launcher.test.mjs` protege essa decisão e o teste de contrato registra a pendência.
 
-### Andar 10 (Fábrica) — nível 3 (18/10/2026)
+### Andar 10 (Fábrica) — código do nível 3, não iniciado pelo launcher
 Código: `andar-fabrica/src/laco.mjs` (uma rodada: decisões do painel → respostas da caixa → pedidos → ciclo → perguntas), `src/caixa-hefesto.mjs` (as regras) e `scripts/hefesto-laco.mjs` (`npm run laco`). Testes: `andar-fabrica/test/laco.test.mjs`.
+Esses recursos continuam no código, mas não estão ativos ao abrir a Alethe: o launcher não inicia `hefesto-24h.cmd`, então o medidor registra nível 2.
 - **Equipe** (`equipe_controle`): **sobe em espera** (sem `data/equipe.json`). Em espera só faz o que você pediu (pedido, resposta ou decisão) e não roda ciclo por conta própria. Ativa: o ciclo completo com vídeo, de hora em hora, como o Hefesto sempre fez.
   **Assumido sim, falta a sua confirmação:** "o andar 10 deve subir em espera como o Paraíso e o 9?" (mudar o padrão muda o que ele fazia sozinho: renderizar toda hora). Se a resposta for não, basta ativar a equipe uma vez (botão do andar, ou "retomar" ao Hefesto na caixa); o estado fica em `data/equipe.json`.
 - **Perguntas** (3 caixinhas, nunca texto de modelo; o agente que parou é quem pergunta):
@@ -43,10 +44,10 @@ Código: `andar-fabrica/src/laco.mjs` (uma rodada: decisões do painel → respo
   *escolha do próximo produto* — Hefesto, uma vez por dia e só com a equipe em espera: as 3 melhores fichas que ainda não viraram produto (nota e evidência medidas, nada de promessa). Sem resposta nada acontece; escolhida, o vídeo sai mesmo em espera.
 - **Pedidos** (`comandosPendentes`, marcados feito/recusado com nota): `resumir_dia` responde na hora com as contagens reais; `gerar_fichas`/`pontuar_ficha` só varrem e pontuam; `roteirizar`/`checar_roteiro` param no roteiro; `renderizar_video` constrói o que o Tales mandou construir; texto ("faça primeiro a faxina de Franca") só vale se bater com UMA ficha medida — várias combinam: pergunta com as 3 melhores; nenhuma: recusa dizendo por quê (ficha só nasce de evidência).
 - **Batimento**: `data/laco.json` a cada rodada (≤5 min). O pedido fica na fila do estado até terminar, então sobrevive a uma queda do computador.
-- **Falta o seu ok:** o `hefesto-24h.cmd` que está rodando ainda é o de hora em hora (o arquivo não pode ser trocado no lugar: o laço vivo leria o arquivo novo no byte errado e morreria calado — testado). A versão nova (rodada a cada 5 min) põe o `goto loop` no byte exato em que o laço antigo retoma, então ele passa para ela sem ninguém matar ou reiniciar processo.
+- **Estado atual:** o launcher não inicia o laço da Fábrica. Recolocá-lo no início automático é uma decisão futura e exige atualizar o launcher e este contrato juntos.
 
 ### Andar 7 (Automação)
-Falta definir o que ele produz sozinho (hoje: um processo por vez, a pedido). Sem isso um "laço de 24 h" seria laço vazio. **Decisão sua:** qual é a entrega diária do andar 7?
+O script do laço existe, mas o launcher atual não o inicia, então o nível medido é 2. A entrega diária automática continua indefinida; antes de ativar um laço, é preciso decidir o que ele produz sozinho (hoje: um processo por vez, a pedido).
 
 ### Andares 8 e 6
 São decisões de produto, não de código: o contrato de cada agente (`.md`), o que cada um entrega e quem pergunta o quê. O molde é o andar 9; o `npm run contrato` mostra o que falta a cada passo.
